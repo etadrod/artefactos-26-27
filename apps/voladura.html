@@ -118,7 +118,7 @@ th .ayuda .tip{font-weight:400}
 .cl label.ko{background:color-mix(in srgb,var(--ko) 14%,transparent)}
 .sob{display:grid;grid-template-columns:minmax(0,1fr) 7rem 2.5rem;gap:.4rem .6rem;align-items:center}
 .sob input{width:100%}
-.pasos{border:1px solid var(--line);border-left:6px solid var(--navy);border-radius:var(--radius);background:var(--surface);padding:.7rem 1rem;margin-bottom:1rem}.pasos summary{font-weight:700;cursor:pointer;font-size:1.05rem}.pasos ol{margin:.6rem 0 0;padding-left:1.3rem;display:grid;gap:.45rem;line-height:1.5}
+.enun{max-width:75ch;display:grid;gap:.5rem;line-height:1.55}.enun h3{margin:.4rem 0 0}.enun p,.enun ol{margin:0}.enun ol{padding-left:1.3rem;display:grid;gap:.35rem}
 </style>
 
 <header class="top">
@@ -129,21 +129,19 @@ th .ayuda .tip{font-weight:400}
 </header>
 
 <main>
-  <details class="pasos" id="pasos" open>
-    <summary>Cómo hacer esta actividad</summary>
-    <ol>
-      <li><b>Entra como Alumno</b> con tu nombre y apellidos. Tu trabajo se guarda en este navegador, así que usa siempre el mismo ordenador y el mismo navegador.</li>
-      <li><b>Lee los cuatro documentos del caso:</b> documento de entrega, certificado de consumo del artillero, libro de registro y parte de servicio del vigilante. Tus referencias son el documento de entrega y el certificado de consumo.</li>
-      <li><b>1 · Sobrante por producto.</b> Calcula el sobrante de cada producto (entregado − consumido) y escríbelo en su casilla.</li>
-      <li><b>2 · Discrepancias.</b> Compara el libro de registro y el parte de servicio con tus referencias y marca solo las discrepancias que encuentres. Las que marques sin serlo te restan.</li>
-      <li><b>3 · Actuación del vigilante.</b> Explica qué debe hacer ante las discrepancias, a quién lo comunica, dónde lo deja registrado y por qué es importante este control.</li>
-      <li><b>Pulsa «Corregir»</b> para ver tu puntuación orientativa y en qué has fallado.</li>
-      <li><b>Pulsa «Descarga PDF».</b> Comprueba tu nombre, escribe tu grupo y pulsa «Descargar informe PDF».</li>
-      <li><b>Entrega el PDF en el Campus.</b> «Nuevo caso» cambia los documentos y borra tus respuestas: úsalo solo para practicar y entrega el PDF del caso que hayas resuelto.</li>
-    </ol>
-  </details>
   <div class="intro"><p class="eyebrow">Supuesto práctico autocorregible</p><h2>¿Cuadra lo entregado con lo consumido?</h2>
-    <p class="muted">Cada caso es una voladura ficticia con cuatro documentos. Toma como referencia el documento de entrega y el certificado de consumo del artillero, calcula el sobrante de cada producto y señala las discrepancias que encuentres en el resto. Todos los datos son inventados. Referencia: Reglamento de Explosivos [verificar versión vigente].</p></div>
+    <div class="enun">
+      <h3>Enunciado</h3>
+      <p>Eres el vigilante de seguridad asignado al servicio de una voladura en una cantera. Al terminar, debes comprobar la documentación del explosivo. Dispones de cuatro documentos: el documento de entrega, el certificado de consumo del artillero, el libro de registro y tu parte de servicio. Toma como referencia el documento de entrega y el certificado de consumo. Todos los datos son ficticios.</p>
+      <p><b>Se pide:</b></p>
+      <ol>
+        <li>Calcula el sobrante de cada producto (entregado − consumido) y anótalo en el apartado 1.</li>
+        <li>Compara el libro de registro y el parte de servicio con los documentos de referencia, y marca en el apartado 2 solo las discrepancias que encuentres. Las que marques sin serlo restan puntos.</li>
+        <li>En el apartado 3, explica qué debe hacer el vigilante ante las discrepancias, a quién lo comunica, dónde queda registrado y por qué es importante este control.</li>
+      </ol>
+      <p><b>Entrega:</b> pulsa «Corregir» para revisar tu resultado y después «Descarga PDF». Escribe tu grupo, pulsa «Descargar informe PDF» y sube el PDF al Campus.</p>
+      <p class="small muted">Trabaja siempre en el mismo ordenador y navegador, porque tus respuestas se guardan en él. «Nuevo caso» cambia los documentos y borra tus respuestas. Referencia: Reglamento de Explosivos [verificar versión vigente].</p>
+    </div></div>
 
   <section class="panel">
     <div class="btns" style="align-items:center"><span class="pill" id="caseN"></span><span class="spacer"></span><button class="btn ghost" id="newB" type="button">Nuevo caso</button></div>
@@ -359,7 +357,6 @@ rubrica({btn:"docB",label:"Descarga PDF",auto(){const s=score(),P=C.prods,a=s.so
   [(a/P.length+Math.max(0,b)/C.keys.length)/2,`Sobrantes ${a}/${P.length}; discrepancias reales detectadas (descontando falsas) ${Math.max(0,b)}/${C.keys.length}.`],
   [(clamp01(words(t)/60)+kw/3)/2,`Actuación descrita en ${words(t)} palabras; cubre ${kw} de 3 aspectos (comunicación, a quién, registro).`]]},
  resumen(){return[["Caso nº",String(C.seed)],["Lugar",C.lugar],["Puntuación de la autocorrección",fmtN(score().nota)+" / 10"]]}});
-try{const pz=document.getElementById("pasos");if(localStorage.getItem("vol_pasos")==="0")pz.open=false;pz.ontoggle=()=>{try{localStorage.setItem("vol_pasos",pz.open?"1":"0")}catch(e){}}}catch(e){}
 </script>
 
 </body></html>
