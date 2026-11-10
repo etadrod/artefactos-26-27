@@ -147,6 +147,11 @@ code{font-family:var(--f-mono);font-size:.9em;background:var(--sunk);padding:.05
  
 
  <div class="btns"><button class="btn" id="bPdf" type="button">Guardar Informe (PDF)</button><button class="btn ghost" id="bBorrar" type="button">Borrar mis respuestas</button><span id="msg" class="small muted" aria-live="polite"></span></div>
+ <div class="panel">
+  <h3>Guardar y continuar más tarde</h3>
+  <p class="small muted">Descarga tu progreso en un archivo <code>.json</code> y súbelo en otro momento para seguir donde lo dejaste. El archivo contiene tus respuestas: no lo compartas.</p>
+  <div class="btns"><button class="btn ghost" id="bExp" type="button">Descargar progreso (.json)</button><button class="btn ghost" id="bImp" type="button">Cargar progreso (.json)</button><input type="file" id="fImp" accept=".json,application/json" hidden><span id="msgJ" class="small muted" aria-live="polite"></span></div>
+ </div>
 </section>
 
 <section id="vDoc" hidden>
@@ -241,6 +246,37 @@ $('bBorrar').onclick=()=>{
 const $al=$('alumno');
 $al.value=load('aev41_alumno','')||'';
 $al.oninput=()=>save('aev41_alumno',$al.value);
+
+// Progreso en JSON (guardar y continuar más tarde)
+const APP_ID='aev41-explosivos';
+$('bExp').onclick=()=>{
+  const datos={app:APP_ID,version:1,fecha:new Date().toISOString(),alumno:$al.value.trim(),respuestas:resp};
+  const blob=new Blob([JSON.stringify(datos,null,1)],{type:'application/json'});
+  const a=document.createElement('a');
+  const slug=(datos.alumno||'alumno').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');
+  a.href=URL.createObjectURL(blob);a.download='AEV4-1_Progreso_'+(slug||'alumno')+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  $('msgJ').textContent='Progreso descargado.';
+};
+$('bImp').onclick=()=>$('fImp').click();
+$('fImp').onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(!d||d.app!==APP_ID||!d.respuestas||typeof d.respuestas!=='object'||Array.isArray(d.respuestas)){
+      $('msgJ').textContent='Este archivo no corresponde a esta actividad.';return;
+    }
+    const nuevas={};
+    Object.keys(d.respuestas).forEach(k=>{if(/^[ra]\d+_\d+$/.test(k))nuevas[k]=String(d.respuestas[k]??'')});
+    resp=nuevas; save('aev41_resp',resp);
+    if(d.alumno){$al.value=String(d.alumno);save('aev41_alumno',$al.value)}
+    if(DATOS)pintarAlumnado();
+    $('msgJ').textContent='Progreso cargado. Puedes seguir la actividad.';
+  }catch(err){
+    $('msgJ').textContent='No se pudo leer el archivo. Comprueba que es el .json descargado de esta actividad.';
+  }
+};
 
 // Informe PDF
 const cargaJS=src=>new Promise((ok,ko)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=ko;document.head.appendChild(e)});
