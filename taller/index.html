@@ -246,7 +246,7 @@ dd{margin:0 0 .2rem;color:var(--muted)}
   <div class="top-in">
     <div class="brand">
       <img src="img/logo-centro.jpg" width="34" height="34" alt="CIFP Tony Gallardo">
-      <div><b>Taller de Análisis de Riesgos</b><span>Módulo 1502 · Evaluación de riesgos y medidas preventivas · Canarias</span></div>
+      <div><b>Taller de Análisis de Riesgos</b><span>Módulo 1502 · AEV8.1 Métodos de análisis de riesgos · RA1: e · RA4: i</span></div>
     </div>
     <div class="tools" role="group" aria-label="Accesibilidad">
       <button type="button" id="fsMinus" aria-label="Reducir texto">A−</button>
@@ -346,7 +346,7 @@ dd{margin:0 0 .2rem;color:var(--muted)}
     <div class="intro">
       <p class="eyebrow">Evaluación</p>
       <h2>Rúbrica del informe de análisis de riesgos</h2>
-      <p class="muted">Así se valoran los informes que generas en «Análisis de Riesgos», «Método MESERI», «Carga de Fuego Ponderada» y «Aforo y Evacuación». Cada nota se calcula sobre 10 sumando los puntos de cada criterio.</p>
+      <p class="muted">Así se valoran los informes que generas en «Análisis de Riesgos», «Método MESERI», «Carga de Fuego Ponderada» y «Aforo y Evacuación». Cada nota se calcula sobre 10 sumando los puntos de cada criterio.</p><p class="muted"><b>AEV8.1 Métodos de análisis de riesgos (RA1: e · RA4: i).</b> Se califican el cálculo del riesgo con la matriz (RA1 e) y la priorización de medidas por coste-beneficio (RA4 i). MESERI y Carga de Fuego trabajan RA2 c, que es dual y se evalúa en la FEOE. «Aforo y Evacuación» no forma parte de la AEV8.1.</p>
     </div>
     <div class="panel" id="docBody"></div>
   </section>
@@ -778,12 +778,12 @@ function step4(b){
 /* ---------- rúbrica de evaluación ---------- */
 const NIV=["Insuficiente","Básico","Adecuado","Excelente"],NIVF=[0,.5,.75,1];
 const RUB=[
- {id:"amb",t:"Ámbito y vulnerabilidad",ce:"RA1·CE b, c, d · RA2·CE b",max:2,d:["Sin descripción del ámbito o sin datos de población ni elementos vulnerables.","Descripción general; población o elementos vulnerables incompletos.","Describe el ámbito y la población e identifica varios elementos vulnerables.","Descripción completa (medio físico, urbanismo, servicios), población cuantificada y vulnerabilidad justificada."]},
- {id:"ide",t:"Identificación de riesgos",ce:"RA1·CE a · RA2·CE a · RA3·CE a",max:1.5,d:["Riesgos sin identificar.","Riesgos de un único origen.","Riesgos de dos orígenes o menos de tres por origen.","Tres riesgos de origen natural, tecnológico y antrópico (nueve en total)."]},
- {id:"eva",t:"Evaluación y cálculo del riesgo",ce:"RA1·CE e · RA2·CE c · RA3·CE e",max:2.5,d:["Riesgos sin valorar o sin justificar.",`Valoración incompleta o justificaciones de menos de ${MINPAL} palabras.`,`Todos los riesgos valorados y justificados con al menos ${MINPAL} palabras.`,"Valoración completa, justificaciones desarrolladas y respaldadas con fuentes enlazadas, coherentes con la vulnerabilidad."]},
- {id:"pri",t:"Matriz y priorización",ce:"RA1·CE f · RA2·CE d",max:1,d:["Sin diferenciación entre riesgos.","Priorización con poca diferenciación.","Riesgos diferenciados por nivel.","Riesgos diferenciados y comparación entre métodos de evaluación."]},
- {id:"med",t:"Medidas preventivas",ce:"RA4·CE a, b, c",max:2,d:["Sin medidas o predominan las medidas inadecuadas.","Pocas medidas adecuadas o alguna inadecuada.","Medidas estructurales y no estructurales adecuadas en la mayoría de riesgos.","Medidas adecuadas de ambos tipos en todos los riesgos, sin medidas inadecuadas y con aportaciones propias."]},
- {id:"con",t:"Conclusiones",ce:"RA4·CE f, i",max:1,d:["Sin conclusiones.","Conclusiones breves sin análisis.","Prioridades y algún criterio de coste-beneficio o inspección.","Prioridades, relación coste-beneficio e inspecciones preventivas propuestas."]}];
+ {id:"amb",t:"Ámbito y vulnerabilidad",ce:"RA1·CE e",max:2,d:["Sin descripción del ámbito o sin datos de población ni elementos vulnerables.","Descripción general; población o elementos vulnerables incompletos.","Describe el ámbito y la población e identifica varios elementos vulnerables.","Descripción completa (medio físico, urbanismo, servicios), población cuantificada y vulnerabilidad justificada."]},
+ {id:"ide",t:"Identificación de riesgos",ce:"RA1·CE e",max:1.5,d:["Riesgos sin identificar.","Riesgos de un único origen.","Riesgos de dos orígenes o menos de tres por origen.","Tres riesgos de origen natural, tecnológico y antrópico (nueve en total)."]},
+ {id:"eva",t:"Evaluación y cálculo del riesgo",ce:"RA1·CE e",max:2.5,d:["Riesgos sin valorar o sin justificar.",`Valoración incompleta o justificaciones de menos de ${MINPAL} palabras.`,`Todos los riesgos valorados y justificados con al menos ${MINPAL} palabras.`,"Valoración completa, justificaciones desarrolladas y respaldadas con fuentes enlazadas, coherentes con la vulnerabilidad."]},
+ {id:"pri",t:"Matriz y priorización",ce:"RA1·CE e · RA4·CE i",max:1,d:["Sin diferenciación entre riesgos.","Priorización con poca diferenciación.","Riesgos diferenciados por nivel.","Riesgos diferenciados y comparación entre métodos de evaluación."]},
+ {id:"med",t:"Medidas preventivas",ce:"RA4·CE i",max:2,d:["Sin medidas o predominan las medidas inadecuadas.","Pocas medidas adecuadas o alguna inadecuada.","Medidas estructurales y no estructurales adecuadas en la mayoría de riesgos.","Medidas adecuadas de ambos tipos en todos los riesgos, sin medidas inadecuadas y con aportaciones propias."]},
+ {id:"con",t:"Conclusiones",ce:"RA4·CE i",max:1,d:["Sin conclusiones.","Conclusiones breves sin análisis.","Prioridades y algún criterio de coste-beneficio o inspección.","Prioridades, relación coste-beneficio e inspecciones preventivas propuestas."]}];
 function nivelDe(r){return r<.35?0:r<.6?1:r<.85?2:3}
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 function ownLines(id){return((S.medx||{})[id]||"").split("\n").map(s=>s.trim()).filter(Boolean)}
@@ -1167,11 +1167,11 @@ function calcMej(){const c=calcM();if(c.P==null)return null;const vig=SM.mejVig?
  return {Y,P:5*c.X/129+5*Y/32,n:SM.mej.length+(SM.mejVig?1:0)}}
 function catBomb(km,min){const c=v=>v==null?null:v<5?0:v<=10?1:v<=15?2:v<=25?3:4;const a=c(num(km)),b=c(num(min));if(a==null&&b==null)return null;return Math.max(a??0,b??0)}
 const RUBM=[
- {id:"dat",t:"Datos del establecimiento",ce:"RA4·CE g",max:1,d:["Sin datos del establecimiento.","Datos incompletos.","Datos completos con descripción breve.","Datos completos y descripción detallada de la actividad y el edificio."]},
- {id:"x",t:"Factores de riesgo (X)",ce:"RA4·CE h",max:3,d:["Faltan factores por evaluar.","Factores incompletos u observaciones muy escasas.","Todos los factores evaluados con algunas observaciones.","Todos los factores evaluados y justificados con observaciones en cada grupo."]},
- {id:"bom",t:"Distancia y acceso de bomberos",ce:"RA4·CE h",max:1,d:["Sin datos del recorrido.","Datos parciales del recorrido.","Parque, distancia y tiempo indicados.","Parque, distancia y tiempo indicados y coherentes con la opción elegida."]},
- {id:"y",t:"Factores de protección (Y)",ce:"RA4·CE c, h",max:2,d:["Faltan medios de protección por evaluar.","Evaluación incompleta.","Todos los medios evaluados.","Todos los medios evaluados y justificados con observaciones."]},
- {id:"mej",t:"Propuesta de mejora",ce:"RA4·CE c, i",max:1.5,d:["Sin propuesta de mejora.","Una mejora propuesta.","Varias mejoras propuestas.","Varias mejoras que elevan el valor P y reducen el riesgo."]},
+ {id:"dat",t:"Datos del establecimiento",ce:"RA2·CE c (dual)",max:1,d:["Sin datos del establecimiento.","Datos incompletos.","Datos completos con descripción breve.","Datos completos y descripción detallada de la actividad y el edificio."]},
+ {id:"x",t:"Factores de riesgo (X)",ce:"RA2·CE c (dual)",max:3,d:["Faltan factores por evaluar.","Factores incompletos u observaciones muy escasas.","Todos los factores evaluados con algunas observaciones.","Todos los factores evaluados y justificados con observaciones en cada grupo."]},
+ {id:"bom",t:"Distancia y acceso de bomberos",ce:"RA2·CE c (dual)",max:1,d:["Sin datos del recorrido.","Datos parciales del recorrido.","Parque, distancia y tiempo indicados.","Parque, distancia y tiempo indicados y coherentes con la opción elegida."]},
+ {id:"y",t:"Factores de protección (Y)",ce:"RA2·CE c (dual)",max:2,d:["Faltan medios de protección por evaluar.","Evaluación incompleta.","Todos los medios evaluados.","Todos los medios evaluados y justificados con observaciones."]},
+ {id:"mej",t:"Propuesta de mejora",ce:"RA4·CE i",max:1.5,d:["Sin propuesta de mejora.","Una mejora propuesta.","Varias mejoras propuestas.","Varias mejoras que elevan el valor P y reducen el riesgo."]},
  {id:"con",t:"Conclusiones",ce:"RA4·CE i",max:1.5,d:["Sin conclusiones.","Conclusiones breves.","Conclusiones con la calificación del riesgo o las mejoras.","Conclusiones desarrolladas con la calificación del riesgo y las mejoras priorizadas."]}];
 function evalM(){const m=SM.meta,c=calcM(),outs=[];
  {const i=[nz(m.empresa),nz(m.actividad),nz(m.direccion)].map(b=>b?1:0).concat([Math.min(palabras(m.desc)/40,1)]),mj=[];
@@ -1203,7 +1203,7 @@ function renderMeseri(){const b=$("#mesBody"),m=SM.meta;
   ${f.id==="carga"?`<p class="small" id="mcSug"></p>`:""}</div>`;
  b.innerHTML=`<div class="panel"><div class="intro"><p class="eyebrow">Método de evaluación del riesgo de incendio</p><h2>Método MESERI</h2>
   <p class="muted">MESERI valora el riesgo de incendio de un edificio con dos grupos de factores: los que aumentan el riesgo (X, hasta 129 puntos) y los medios de protección (Y, hasta 32 puntos). El resultado es un valor P entre 0 y 10: cuanto más alto, menor es el riesgo. Pulsa <span class="ib-inline">i</span> para ver la ayuda de cada criterio.</p>
-  <div class="ra"><span>RA4·CE c</span><span>RA4·CE g</span><span>RA4·CE h</span><span>RA4·CE i</span></div></div></div>
+  <div class="ra"><span>RA2·CE c (dual)</span><span>RA4·CE i</span></div></div></div>
  <section class="panel"><h3>Paso 1 · Datos del establecimiento</h3><div class="grid2">
   <label class="f" for="mm-alumno">Alumno/a o grupo<input type="text" id="mm-alumno" data-mm="alumno" value="${esc(m.alumno)}"></label>
   <label class="f" for="mm-empresa">Empresa o establecimiento<input type="text" id="mm-empresa" data-mm="empresa" value="${esc(m.empresa)}"></label>
@@ -1747,12 +1747,12 @@ const EJ={
   txt:`Una imprenta de <b>350 m²</b> tiene una zona de impresión de 200 m² (fabricación: qs = 500 MJ/m², Ci = 1,68) y un almacén de bobinas de papel de 3 m de alto en 150 m² (almacenamiento: qv bruto = 4.200 MJ/m³, Ci = 1,20).<br>
   1) Zona de fabricación: 500 × 200 × 1,68 = 168.000.<br>2) Zona de almacenamiento: 4.200 × 3 × 150 × 1,20 = 2.268.000.<br>3) Suma y divide: (168.000 + 2.268.000) / 350 = 6.960.<br>4) La producción de imprenta tiene Rmin = 1,4 en la tabla 1.3.5, así que R = 1,4: 6.960 × 1,4 = <b>9.744 MJ/m²</b>.<br>5) Está entre 6.800 y 13.600: nivel <b>Alto 7</b>.`}};
 const RUBF=[
- {id:"dat",t:"Datos del establecimiento",ce:"RA2·CE a · RA4·CE c",max:1.5,d:["Sin datos del establecimiento.","Datos incompletos.","Datos, configuración y superficie indicados.","Datos completos, configuración y superficie indicadas y descripción detallada."]},
- {id:"met",t:"Elección del método",ce:"RA2·CE a",max:1,d:["Sin método elegido.","Método elegido sin justificar.","Método elegido con una justificación breve.","Método adecuado y bien justificado."]},
- {id:"dc",t:"Datos de cálculo",ce:"RA2·CE a, c",max:3,d:["Sin datos de zonas o materiales.","Datos incompletos o una sola zona.","Datos completos de varias zonas o materiales.","Datos completos, con la suma de superficies igual a A y cada zona identificada."]},
- {id:"coef",t:"Coeficientes Ci y R",ce:"RA2·CE a, c",max:1.5,d:["Coeficientes sin asignar.","Coeficientes asignados sin justificar.","Coeficientes asignados con justificación breve.","Ci y R asignados según las tablas 1.3.2 a 1.3.5 y justificados."]},
- {id:"res",t:"Resultado y nivel de riesgo",ce:"RA2·CE c",max:1,d:["Sin resultado.","Resultado incompleto.","Resultado calculado.","Resultado calculado e interpretado con el nivel de riesgo intrínseco."]},
- {id:"con",t:"Conclusiones",ce:"RA4·CE a, b, c",max:2,d:["Sin conclusiones.","Conclusiones breves.","Conclusiones con el nivel de riesgo o con medidas.","Conclusiones desarrolladas con el nivel de riesgo y las medidas que exige el reglamento."]}];
+ {id:"dat",t:"Datos del establecimiento",ce:"RA2·CE c (dual)",max:1.5,d:["Sin datos del establecimiento.","Datos incompletos.","Datos, configuración y superficie indicados.","Datos completos, configuración y superficie indicadas y descripción detallada."]},
+ {id:"met",t:"Elección del método",ce:"RA2·CE c (dual)",max:1,d:["Sin método elegido.","Método elegido sin justificar.","Método elegido con una justificación breve.","Método adecuado y bien justificado."]},
+ {id:"dc",t:"Datos de cálculo",ce:"RA2·CE c (dual)",max:3,d:["Sin datos de zonas o materiales.","Datos incompletos o una sola zona.","Datos completos de varias zonas o materiales.","Datos completos, con la suma de superficies igual a A y cada zona identificada."]},
+ {id:"coef",t:"Coeficientes Ci y R",ce:"RA2·CE c (dual)",max:1.5,d:["Coeficientes sin asignar.","Coeficientes asignados sin justificar.","Coeficientes asignados con justificación breve.","Ci y R asignados según las tablas 1.3.2 a 1.3.5 y justificados."]},
+ {id:"res",t:"Resultado y nivel de riesgo",ce:"RA2·CE c (dual)",max:1,d:["Sin resultado.","Resultado incompleto.","Resultado calculado.","Resultado calculado e interpretado con el nivel de riesgo intrínseco."]},
+ {id:"con",t:"Conclusiones",ce:"RA4·CE i",max:2,d:["Sin conclusiones.","Conclusiones breves.","Conclusiones con el nivel de riesgo o con medidas.","Conclusiones desarrolladas con el nivel de riesgo y las medidas que exige el reglamento."]}];
 function evalF(){const m=SF.meta,c=calcF(),outs=[];
  {const i=[nz(m.empresa),nz(m.actividad),nz(m.tipo),num(m.A)>0].map(b=>b?1:0).concat([Math.min(palabras(m.desc)/40,1)]),mj=[];
   if(!nz(m.tipo))mj.push("indica la configuración del establecimiento (AV, AH, B, C o D)");if(!(num(m.A)>0))mj.push("indica la superficie del sector");if(palabras(m.desc)<40)mj.push("describe el establecimiento con más detalle (al menos 40 palabras)");outs.push({r:avg(i),mj})}
@@ -1778,7 +1778,7 @@ const vnum=v=>v==null?"—":fmt(v,v%1?2:0);
 function renderCF(){const b=$("#cfBody"),m=SF.meta;
  b.innerHTML=`<div class="panel"><div class="intro"><p class="eyebrow">Reglamento de seguridad contra incendios en los establecimientos industriales (RD 164/2025)</p><h2>Carga de Fuego Ponderada</h2>
   <p class="muted">La <b>carga de fuego</b> es la cantidad de calor que soltaría todo lo que puede arder en un sector, repartida entre sus metros cuadrados (MJ/m²). El reglamento la <b>pondera</b> con el coeficiente Ci (lo fácil que arde cada material) y la <b>corrige</b> con el coeficiente R (lo peligrosa que es la actividad). Con el resultado, Qs, se obtiene el <b>nivel de riesgo intrínseco</b>, de Bajo 1 a Alto 8, y de él dependen las medidas de protección que exige el reglamento.</p>
-  <div class="ra"><span>RA2·CE a</span><span>RA2·CE c</span><span>RA4·CE c</span></div></div>
+  <div class="ra"><span>RA2·CE c (dual)</span><span>RA4·CE i</span></div></div>
   <details><summary>Ejemplos resueltos paso a paso</summary>${Object.entries(EJ).map(([k,e])=>`<div class="ej"><h4>${MET[k].t}</h4><p class="mono small">${MET[k].f}</p><p>${e.txt}</p><button type="button" class="btn ghost sm" data-ej="${k}">Cargar este ejemplo en la calculadora</button></div>`).join("")}</details></div>
  <section class="panel"><h3>Paso 1 · Datos del establecimiento</h3><div class="grid2c">
   <label class="f" for="fm-alumno">Alumno/a o grupo<input type="text" id="fm-alumno" data-fm="alumno" value="${esc(m.alumno)}"></label>
@@ -2067,7 +2067,7 @@ function renderDoc(){const b=$("#docBody");
  <p class="small muted">Los casos prácticos son opcionales. Si los haces, su nota media aparece en el informe como nota aparte y no cambia esta nota.</p>
  <h3>Método MESERI</h3>${rubTable(RUBM)}
  <h3>Carga de Fuego Ponderada</h3>${rubTable(RUBF)}
- <h3>Aforo y Evacuación</h3>${rubTable(RUBA)}`}
+ <h3>Aforo y Evacuación (no forma parte de la AEV8.1)</h3>${rubTable(RUBA)}`}
 
 /* ---------- botones de MESERI y carga de fuego ---------- */
 $("#mesPdf").onclick=e=>conBoton(e.currentTarget,pdfMeseri);
