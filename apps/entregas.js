@@ -1,27 +1,33 @@
 /* Casilla «Visible» en la cabecera (junto a Claro/Oscuro), solo con el perfil docente: publica visibilidad.json con la clave de GitHub del panel Docente */
-function visHeader(keys,nombre){const API="https://api.github.com/repos/etadrod/artefactos-26-27/contents/visibilidad.json";
+function visHeader(keys,nombre){const API="https://api.github.com/repos/etadrod/artefactos-26-27/contents/visibilidad.json",PIN="6c8f4c40e57cfdb9e934b46b9b1b54ec714fd36841e273e170f027766ccda77a";
  let tok="";try{tok=localStorage.getItem("gh_tok")||""}catch(x){}
  const H=()=>({Authorization:"Bearer "+tok,Accept:"application/vnd.github+json"}),dec=c=>JSON.parse(decodeURIComponent(escape(atob(c.replace(/\n/g,"")))));
- const L=document.createElement("label");L.className="vhd";L.hidden=true;L.title="Mostrar u ocultar «"+nombre+"» al alumnado en la página principal. Se publica al marcar o desmarcar.";
+ const L=document.createElement("label");L.className="vhd";L.title="Mostrar u ocultar «"+nombre+"» al alumnado en la página principal. Pide el código docente.";
  L.innerHTML='<input type="checkbox"> <span>Visible</span>';L.style.cssText="display:inline-flex;gap:.35rem;align-items:center;border:1px solid currentColor;border-radius:6px;padding:.2rem .55rem;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;color:inherit";
  const cb=L.querySelector("input"),tx=L.querySelector("span");cb.style.cssText="width:1rem;height:1rem;margin:0;accent-color:#2e7d32";
- let showing=false;const upd=()=>{L.hidden=!showing;L.style.display=showing?"inline-flex":"none"};
  const msg=(t,ms)=>{tx.textContent=t;clearTimeout(msg._t);if(ms)msg._t=setTimeout(()=>tx.textContent=cb.checked?"Visible":"Oculta",ms)};
- const pedirTok=()=>new Promise(ok=>{const d=document.createElement("dialog");d.style.cssText="max-width:30rem;border-radius:10px;padding:1rem";
-  d.innerHTML='<p><b>Clave de GitHub</b></p><p style="font-size:.9rem">Es la misma que usas en el panel Docente de la web. Se guarda en este navegador.</p><input type="password" style="width:100%;padding:.4rem" autocomplete="off"><p style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:.8rem"><button type="button" data-a="n">Cancelar</button><button type="button" data-a="s">Guardar y publicar</button></p>';
-  document.body.appendChild(d);d.showModal?d.showModal():d.setAttribute("open","");const fin=v=>{d.close&&d.close();d.remove();ok(v)};
-  d.querySelector('[data-a="n"]').onclick=()=>fin("");d.querySelector('[data-a="s"]').onclick=()=>fin(d.querySelector("input").value.trim())});
- async function pub(val){if(!tok){tok=await pedirTok();if(!tok){cb.checked=!val;msg(cb.checked?"Visible":"Oculta");return}try{localStorage.setItem("gh_tok",tok)}catch(x){}}
+ const esDoc=()=>{try{return sessionStorage.getItem("doc_ok")==="1"}catch(x){return false}};
+ const dlg=(tit,txt,ph,bt)=>new Promise(ok=>{const d=document.createElement("dialog");d.style.cssText="max-width:30rem;border-radius:10px;padding:1rem";
+  d.innerHTML='<form method="dialog"><p><b>'+tit+'</b></p><p style="font-size:.9rem">'+txt+'</p><input type="password" style="width:100%;padding:.4rem" autocomplete="off" placeholder="'+ph+'"><p class="vm" style="color:#b3261e;font-size:.85rem;min-height:1em;margin:.3rem 0"></p><p style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:.5rem"><button type="button" data-a="n">Cancelar</button><button type="submit" data-a="s">'+bt+'</button></p></form>';
+  document.body.appendChild(d);d.showModal?d.showModal():d.setAttribute("open","");const inp=d.querySelector("input");setTimeout(()=>inp.focus(),50);
+  const fin=v=>{d.close&&d.close();d.remove();ok(v)};d.querySelector('[data-a="n"]').onclick=()=>fin(null);d.oncancel=()=>fin(null);
+  d.querySelector("form").onsubmit=ev=>{ev.preventDefault();fin({v:inp.value.trim(),d})}});
+ async function pideCodigo(){for(;;){const r=await dlg("Código docente","Para ocultar o publicar esta actividad escribe tu código docente.","Código","Continuar");if(!r)return false;
+   const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("artefactos-26-27:"+r.v)),hx=[...new Uint8Array(b)].map(z=>z.toString(16).padStart(2,"0")).join("");
+   if(hx===PIN){try{sessionStorage.setItem("doc_ok","1")}catch(x){}return true}alert("Código incorrecto.")}}
+ async function pub(val){const back=()=>{cb.checked=!val;msg(cb.checked?"Visible":"Oculta")};
+  if(!esDoc()&&!(await pideCodigo()))return back();
+  if(!tok){const r=await dlg("Clave de GitHub (solo la primera vez)","Es la misma clave que usas en el panel Docente de la web. Se guarda en este navegador y no se vuelve a pedir.","ghp_…","Guardar y publicar");tok=r&&r.v||"";if(!tok)return back();try{localStorage.setItem("gh_tok",tok)}catch(x){}}
   msg("Publicando…");cb.disabled=true;
-  try{const r=await fetch(API+"?t="+Date.now(),{headers:H()});if(r.status==401||r.status==403){tok="";try{localStorage.removeItem("gh_tok")}catch(x){}cb.checked=!val;msg("Clave no válida",4000);return}
+  try{const r=await fetch(API+"?t="+Date.now(),{headers:H()});if(r.status==401||r.status==403){tok="";try{localStorage.removeItem("gh_tok")}catch(x){}cb.checked=!val;msg("Clave de GitHub no válida",4000);return}
    let sha=null,v={};if(r.ok){const j=await r.json();sha=j.sha;v=dec(j.content)}keys.forEach(k=>v[k]=!!val);
    const w=await fetch(API,{method:"PUT",headers:H(),body:JSON.stringify({message:"Visibilidad: "+nombre+(val?" visible":" oculta")+" (desde la herramienta)",content:btoa(unescape(encodeURIComponent(JSON.stringify(v,null,1)))),...(sha?{sha}:{})})});
    if(!w.ok){cb.checked=!val;msg(w.status==409?"Repite":"Error "+w.status,4000);return}
    msg(val?"Visible ✓":"Oculta ✓",4000)}catch(x){cb.checked=!val;msg("Sin conexión",4000)}finally{cb.disabled=false}}
  cb.onchange=()=>pub(cb.checked);
  fetch(new URL("../visibilidad.json",location.href).href+"?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(v=>{cb.checked=!keys.every(k=>v&&v[k]===false);msg(cb.checked?"Visible":"Oculta")});
- let n=0;(function pon(){const g=document.querySelector('header.top [role="group"][aria-label="Accesibilidad"]');if(g){g.prepend(L);upd()}else if(n++<50)setTimeout(pon,100)})();
- return{show(on){showing=!!on;upd()}}}
+ let n=0;(function pon(){const g=document.querySelector('header.top [role="group"][aria-label="Accesibilidad"]');if(g){g.prepend(L)}else if(n++<50)setTimeout(pon,100);else{L.style.cssText+=";position:fixed;top:8px;right:8px;z-index:60;background:var(--surface,#fff)";document.body.appendChild(L)}})();
+ return{show(){}}}
 
 /* ======================================================================
    ENTREGAS: perfil docente genérico para las herramientas del kit (barrio, pliego, inspección).
