@@ -1,0 +1,559 @@
+<!doctype html><html lang="es"><head><script>(function(){var d=document.documentElement,g=function(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},s=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};var t=g("evb_theme"),z=+g("evb_scale")||1;function ap(){if(t)d.setAttribute("data-theme",t);d.style.fontSize=(16*z)+"px"}ap();document.addEventListener("DOMContentLoaded",function(){var w=document.createElement("div");w.setAttribute("role","group");w.setAttribute("aria-label","Accesibilidad");w.style.cssText="display:flex;gap:.3rem;align-items:center;flex-wrap:wrap";var bs="background:transparent;color:inherit;border:1px solid currentColor;border-radius:6px;padding:.2rem .55rem;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;line-height:1.4;opacity:.9";function b(txt,lab,fn){var e=document.createElement("button");e.type="button";e.textContent=txt;e.setAttribute("aria-label",lab);e.style.cssText=bs;e.onclick=fn;w.appendChild(e);return e}var dk=function(){return d.getAttribute("data-theme")==="dark"||(!d.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches)};b("A−","Reducir texto",function(){z=Math.max(.9,+(z-.1).toFixed(2));s("evb_scale",z);ap()});b("A+","Aumentar texto",function(){z=Math.min(1.4,+(z+.1).toFixed(2));s("evb_scale",z);ap()});var tb=b("","",function(){t=dk()?"light":"dark";s("evb_theme",t);ap();lt()});function lt(){var k=dk();tb.textContent=k?"☀ Claro":"☾ Oscuro";tb.setAttribute("aria-label",k?"Cambiar a modo claro":"Cambiar a modo oscuro")}lt();var dc=document.querySelector("header.top a.doc");if(dc){dc.style.position="static";w.appendChild(dc)}var h=document.querySelector("header.top .top-in");if(h){h.appendChild(w)}else{w.style.cssText+=";position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:50;background:var(--surface,#fff);color:var(--ink,#111);padding:.3rem;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.2)";document.body.appendChild(w)}})})()</script><script>(function(){var K=["evb:AEV6.1-plan"],d=document.documentElement;d.style.visibility="hidden";function show(){d.style.visibility=""}setTimeout(show,3000);Promise.all([fetch("../visibilidad.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():{}}).catch(function(){return {}}),new Promise(function(r){document.readyState=="loading"?document.addEventListener("DOMContentLoaded",r):r()})]).then(function(a){var v=a[0];document.querySelectorAll("[data-k]").forEach(function(c){c.hidden=v[c.dataset.k]===false});var dok=false;try{dok=sessionStorage.getItem("doc_ok")=="1"}catch(e){}if(K.length&&!dok&&K.every(function(k){return v[k]===false}))document.body.innerHTML="<main style='padding:2rem 16px;font:16px system-ui'><h2>Herramienta no disponible</h2><p>Tu profesor la activará cuando toque usarla.</p><p><a href='../index.html'>Acceso docente</a></p></main>";show()})})()</script><script>window.RUBRICAS={"evb:AEV6.1-plan": {"titulo": "Medidas preventivas y activación de la respuesta en el barrio", "ra_ce": "RA4: a, b, e · RA5: c", "peso": "[EDITABLE]", "rub": [["Medidas estructurales dimensionadas", "RA4 a", 2.5, ["Sin medidas estructurales o no encajan con el riesgo.", "Medidas para un riesgo, sin dimensionar o sin justificar.", "Medidas adecuadas para dos riesgos naturales, dimensionadas y ubicadas.", "Medidas adecuadas, dimensionadas para un escenario de diseño explícito y con su efecto justificado."]], ["Medidas no estructurales y zonificación", "RA4 b", 2.5, ["Sin medidas no estructurales.", "Medidas genéricas o de un solo tipo, sin responsable ni plazo.", "Medidas de exposición y de resiliencia con responsable, destinatarios y plazo, y una zonificación básica.", "Conjunto equilibrado de medidas de varios tipos y zonificación con zonas de uso prohibido o condicionado bien justificadas."]], ["Garantía de los servicios esenciales", "RA4 e", 2, ["Sin análisis de servicios.", "Análisis parcial de los servicios afectados.", "Servicios afectados analizados con tiempo máximo y medida preventiva.", "Análisis completo, con redundancias coherentes con el tiempo máximo tolerable de cada servicio."]], ["Escalera de activación y cauces de la alerta", "RA5 c", 2, ["Sin niveles de activación.", "Niveles incompletos o sin umbrales observables.", "Dos escaleras con umbrales, plan, responsable, protocolo y cauces.", "Escaleras completas y coherentes, sin bajar de plan al subir de nivel, con diseño para todas las personas."]], ["Prueba de mesa: coherencia de la activación", "RA5 c", 1, ["Sin decisiones en la prueba de mesa.", "Decisiones poco coherentes con la gravedad de los avisos.", "Decisiones mayoritariamente coherentes y justificadas.", "Activación y desactivación coherentes en todos los avisos, con a quién se avisa y por qué."]]], "art": "Mesa de planificación preventiva y activación.", "aev": "AEV6.1", "mod": "EVB 1502 · Evaluación de riesgos y medidas preventivas"}}</script><script>document.addEventListener("DOMContentLoaded",function(){var V={"evb:AEV6.1-plan": "../coordinacion/evb/index.html"},q=new URLSearchParams(location.search).get("aev"),u=V[q]||V[Object.keys(V)[0]],h=document.querySelector("header.top");if(!u||!h)return;var a=document.createElement("a");a.href=u;a.textContent="← Volver al módulo";a.style.cssText="display:inline-block;margin:.5rem 0 0 max(16px,env(safe-area-inset-left,0px));color:inherit;font-weight:600;font-size:.9rem;text-decoration:none;opacity:.9";h.insertBefore(a,h.firstChild)})</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<title>AEV6.1 · Mesa de planificación preventiva y activación</title>
+<meta name="claude:search" content="Herramienta de aula para proponer medidas preventivas estructurales y no estructurales de un barrio, garantizar los servicios esenciales y diseñar la escalera de activación de los planes de emergencia. Incluye una prueba de mesa con un incidente que evoluciona y una rúbrica con informe PDF.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: barra de mando superior con módulo y AEV; zona de trabajo en una columna ancha (máx. 1200px) con paneles por tarea. */
+:root{
+  --bg:#F2F4F7; --surface:#FFFFFF; --sunk:#E8ECF2; --ink:#142033; --muted:#556275; --line:#D3DAE4;
+  --navy:#1F3A68; --navy-ink:#FFFFFF; --signal:#C9561A; --signal-soft:#FBE7DA;
+  --ok:#2F7D4F; --warn:#B98A12; --ko:#B3261E; --on-l:#FFFFFF;
+  --r1:#C9561A; --r2:#1F5AAA; --r3:#2F7D4F; --r4:#7A3FA0;
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --radius:6px; --maxw:1200px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1520; --surface:#162030; --sunk:#1C283A; --ink:#E5EBF3; --muted:#9BA8BA; --line:#2B384C;
+  --navy:#8EAEE6; --navy-ink:#0E1520; --signal:#F0894A; --signal-soft:#3A2416;
+  --ok:#55B77D; --warn:#D9AE3A; --ko:#E5675E; --on-l:#0B0F16;
+  --r1:#F0894A; --r2:#7FB0F0; --r3:#55B77D; --r4:#C08BE0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1520; --surface:#162030; --sunk:#1C283A; --ink:#E5EBF3; --muted:#9BA8BA; --line:#2B384C;
+  --navy:#8EAEE6; --navy-ink:#0E1520; --signal:#F0894A; --signal-soft:#3A2416;
+  --ok:#55B77D; --warn:#D9AE3A; --ko:#E5675E; --on-l:#0B0F16;
+  --r1:#F0894A; --r2:#7FB0F0; --r3:#55B77D; --r4:#C08BE0; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:1rem;line-height:1.5;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--navy)}
+h1,h2,h3{font-family:var(--f-display);letter-spacing:.01em;text-wrap:balance;margin:0;line-height:1.1}
+h2{font-size:1.7rem;font-weight:700} h3{font-size:1.25rem;font-weight:600}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-display);font-weight:600;text-transform:uppercase;letter-spacing:.12em;font-size:.82rem;color:var(--signal)}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+.top{background:var(--navy);color:var(--navy-ink);position:sticky;top:env(safe-area-inset-top,0px);z-index:9}
+.top-in{max-width:var(--maxw);margin:0 auto;padding-block:.65rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between}
+.top b{font-family:var(--f-display);font-size:1.4rem;font-weight:700;letter-spacing:.02em;display:block;line-height:1.1}
+.top span{font-size:.8rem;opacity:.85}
+.chips{display:flex;gap:.35rem;flex-wrap:wrap}
+.chips em{font-style:normal;font-family:var(--f-mono);font-size:.75rem;border:1px solid currentColor;border-radius:3px;padding:.05rem .45rem}
+.tabs{max-width:var(--maxw);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;gap:.2rem;overflow-x:auto}
+.tabs button{background:none;border:0;color:var(--navy-ink);opacity:.75;padding:.5rem .8rem .55rem;font-family:var(--f-display);font-size:1.08rem;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button[aria-selected="true"]{opacity:1;border-bottom-color:var(--signal)}
+main{max-width:var(--maxw);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:1.2rem 3rem;display:grid;gap:1.2rem}
+main>*{min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem;display:grid;gap:.9rem;min-width:0}
+.panel>*{min-width:0}
+.intro{display:grid;gap:.35rem;max-width:72ch}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:.9rem}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:.7rem}
+label.f{display:grid;gap:.25rem;font-weight:600;font-size:.94rem}
+label.f small{font-weight:400;color:var(--muted)}
+input[type=text],input[type=number],input[type=date],input[type=time],input[type=datetime-local],select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:.45rem .55rem}
+textarea{min-height:4.5rem;resize:vertical}
+.btns{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.btn{border:1px solid var(--navy);background:var(--navy);color:var(--navy-ink);border-radius:4px;padding:.45rem .95rem;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--navy)}
+.btn.warn{border-color:var(--signal);background:transparent;color:var(--signal)}
+.btn.sm{padding:.2rem .6rem;font-size:.86rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.spacer{flex:1}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-display);font-weight:600;font-size:1rem;letter-spacing:.03em}
+td.num{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+th.num{text-align:right}
+.pill{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:.05rem .55rem;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.pill.ok{background:color-mix(in srgb,var(--ok) 18%,var(--surface));color:var(--ok)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 20%,var(--surface));color:var(--warn)}
+.pill.ko{background:color-mix(in srgb,var(--ko) 16%,var(--surface));color:var(--ko)}
+.note{border-left:4px solid var(--signal);background:var(--signal-soft);padding:.5rem .8rem;border-radius:0 4px 4px 0;font-size:.92rem}
+.fb{font-size:.93rem;padding:.55rem .8rem;border-radius:4px;background:var(--sunk)}
+.fb.ok{border-left:4px solid var(--ok)} .fb.ko{border-left:4px solid var(--ko)}
+.seg{justify-self:start;display:inline-flex;border:1px solid var(--navy);border-radius:4px;overflow:hidden;flex-wrap:wrap}
+.seg button{background:transparent;border:0;padding:.35rem .75rem;cursor:pointer;color:var(--navy);font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--navy);color:var(--navy-ink)}
+.toast{position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.5rem 1rem;border-radius:4px;font-weight:600;z-index:30;max-width:calc(100vw - 32px)}
+.big{font-family:var(--f-mono);font-size:1.6rem;font-weight:600;font-variant-numeric:tabular-nums}
+.stat{display:grid;gap:.15rem;border:1px solid var(--line);border-radius:var(--radius);padding:.7rem .85rem;background:var(--surface)}
+.stat span{font-size:.82rem;color:var(--muted)}
+@media (max-width:600px){.top{position:static}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.rubfab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50;border:0;border-radius:999px;padding:.7rem 1.1rem;background:var(--signal);color:#fff;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+.btn.rubin{background:var(--signal);border-color:var(--signal);color:#fff}
+.rubdlg{width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 32px);border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);color:var(--ink);padding:1rem}
+.rubdlg::backdrop{background:rgba(10,20,40,.55)}
+.rubdlg .rub-h{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start}
+.rubdlg .rub-x{border:0;background:none;color:inherit;font-size:1.6rem;cursor:pointer;line-height:1}
+.rubdlg textarea,.rubdlg select{width:100%;margin-top:.3rem;font:inherit;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink);padding:.35rem}
+.rubdlg .rub-t{display:flex;justify-content:space-between;align-items:center;margin:.8rem 0;padding:.6rem .8rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.rubdlg .rub-t b{font-size:1.4rem}
+.rubdlg .row-btn{display:flex;justify-content:flex-end}
+@media print{.rubfab{display:none}}
+.ayuda{position:static;display:inline-block;margin-left:.35rem;vertical-align:middle;font-weight:400}
+.ayuda .info{width:1.25rem;height:1.25rem;border-radius:50%;border:1.5px solid var(--navy);background:var(--surface);color:var(--navy);font:700 .8rem/1 Georgia,serif;font-style:italic;cursor:pointer;padding:0;display:inline-grid;place-items:center}
+.ayuda .info[aria-expanded="true"]{background:var(--navy);color:var(--navy-ink)}
+.ayuda .tip{position:absolute;left:0;top:calc(100% + .35rem);z-index:40;width:min(20rem,calc(100vw - 48px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:var(--radius);padding:.6rem .75rem;box-shadow:0 6px 18px rgba(0,0,0,.18);font-size:.88rem;line-height:1.4;text-transform:none;letter-spacing:0;white-space:normal;text-align:left}
+th .ayuda .tip{font-weight:400}
+.ayuda-row{display:inline-flex;align-items:center;gap:0;position:relative}
+
+.mk-tools{display:flex;flex-wrap:wrap;gap:.4rem}
+.mk-t{display:inline-flex;gap:.4rem;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:.25rem .7rem .25rem .3rem;cursor:pointer;font-weight:600;font-size:.88rem}
+.mk-t i,.sw{width:1.1rem;height:1.1rem;border-radius:50%;display:inline-block;flex:none;vertical-align:middle}
+.mk-t[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+.mk-wrap{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.mk-svg{display:block;width:100%;height:auto;max-width:100%;cursor:crosshair;touch-action:manipulation}
+.mk-svg .sel{filter:drop-shadow(0 0 4px var(--signal))}
+.mk-cal{display:flex;gap:.6rem;align-items:end;flex-wrap:wrap}.mk-cal label{max-width:16rem}
+.mk-cols{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:1rem}
+@media (max-width:760px){.mk-cols{grid-template-columns:1fr}}
+.mk-layers{display:grid;gap:.35rem}
+.chk{display:flex;gap:.45rem;align-items:center;cursor:pointer}
+.mk-tab input{min-width:8rem}
+.mk-tab tr.cur td{background:color-mix(in srgb,var(--signal) 10%,var(--surface))}
+
+.mk-zoom{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin-bottom:.4rem}
+.mk-svg{touch-action:pinch-zoom}
+.mk-svg.pan{cursor:grab}.mk-svg.pan.drag,.mk-svg.drag{cursor:grabbing}
+
+.intro{max-width:none}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:.7rem;align-items:start}
+.row3{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,2fr);gap:.7rem;align-items:start}
+.spl{position:relative;isolation:isolate;--sp:33%}
+.spl .row2{grid-template-columns:minmax(0,calc(var(--sp) - .35rem)) minmax(0,1fr)}
+.spl>.gut{position:absolute;top:0;bottom:0;left:calc(var(--sp) - .45rem);width:.9rem;cursor:col-resize;z-index:2;touch-action:none}
+.spl>.gut::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;transform:translateX(-50%);background:var(--line,#ccc);opacity:.6}
+.spl>.gut:hover::before,.spl>.gut.on::before,.spl>.gut:focus-visible::before{background:var(--navy);opacity:1;width:4px}
+@media (max-width:640px){.row2,.row3{grid-template-columns:1fr}}
+@media (max-width:640px){.spl>.gut{display:none}.spl .row2{grid-template-columns:1fr}}
+.chkrow{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;margin:.3rem 0 .6rem}
+.cnt{font-size:.85rem;text-align:right}
+.cnt.ko{color:var(--ko);font-weight:700}
+.panel h4{margin:.9rem 0 .3rem}
+</style>
+<style>
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+table.ed td{vertical-align:top}table.ed textarea{min-width:12rem}table.ed input[type=number]{max-width:8rem}
+.chkset{display:grid;gap:.15rem;font-size:.85rem}.chkset .chk{display:flex;gap:.3rem;align-items:center}
+.sc{margin:.2rem 0 .6rem}.inj{border:1px solid var(--line);border-radius:6px;padding:.7rem;margin:.6rem 0}
+.inj-h{display:flex;gap:.7rem;align-items:baseline;margin-bottom:.4rem}.inj-h b{white-space:nowrap}
+.doc-k{color:var(--r2)}.inj .grid3,.inj label.f{align-items:start;align-content:start}.inj select{height:auto}.row-in{display:flex;gap:.6rem;align-items:flex-end;flex-wrap:wrap}
+.mx{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:3px;max-width:640px}.mx div{min-height:3.2rem;border-radius:4px;padding:.25rem;font-size:.75rem;line-height:1.2}
+.viewbar{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:50;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;background:#fff4d6;color:#3a2a00;border:1px solid #e0b84a;border-radius:8px;padding:.6rem .8rem;margin:.6rem 0}.lnk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;font-weight:600;cursor:pointer}tr.sel td{background:var(--sunk)}main.ro section.panel:not(.docp){opacity:.92}main.docmode>:not(.docp):not(#viewBar){display:none!important}
+tr.ej td{background:var(--sunk);color:var(--muted);font-style:italic;font-size:.85rem;vertical-align:top}.ejb{display:inline-block;font-style:normal;font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:.1rem .4rem;border-radius:4px;background:var(--navy);color:#fff}
+.mx .mxc{cursor:pointer}.mx .mxc:focus-visible{outline:2px solid currentColor}
+.mxpop{position:absolute;z-index:60;max-width:min(360px,90vw);background:var(--surface);color:var(--ink);border:1px solid var(--line,#999);border-radius:8px;padding:.6rem .8rem;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:.9rem;line-height:1.35}.mxpop ul{margin:.4rem 0 0;padding-left:1.1rem}.mxpop p{margin:.4rem 0 0}
+.mx .ax{background:none;display:flex;align-items:center;justify-content:center;font-weight:600;min-height:1.6rem}
+.l1{background:#cfe8d6;color:#123}.l2{background:#f6e7a6;color:#321}.l3{background:#f4b98a;color:#321}.l4{background:#e98b80;color:#200}
+.tree{font-family:var(--mono,monospace);font-size:.85rem;white-space:pre-wrap;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:.6rem}
+.dafo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:.6rem}
+</style>
+</head><body>
+<header class="top">
+  <div class="top-in">
+    <div><b>AEV6.1 · Mesa de planificación preventiva y activación</b><span>Del barrio al plan · Curso 2026-2027</span></div>
+    <div class="chips"><em>EVB · AEV6.1</em><em>RA4: a, b, e · RA5: c</em></div>
+  </div>
+</header>
+
+<main>
+  <div id="viewBar"></div>
+  <div class="intro"><p class="eyebrow">AEV6.1 · Establecimiento de medidas preventivas</p><h2>Convierte tu ficha del barrio en una propuesta técnica</h2>
+    <p class="muted">Eres el técnico de protección civil del ayuntamiento. Partes de la ficha que hiciste en la AEV2.1 y tienes que proponer cómo reducir el riesgo antes de que ocurra, cómo garantizar los servicios esenciales y cómo se activa la respuesta. Al final, la prueba de mesa te pone a decidir con un incidente que evoluciona. Cada tabla trae una fila gris de ejemplo: añade debajo tus propias filas. Tu trabajo se guarda solo en este navegador; al terminar, pulsa «Guardar mi trabajo (.json)» y entrega ese archivo en el Campus. Con «Abrir mi trabajo» puedes continuar otro día o en otro ordenador.</p>
+    <div class="btns"><button class="btn ghost" id="svB" type="button">Guardar mi trabajo (.json)</button><label class="btn ghost" for="inB" style="cursor:pointer">Abrir mi trabajo (.json)</label><input type="file" id="inB" accept=".json,application/json" hidden><button class="btn" id="docB" type="button">Rúbrica e informe PDF</button><button class="btn warn" id="delB" type="button" style="margin-left:auto">Borrar todo</button></div>
+  </div>
+  <section class="panel"><h3 id="h-yo">Tus datos</h3><div id="v-yo"></div></section>
+
+  <section class="panel"><h3 id="h-barrio">0. Riesgos de tu barrio</h3><div id="v-barrio"></div></section>
+
+  <section class="panel"><h3 id="h-est">1. Medidas estructurales (RA4 a)</h3><div id="sc-est" class="sc"></div>
+    <p class="muted small">Para al menos dos riesgos naturales, elige la obra adecuada, dimensiónala con su magnitud principal y explica el escenario para el que la diseñas, dónde va y qué efecto tendrá. La herramienta avisa si la medida no encaja con el tipo de riesgo.</p><div id="v-est"></div></section>
+
+  <section class="panel"><h3 id="h-noest">2. Medidas no estructurales y zonificación (RA4 b)</h3><div id="sc-noest" class="sc"></div>
+    <p class="muted small">Combina medidas que reducen lo que está expuesto (zonificación, ordenanzas, exigencia de PAU, planes) con medidas que aumentan la resiliencia de la población (divulgación, autoprotección, avisos, simulacros). Cada medida necesita responsable, destinatarios y plazo.</p><div id="v-noest"></div></section>
+
+  <section class="panel"><h3 id="h-serv">3. Garantía de los servicios esenciales (RA4 e)</h3><div id="sc-serv" class="sc"></div>
+    <p class="muted small">Ante el riesgo tecnológico o antrópico que elijas, analiza los cinco servicios. Si un servicio no aguanta más de 4 horas caído, tiene que tener redundancia.</p><div id="v-serv"></div></section>
+
+  <section class="panel"><h3 id="h-esc">4. Escalera de activación y cauces de la alerta (RA5 c)</h3><div id="sc-esc" class="sc"></div>
+    <p class="muted small">Para un riesgo natural y uno tecnológico, define los niveles de menor a mayor gravedad: qué umbral observable activa cada uno, qué plan entra en juego, quién lo declara, qué protocolo se sigue y por qué cauces llega la alerta. El plan no puede bajar de ámbito al subir de nivel. Comprueba los nombres de los niveles en el plan vigente.</p><div id="v-esc"></div></section>
+
+  <section class="panel"><h3 id="h-mesa">5. Prueba de mesa (RA5 c)</h3><div id="sc-mesa" class="sc"></div><div id="v-mesa"></div></section>
+
+  <section class="panel"><h3 id="h-pau">6. Medidas correctoras en un PAU del barrio</h3>
+    <p class="muted small">Práctica del CE dual RA4 c: se trabaja aquí y se evalúa en la FEOE. No cuenta en la nota de esta actividad.</p><div id="v-pau"></div></section>
+
+  <section class="panel docp"><h3 id="h-doc">Vista docente</h3><div id="docBox"></div><div id="docEval"></div></section>
+</main>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* Sesión Alumno/Docente (herramientas con acceso()): el trabajo de cada usuario se guarda con su propio prefijo */
+let WHO=null;try{WHO=JSON.parse(sessionStorage.getItem("vib_who")||"null")}catch(e){}
+const kNom=n=>String(n).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
+let UPRE="";const UK=k=>UPRE+k;
+const store={get(k,d){try{const v=localStorage.getItem(UK(k));return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(UK(k),JSON.stringify(v))}catch(e){}}};
+// o.doc(el): rellena el panel docente de la herramienta. Sin sesión muestra la entrada y detiene la app (throw).
+// enlace a la Herramienta de Evaluación (VIB) desde el panel docente de cada herramienta
+const evAev=()=>{const k=window.RUBRICAS&&Object.keys(window.RUBRICAS).find(x=>x.startsWith("vib:"));return k?k.split(":")[1]:""};
+const evLink=()=>evAev()?`<p class="small" style="margin-top:.6rem">La evaluación de las entregas de esta actividad está en la <a href="evaluacion.html?a=${evAev()}">Herramienta de Evaluación</a>.</p>`:"";
+function acceso(o){o=o||{};const main=document.querySelector("main"),setWho=w=>{try{w?sessionStorage.setItem("vib_who",JSON.stringify(w)):sessionStorage.removeItem("vib_who")}catch(e){}};
+ if(!document.getElementById("acc-css")){const st=document.createElement("style");st.id="acc-css";st.textContent=`.acc-gate{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.1rem;max-width:52rem}.acc-gate form{display:grid;gap:.7rem;align-content:start}.acc-gate input{padding:.5rem;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink);font:inherit;min-width:0}.acc-who{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;background:var(--sunk);border-radius:6px;padding:.5rem .8rem;margin-bottom:1rem}`;document.head.appendChild(st)}
+ // o.soloDoc: página solo para el profesorado (sin entrada de alumno)
+ if(o.soloDoc&&WHO&&WHO.rol!=="doc")WHO=null;
+ if(!WHO){[...main.children].forEach(c=>c.hidden=true);const g=document.createElement("section");g.setAttribute("aria-labelledby","accH");
+  g.innerHTML=`<div class="intro"><p class="eyebrow">Acceso</p><h2 id="accH">¿Quién entra?</h2><p class="muted">Cada alumno entra con su nombre: su trabajo se guarda por separado en este navegador.</p></div><div class="acc-gate"><form class="panel" id="accA"><h3>Alumno</h3><label class="f">Nombre y apellidos<input type="text" id="accN" autocomplete="name" required placeholder="Ej.: Nayra Santana Déniz"></label><button class="btn" type="submit">Entrar</button><p class="small muted" id="accAm"></p></form><form class="panel" id="accD"><h3>Docente</h3><label class="f">Código<input type="password" id="accC" inputmode="numeric" autocomplete="off"></label><button class="btn ghost" type="submit">Entrar como docente</button><p class="small muted" id="accDm"></p></form></div>`;
+  if(o.soloDoc){g.querySelector("#accA").remove();g.querySelector(".intro .muted").textContent="Herramienta solo para el profesorado: entra con el código docente."}
+  main.prepend(g);
+  if($("#accA"))$("#accA").onsubmit=e=>{e.preventDefault();const n=$("#accN").value.replace(/\s+/g," ").trim();if(n.split(" ").length<2){$("#accAm").textContent="Escribe tu nombre y al menos un apellido.";return}setWho({rol:"al",nom:n});location.reload()};
+  // shortcut: el código solo separa la vista docente (la web es pública)
+  $("#accD").onsubmit=async e=>{e.preventDefault();const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("artefactos-26-27:"+$("#accC").value.trim()));
+   if([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")!=="6c8f4c40e57cfdb9e934b46b9b1b54ec714fd36841e273e170f027766ccda77a"){$("#accDm").textContent="Código incorrecto.";return}
+   try{sessionStorage.setItem("doc_ok","1")}catch(x){}setWho({rol:"doc"});location.reload()};
+  throw new Error("acceso: esperando usuario")}
+ const doc=WHO.rol==="doc";UPRE=doc?"doc:":"u:"+kNom(WHO.nom)+":";
+ if(!doc&&window.RUBRICAS)Object.keys(window.RUBRICAS).forEach(k=>{const st=store.get("rub_"+k,{al:"",gr:"",self:{}});if(!st.al){st.al=WHO.nom;store.set("rub_"+k,st)}});
+ const w=document.createElement("div");w.className="acc-who";w.innerHTML=`<span>${doc?"<b>Docente</b> · ves la herramienta como el alumnado, con tu panel.":"<b>Alumno:</b> "+esc(WHO.nom)}</span><button class="btn ghost sm" type="button">Cambiar de usuario</button>`;
+ w.querySelector("button").onclick=()=>{setWho(null);location.reload()};main.prepend(w);
+ if(doc){const d=document.createElement("section");d.className="panel";d.setAttribute("aria-label","Panel docente");d.style.marginBottom="1rem";d.innerHTML=`<h3>Panel docente</h3><div id="accP"><p class="small muted">Aún no hay ajustes propios en esta herramienta.</p></div>${o.soloDoc?"":evLink()}`;w.after(d);if(o.doc)o.doc($("#accP"))}
+ return WHO}
+function toast(t,ms){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>el.hidden=true,ms||2600)}
+const today=()=>new Date().toISOString().slice(0,10);
+const fmtD=d=>d?d.split("-").reverse().join("/"):"";
+/* Guardar archivo: usa la capacidad «downloads» del visor; si no está, avisa. */
+let _dl;const dlReady=(window.claude?.use?window.claude.use("downloads"):Promise.resolve(null)).then(d=>_dl=d).catch(()=>_dl=null);
+async function saveFile(filename,data){await dlReady;if(!_dl){/* fuera de claude.ai (web propia): descarga normal del navegador */try{const a=document.createElement("a");a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast("Archivo descargado: "+filename);return true}catch(e){toast("No se pudo descargar el archivo.");return false}}
+ try{await _dl.save({filename,data});toast("Archivo listo: "+filename);return true}catch(e){if(e&&e.code!=="declined")toast("No se pudo guardar ("+(e.code||"error")+").");return false}}
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast("Copiado")}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();toast("Pulsa Ctrl+C para copiar");setTimeout(()=>ta.remove(),8000)}}
+const csv=rows=>"﻿"+rows.map(r=>r.map(c=>{c=String(c??"");return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(";")).join("\r\n");
+function tabs(ids,key){const show=id=>{ids.forEach(t=>{$("#tab-"+t).setAttribute("aria-selected",t===id);$("#v-"+t).hidden=t!==id});store.set(key,id)};
+ ids.forEach(t=>$("#tab-"+t).onclick=()=>show(t));const h=location.hash.slice(1);show(ids.includes(h)?h:store.get(key,ids[0])||ids[0])}
+/* ---- DOCX mínimo (zip sin compresión) ---- */
+const DOCX=(()=>{const enc=new TextEncoder();const T=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0}
+ const crc=b=>{let c=0xFFFFFFFF;for(const x of b)c=T[(c^x)&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+ function zip(files){const parts=[],cen=[];let off=0;for(const [name,str] of files){const n=enc.encode(name),d=typeof str==="string"?enc.encode(str):str,c=crc(d);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,n.length,true);
+  parts.push(new Uint8Array(h.buffer),n,d);const e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x0800,true);e.setUint32(16,c,true);e.setUint32(20,d.length,true);e.setUint32(24,d.length,true);e.setUint16(28,n.length,true);e.setUint32(42,off,true);
+  cen.push(new Uint8Array(e.buffer),n);off+=30+n.length+d.length}
+  const cs=cen.reduce((a,b)=>a+b.length,0),z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,files.length,true);z.setUint16(10,files.length,true);z.setUint32(12,cs,true);z.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(z.buffer)])}
+ const x=s=>esc(s).replace(/&#39;/g,"&apos;");
+ const run=(t,b)=>String(t??"").split("\n").map((l,i)=>(i?"<w:r><w:br/></w:r>":"")+`<w:r>${b?"<w:rPr><w:b/></w:rPr>":""}<w:t xml:space="preserve">${x(l)}</w:t></w:r>`).join("");
+ const P=(t,o={})=>`<w:p>${o.style?`<w:pPr><w:pStyle w:val="${o.style}"/></w:pPr>`:""}${run(t,o.b)}</w:p>`;
+ const tbl=(head,rows)=>`<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="5000" w:type="pct"/></w:tblPr><w:tblGrid>${(head||rows[0]).map(()=>`<w:gridCol w:w="${Math.floor(9600/(head||rows[0]).length)}"/>`).join("")}</w:tblGrid>${[head,...rows].filter(Boolean).map((r,i)=>`<w:tr>${r.map(c=>`<w:tc><w:p>${run(c,i===0&&head)}</w:p></w:tc>`).join("")}</w:tr>`).join("")}</w:tbl>`+P("");
+ const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/><w:sz w:val="21"/><w:lang w:val="es-ES"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="100"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="200"/></w:pPr><w:rPr><w:b/><w:color w:val="1F3A68"/><w:sz w:val="36"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="80"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:color w:val="1F3A68"/><w:sz w:val="28"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="160" w:after="60"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:sz w:val="24"/></w:rPr></w:style><w:style w:type="table" w:styleId="TableGrid"><w:name w:val="Table Grid"/><w:tblPr><w:tblBorders><w:top w:val="single" w:sz="4" w:color="808080"/><w:left w:val="single" w:sz="4" w:color="808080"/><w:bottom w:val="single" w:sz="4" w:color="808080"/><w:right w:val="single" w:sz="4" w:color="808080"/><w:insideH w:val="single" w:sz="4" w:color="808080"/><w:insideV w:val="single" w:sz="4" w:color="808080"/></w:tblBorders><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>`;
+ const IMG=(n,w,h)=>{const W=Math.round(w*360000),H=Math.round(h*360000);return `<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="${W}" cy="${H}"/><wp:docPr id="${n+1}" name="Foto ${n+1}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${n+1}" name="foto${n+1}.jpeg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rImg${n}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${W}" cy="${H}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`};
+ const b64=d=>{const s=atob(d.split(",")[1]);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+ function build(body,landscape,media=[]){const sz=landscape?'<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>':'<w:pgSz w:w="11906" w:h="16838"/>';
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${body}<w:sectPr>${sz}<w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  return zip([["[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`],
+   ["_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`],
+   ["word/_rels/document.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>${media.map((m,i)=>`<Relationship Id="rImg${i}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/foto${i}.jpeg"/>`).join("")}</Relationships>`],...media.map((m,i)=>["word/media/foto"+i+".jpeg",b64(m)]),
+   ["word/document.xml",doc],["word/styles.xml",styles]])}
+ return {P,tbl,build,IMG,H1:t=>P(t,{style:"Heading1"}),H2:t=>P(t,{style:"Heading2"}),Title:t=>P(t,{style:"Title"})}})();
+/* Rúbrica de la AEV + informe PDF. Solo se activa en la web, donde site.py inyecta window.RUBRICAS.
+   auto(key) devuelve, por criterio, [r 0..1, evidencia] o null (lo autoevalúa el alumno con justificación). */
+const words=s=>String(s??"").trim().split(/\s+/).filter(Boolean).length;
+const clamp01=x=>Math.max(0,Math.min(1,x||0));
+function rubrica(o){const R=window.RUBRICAS;if(!R)return;
+ const keys=Object.keys(R),q=new URLSearchParams(location.search).get("aev"),key=keys.includes(q)?q:keys[0],RB=R[key];
+ const NIV=["Insuficiente","Suficiente","Notable","Sobresaliente"],F=[.25,.5,.75,1],lv=r=>r<.35?0:r<.6?1:r<.85?2:3;
+ const SK="rub_"+key;let st=store.get(SK,{al:"",gr:"",self:{}});const sv=()=>store.set(SK,st);
+ function calc(){const A=o.auto(key)||[];return RB.rub.map(([t,ce,max,d],i)=>{const a=A[i];
+  if(a){const n=lv(clamp01(a[0]));return{t,ce,max,d,n,auto:true,ev:a[1]||"",pts:max*F[n]}}
+  const s=st.self[i]||{},ok=s.n!=null&&words(s.j)>=12,n=ok?s.n:0;
+  return{t,ce,max,d,n,auto:false,ok,ev:s.j||"",sel:s.n,pts:max*F[n]}})}
+ const fmt=x=>(Math.round(x*100)/100).toLocaleString("es-ES",{maximumFractionDigits:2});
+ // o.btn: id de un botón de la app que pasa a abrir la rúbrica (en lugar del botón flotante)
+ (o.hide||[]).forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=true});
+ let b=o.btn&&document.getElementById(o.btn);
+ if(WHO&&WHO.rol==="doc"&&key.startsWith("vib:")){if(b){b.className="btn ghost";b.textContent="Evaluar entregas (Herramienta de Evaluación)";b.onclick=()=>location.href="evaluacion.html?a="+RB.aev}return}
+ if(b){b.className="btn rubin";b.textContent=o.label||"Descarga PDF"}else{b=document.createElement("button");b.type="button";b.className="rubfab";b.textContent="Rúbrica e informe PDF";document.body.appendChild(b)}
+ const dl=document.createElement("dialog");dl.className="rubdlg";document.body.appendChild(dl);
+ function draw(){const AL=o.ver&&!o.ver();if(AL){dl.innerHTML=`<div class="rub-h"><div><p class="eyebrow">${esc(RB.aev)} · ${esc(RB.mod)}</p><h3>${esc(RB.titulo)}</h3></div><button type="button" class="rub-x" aria-label="Cerrar">×</button></div><p class="small muted">Descarga el informe con todo tu trabajo y entrégalo en el Campus. La valoración la hace el docente.</p><div class="row-btn"><button type="button" class="btn" id="rubPdf">Descargar informe PDF</button></div>`;dl.querySelector(".rub-x").onclick=()=>dl.close();dl.querySelector("#rubPdf").onclick=()=>pdf(calc());return}const C=calc(),tot=C.reduce((a,c)=>a+c.pts,0);
+  dl.innerHTML=`<div class="rub-h"><div><p class="eyebrow">${esc(RB.aev)} · ${esc(RB.mod)}</p><h3>${esc(RB.titulo)}</h3><p class="small muted">${esc(RB.ra_ce)}</p></div><button type="button" class="rub-x" aria-label="Cerrar">×</button></div>
+  <div class="grid2"><label class="f">Nombre y apellidos<input type="text" id="rubAl" value="${esc(st.al)}"></label><label class="f">Grupo<input type="text" id="rubGr" value="${esc(st.gr)}"></label></div>
+  <p class="small muted">«Auto» = lo calcula la herramienta con tu trabajo. En el resto elige tu nivel y justifícalo (mínimo 12 palabras); sin justificación cuenta como Insuficiente. El docente valida la nota final.</p>
+  <div class="tbl"><table><thead><tr><th>Criterio</th><th>Nivel</th><th class="num">Puntos</th></tr></thead><tbody>${C.map((c,i)=>`<tr><td><b>${esc(c.t)}</b><div class="small muted">${esc(c.ce)} · máx. ${fmt(c.max)}</div>
+   ${c.auto?`<div class="small">${esc(c.ev)}</div>`:`<textarea rows="2" data-j="${i}" placeholder="Justifica tu nivel con lo que has hecho">${esc(c.ev)}</textarea>`}<div class="small muted">${esc(c.d[c.n])}</div></td>
+   <td>${c.auto?`<span class="pill">Auto</span> ${NIV[c.n]}`:`<select data-n="${i}" aria-label="Nivel"><option value="">Elige…</option>${NIV.map((n,k)=>`<option value="${k}" ${c.sel===k?"selected":""}>${n}</option>`).join("")}</select>${c.sel!=null&&!c.ok?'<div class="small" style="color:var(--ko)">Falta justificar</div>':""}`}</td>
+   <td class="num">${fmt(c.pts)}</td></tr>`).join("")}</tbody></table></div>
+  <div class="rub-t"><span>Nota propuesta</span><b>${fmt(tot)} / 10</b></div>
+  <div class="row-btn"><button type="button" class="btn" id="rubPdf">Descargar informe PDF</button></div>`;
+  dl.querySelector(".rub-x").onclick=()=>dl.close();
+  dl.querySelector("#rubAl").oninput=e=>{st.al=e.target.value;sv()};dl.querySelector("#rubGr").oninput=e=>{st.gr=e.target.value;sv()};
+  dl.querySelectorAll("[data-n]").forEach(s=>s.onchange=()=>{const i=s.dataset.n;st.self[i]={...(st.self[i]||{}),n:s.value===""?null:+s.value};sv();draw()});
+  dl.querySelectorAll("[data-j]").forEach(t=>{t.oninput=()=>{const i=t.dataset.j;st.self[i]={...(st.self[i]||{}),j:t.value};sv()};t.onchange=draw});
+  dl.querySelector("#rubPdf").onclick=()=>pdf(calc())}
+ b.onclick=()=>{draw();dl.showModal?dl.showModal():dl.setAttribute("open","")};
+ const load=src=>new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+ async function libs(){if(window.jspdf?.jsPDF?.API?.autoTable)return;
+  try{await load("../vendor/jspdf.umd.min.js");await load("../vendor/jspdf.plugin.autotable.min.js")}
+  catch(e){await load("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");await load("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js")}}
+ // helvetica de jsPDF solo trae Latin-1/WinAnsi
+ const T=s=>String(s??"").replace(/[≥]/g,">=").replace(/[≤]/g,"<=").replace(/[→]/g,"->").replace(/[✓]/g,"OK").replace(/[✗]/g,"X").replace(/[‑‒]/g,"-").replace(/[^\x00-ÿ–—‘’“”•€]/g,"");
+ async function mk(C,al,gr,AL,fecha,rs0){
+  await libs();
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),M=16,W=210,tot=C.reduce((a,c)=>a+c.pts,0);let y=0;
+  doc.setFillColor(31,58,104);doc.rect(0,0,W,24,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(14);doc.text(T((AL?"Informe de trabajo · ":"Informe de evaluación · ")+RB.aev),M,11);
+  doc.setFont("helvetica","normal");doc.setFontSize(9);doc.text(T(RB.mod),M,18);y=32;doc.setTextColor(20,32,51);
+  doc.setFont("helvetica","bold");doc.setFontSize(12);doc.splitTextToSize(T(RB.titulo),W-2*M).forEach(l=>{doc.text(l,M,y);y+=5.5});
+  const tb=o2=>{doc.autoTable(Object.assign({startY:y,margin:{left:M,right:M},theme:"grid",styles:{font:"helvetica",fontSize:8.5,cellPadding:1.8,textColor:[20,32,51],lineColor:[211,218,228],lineWidth:.2},headStyles:{fillColor:[31,58,104],textColor:255}},o2));y=doc.lastAutoTable.finalY+6};
+  y+=2;tb({body:[["Alumno/a",T(al)],["Grupo",T(gr||"—")],["Fecha",(fecha?new Date(fecha):new Date()).toLocaleDateString("es-ES")],["Herramienta",T(document.title)],["RA y CE",T(RB.ra_ce)]],columnStyles:{0:{fontStyle:"bold",cellWidth:35}}});
+  if(!AL){tb({head:[["Criterio (RA · CE)","Nivel","Origen","Puntos"]],body:C.map(c=>[T(c.t+"\n"+c.ce),NIV[c.n],c.auto?"Herramienta":c.ok?"Autoevaluación":"Sin justificar",fmt(c.pts)+" / "+fmt(c.max)]).concat([[{content:"Nota propuesta",colSpan:3,styles:{fontStyle:"bold",halign:"right"}},{content:fmt(tot)+" / 10",styles:{fontStyle:"bold"}}]]),columnStyles:{3:{halign:"right",cellWidth:24},1:{cellWidth:26},2:{cellWidth:28}}});
+   tb({head:[["Criterio","Evidencia o justificación","Descriptor del nivel alcanzado"]],body:C.map(c=>[T(c.t),T(c.ev||"—"),T(c.d[c.n])]),columnStyles:{0:{cellWidth:38}}})}
+  const rs=rs0||(o.resumen?o.resumen(key):[]);if(rs.length)tb({head:[["Resumen del trabajo en la herramienta",""]],body:rs.map(r=>[T(r[0]),T(r[1])]),columnStyles:{0:{fontStyle:"bold",cellWidth:55}}});
+  if(y>250){doc.addPage();y=20}
+  if(!AL){doc.setFontSize(8.5);doc.setFont("helvetica","normal");doc.splitTextToSize(T("Nota propuesta por la herramienta según la rúbrica de la AEV (cada criterio suma el 25 %, 50 %, 75 % o 100 % de su valor). La calificación final la valida el docente."),W-2*M).forEach(l=>{doc.text(l,M,y);y+=4})}
+  const n=doc.getNumberOfPages();for(let p=1;p<=n;p++){doc.setPage(p);doc.setFontSize(7.5);doc.setTextColor(85,98,117);doc.text(T(RB.aev+" · "+al+" · página "+p+" de "+n),M,290)}
+  doc.setProperties({title:T((AL?"Informe de trabajo · ":"Informe de evaluación · ")+RB.aev),author:T(al),keywords:"EVB "+RB.aev});
+  const fn=("Informe_"+RB.aev+"_"+al).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w.-]+/g,"_")+".pdf";
+  return{blob:doc.output("blob"),fn}}
+ async function pdf(C){const AL=o.ver&&!o.ver(),w=o.who?o.who():{al:st.al,gr:st.gr};
+  if(!(w.al||"").trim()){toast("Escribe tu nombre y apellidos arriba, en «Tus datos», antes de descargar el informe");dl.close&&dl.close();return}
+  try{const r=await mk(C,w.al,w.gr,AL);saveFile(r.fn,r.blob)}catch(e){toast("No se pudo crear el PDF. Revisa la conexión.")}}
+ if(o.expose)o.expose({calc,mk,res:()=>o.resumen?o.resumen(key):[]});
+}
+/* Ayuda flotante: ayuda({"#id-del-campo o selector de cabecera": "texto"}) añade un icono «i» junto a la etiqueta */
+function ayuda(map){Object.entries(map).forEach(([sel,txt])=>{const el=document.querySelector(sel);if(!el)return;const host=el.closest("label")||el;
+ const w=document.createElement("span");w.className="ayuda";w.innerHTML=`<button type="button" class="info" aria-label="Ayuda" aria-expanded="false">i</button><span class="tip" role="tooltip" hidden></span>`;w.querySelector(".tip").textContent=txt;
+ const tn=[...host.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(tn){const row=document.createElement("span");row.className="ayuda-row";tn.replaceWith(row);row.append(tn,w)}else host.appendChild(w);
+ const b=w.querySelector(".info"),t=w.querySelector(".tip");b.onclick=e=>{e.preventDefault();e.stopPropagation();const open=t.hidden;document.querySelectorAll(".ayuda .tip").forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute("aria-expanded","false")});t.hidden=!open;b.setAttribute("aria-expanded",open)}});
+ if(!ayuda._b){ayuda._b=1;document.addEventListener("click",e=>{if(!e.target.closest(".ayuda"))document.querySelectorAll(".ayuda .tip").forEach(x=>x.hidden=true)});document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".ayuda .tip").forEach(x=>x.hidden=true)})}}
+
+/* ---- utilidades comunes de AEV6.1 y AEV8.1 (tablas enlazadas al estado S) ---- */
+const getP=(o,p)=>p.split(".").reduce((a,k)=>a==null?a:a[k],o);
+function setP(o,p,v){const k=p.split(".");let x=o;for(let i=0;i<k.length-1;i++){if(x[k[i]]==null)x[k[i]]={};x=x[k[i]]}x[k[k.length-1]]=v}
+const nv=v=>v===""||v==null||isNaN(+v)?null:+v;
+const LVN=["Insuficiente","Suficiente","Notable","Sobresaliente"],lvOf=r=>r<.35?0:r<.6?1:r<.85?2:3;
+const pillLv=r=>`<span class="pill ${r>=.85?"ok":r>=.35?"warn":"ko"}">Auto: ${LVN[lvOf(r)]}</span>`;
+/* Campo enlazado: c={k,l,t:"t"|"n"|"s"|"a"|"c",o:[...] o [[v,txt]],ph,w} */
+function fld(path,c,val){const id=("f-"+path).replace(/[^\w-]/g,"_"),ph=c.ph?` placeholder="${esc(c.ph)}"`:"",lab=c.l?`<span class="sr">${esc(c.l)}</span>`:"";
+ if(c.t==="s"){const o=(typeof c.o==="function"?c.o():c.o).map(x=>Array.isArray(x)?x:[x,x]);
+  return `<select id="${id}" data-p="${esc(path)}" aria-label="${esc(c.l||"")}"><option value="">Elige…</option>${o.map(([v,t])=>`<option value="${esc(v)}" ${String(val??"")===String(v)?"selected":""}>${esc(t)}</option>`).join("")}</select>`}
+ if(c.t==="a")return `<textarea id="${id}" data-p="${esc(path)}" rows="${c.r||2}" aria-label="${esc(c.l||"")}"${ph}>${esc(val??"")}</textarea>`;
+ if(c.t==="c"){const a=Array.isArray(val)?val:[];return `<div class="chkset">${c.o.map(v=>`<label class="chk"><input type="checkbox" data-p="${esc(path)}" data-v="${esc(v)}" ${a.includes(v)?"checked":""}> ${esc(v)}</label>`).join("")}</div>`}
+ return `<input id="${id}" type="${c.t==="n"?"number":"text"}" ${c.t==="n"?'step="any" inputmode="decimal"':""} data-p="${esc(path)}" value="${esc(val??"")}" aria-label="${esc(c.l||"")}"${ph}>`}
+/* Tabla de filas editables sobre el array S[path] */
+function rowsT(S,path,cols,add,ex){const a=getP(S,path)||[];
+ const exR=ex?`<tr class="ej">${cols.map(c=>`<td>${esc(ex[c.k]==null?"—":Array.isArray(ex[c.k])?ex[c.k].join(", "):String(ex[c.k]))}</td>`).join("")}<td><span class="ejb">Ejemplo</span></td></tr>`:"";
+ return `<div class="tbl"><table class="ed"><thead><tr>${cols.map(c=>`<th${c.w?` style="min-width:${c.w}"`:""}>${esc(c.l)}</th>`).join("")}<th></th></tr></thead><tbody>${exR}${a.map((r,i)=>`<tr>${cols.map(c=>`<td>${c.calc?c.calc(r,i):fld(path+"."+i+"."+c.k,c,r[c.k])}${c.after?c.after(r,i):""}</td>`).join("")}<td><button type="button" class="btn ghost sm" data-del="${esc(path)}|${i}" aria-label="Eliminar fila">×</button></td></tr>`).join("")||`<tr><td colspan="${cols.length+1}" class="muted small">${ex?"Añade tu primera fila con el botón de abajo. El ejemplo no se guarda ni puntúa.":"Sin filas todavía."}</td></tr>`}</tbody></table></div><div class="btns"><button type="button" class="btn ghost sm" data-add="${esc(path)}">+ ${esc(add||"Añadir fila")}</button></div>`}
+/* Delegación de eventos: input guarda; change de select/checkbox redibuja */
+function enlazar(root,S0,save,render){const gS=()=>typeof S0==="function"?S0():S0;
+ root.addEventListener("input",e=>{const el=e.target,p=el.dataset&&el.dataset.p;if(!p)return;
+  if(el.type==="checkbox"){const a=getP(gS(),p);const arr=Array.isArray(a)?a:[];const v=el.dataset.v;if(v==null){setP(gS(),p,el.checked)}else{const i=arr.indexOf(v);if(el.checked&&i<0)arr.push(v);if(!el.checked&&i>=0)arr.splice(i,1);setP(gS(),p,arr)}}
+  else setP(gS(),p,el.type==="number"?(el.value===""?"":+el.value):el.value);save()});
+ root.addEventListener("change",e=>{const el=e.target;if(el.dataset&&el.dataset.p&&(el.tagName==="SELECT"||el.type==="checkbox"||el.type==="number"))setTimeout(()=>keepFocus(render),0)});
+ root.addEventListener("click",e=>{const a=e.target.closest("[data-add]"),d=e.target.closest("[data-del]");
+  if(a){const p=a.dataset.add,arr=getP(gS(),p)||[];arr.push({});setP(gS(),p,arr);save();render()}
+  if(d){const [p,i]=d.dataset.del.split("|"),arr=getP(gS(),p),row=arr.splice(+i,1)[0];save();render();ofreceDeshacer(()=>{const a=getP(gS(),p)||[];a.splice(+i,0,row);setP(gS(),p,a);save();render()})}})}
+/* Lectura de la ficha del barrio (AEV2.1) */
+const TRL={rn:"N",rt:"T",mt:"T",mm:"T",ra:"A"},TN={N:"Natural",T:"Tecnológico",A:"Antrópico"};
+function leerBarrio(j){if(!j||!Array.isArray(j.f)||!j.d)return null;const d=j.d;
+ return{barrio:d.barrio==="Otro barrio"?(d.barrioOtro||"Otro barrio"):(d.barrio||""),R:j.f.filter(f=>TRL[f.l]).map(f=>({id:f.id,n:f.n,t:TRL[f.l],st:((d.rk||{})[f.id]||{}).st||""}))}}
+function leerArchivo(inp,cb){inp.onchange=()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{cb(JSON.parse(String(r.result).replace(/^\uFEFF/,"").trim()))}catch(e){toast("El archivo no es un .json válido")}inp.value=""};r.readAsText(f)}}
+async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("artefactos-26-27:"+t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+const PINH="6c8f4c40e57cfdb9e934b46b9b1b54ec714fd36841e273e170f027766ccda77a";
+const ssGet=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},ssSet=(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}};
+const fmtN=(x,d=2)=>x==null||!isFinite(x)?"—":(+x).toLocaleString("es-ES",{maximumFractionDigits:d});
+/* Confirmación dentro de la página (el visor de Claude bloquea confirm) */
+function pide(msg,fn){let d=document.getElementById("pideD");if(!d){d=document.createElement("dialog");d.id="pideD";d.className="rubdlg";document.body.appendChild(d)}
+ d.innerHTML=`<p>${esc(msg)}</p><div class="btns"><button type="button" class="btn warn" id="pideS">Sí</button><button type="button" class="btn ghost" id="pideN">Cancelar</button></div>`;
+ d.querySelector("#pideS").onclick=()=>{d.close();fn()};d.querySelector("#pideN").onclick=()=>d.close();d.showModal?d.showModal():d.setAttribute("open","")}
+
+function keepFocus(fn){const a=document.activeElement,id=a&&a.id,ss=a&&a.selectionStart;fn();if(id){const e=document.getElementById(id);if(e){e.focus();try{if(ss!=null)e.setSelectionRange(ss,ss)}catch(x){}}}}
+
+/* Deshacer el último borrado de fila durante unos segundos */
+function ofreceDeshacer(fn){let u=document.getElementById("undoBar");if(!u){u=document.createElement("div");u.id="undoBar";u.className="toast";u.setAttribute("role","status");document.body.appendChild(u)}
+ u.innerHTML='Fila eliminada. <button type="button" class="btn sm" id="undoB" style="margin-left:.5rem">Deshacer</button>';u.hidden=false;clearTimeout(ofreceDeshacer._t);
+ u.querySelector("#undoB").onclick=()=>{u.hidden=true;fn();toast("Fila recuperada")};ofreceDeshacer._t=setTimeout(()=>u.hidden=true,10000)}
+
+/* Valoración según la rúbrica: solo la ve el docente */
+function evalTabla(A){const R=window.RUBRICAS||{},RB=R[Object.keys(R)[0]];if(!RB)return"";const NIV=["Insuficiente","Suficiente","Notable","Sobresaliente"],F=[.25,.5,.75,1],lv=r=>r<.35?0:r<.6?1:r<.85?2:3,f=x=>(Math.round(x*100)/100).toLocaleString("es-ES");
+ let tot=0;const rows=RB.rub.map(([t,ce,max,d],i)=>{const a=A[i]||[0,""],n=lv(clamp01(a[0])),p=max*F[n];tot+=p;return `<tr><td><b>${esc(t)}</b><div class="small muted">${esc(ce)} · máx. ${f(max)}</div><div class="small">${esc(a[1]||"")}</div></td><td>${NIV[n]}</td><td class="num">${f(p)}</td></tr>`}).join("");
+ return `<h4>Valoración según la rúbrica</h4><p class="small muted">Propuesta automática del trabajo de este alumno o alumna. El alumnado no la ve.</p><div class="tbl"><table><thead><tr><th>Criterio</th><th>Nivel</th><th class="num">Puntos</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th colspan="2" style="text-align:right">Nota propuesta</th><th class="num">${f(tot)} / 10</th></tr></tfoot></table></div>`}
+/* ---- Entregas: el alumno guarda/abre su .json; el docente carga las entregas, las ve una a una y descarga los PDF ---- */
+function slug(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w.-]+/g,"_").replace(/^_+|_+$/g,"")||"alumno"}
+function entregas(c){/* c: {app,aev,get,set,blank,render,isDoc,auto} */
+ const EK=c.app+"_entregas";let E=store.get(EK,[])||[],VIEW=null,MINE=null,API=null;const sv=()=>store.set(EK,E);
+ const nota=A=>{const R=window.RUBRICAS||{},RB=R[Object.keys(R)[0]];if(!RB)return null;const F=[.25,.5,.75,1],lv=r=>r<.35?0:r<.6?1:r<.85?2:3;return RB.rub.reduce((t,[,,max],i)=>t+max*F[lv(clamp01((A[i]||[0])[0]))],0)};
+ const conS=(st,fn)=>{const prev=c.get();c.set(Object.assign(c.blank(),st));try{return fn()}finally{c.set(prev)}};
+ const f2=x=>x==null?"—":(Math.round(x*100)/100).toLocaleString("es-ES");
+ async function pdfDe(e){if(!API)throw new Error("sin rubrica");const d=conS(e.S,()=>({C:API.calc(),rs:API.res()}));return API.mk(d.C,e.al||"Sin nombre",e.gr,false,e.fecha,d.rs)}
+ async function zipLib(){if(window.JSZip)return;const ld=src=>new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+  try{await ld("../vendor/jszip.min.js")}catch(e){await ld("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js")}}
+ const api={
+  expose(a){API=a},
+  viewing:()=>VIEW!=null,
+  /* botones del alumno */
+  guardar(){const S=c.get();if(!(S.al||"").trim()){toast("Escribe tu nombre y apellidos en «Tus datos» antes de guardar");const f=document.getElementById("f-al");if(f)f.focus();return}
+   saveFile(c.aev+"_"+slug(S.al)+".json",new Blob([JSON.stringify({app:c.app,v:2,al:S.al,gr:S.gr||"",fecha:new Date().toISOString(),S},null,1)],{type:"application/json"}))},
+  abrir(j){if(!j||j.app!==c.app||!j.S){toast("Ese archivo no es un trabajo de la "+c.aev);return}
+   pide("¿Abrir este trabajo? Sustituye lo que tienes ahora en esta herramienta.",()=>{c.set(Object.assign(c.blank(),j.S));store.set(c.key,c.get());c.render();toast("Trabajo abierto: "+(j.al||"sin nombre"))})},
+  /* docente */
+  cargar(files){let n=0,m=0;const rd=f=>new Promise(ok=>{const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(String(r.result).replace(/^\uFEFF/,""));if(j&&j.app===c.app&&j.S){const al=(j.al||j.S.al||f.name.replace(/\.json$/i,"")).trim(),k=E.findIndex(x=>x.al.toLowerCase()===al.toLowerCase()&&(x.gr||"")===(j.gr||j.S.gr||""));const e={al,gr:j.gr||j.S.gr||"",fecha:j.fecha||"",S:j.S};if(k>=0)E[k]=e;else E.push(e);n++}else m++}catch(e){m++}ok()};r.readAsText(f)});
+   Promise.all([...files].map(rd)).then(()=>{E.sort((a,b)=>a.al.localeCompare(b.al,"es"));sv();c.render();toast(n+" entregas cargadas"+(m?" · "+m+" archivos no son de esta actividad":""))})},
+  ver(i){if(VIEW==null)MINE=c.get();VIEW=i;c.set(Object.assign(c.blank(),E[i].S));c.render();window.scrollTo({top:0,behavior:"smooth"})},
+  salir(){if(VIEW==null)return;VIEW=null;c.set(MINE);MINE=null;c.render();const d=document.querySelector(".docp");if(d)d.scrollIntoView()},
+  quitar(i){pide("¿Quitar de la lista la entrega de "+E[i].al+"?",()=>{if(VIEW===i)api.salir();E.splice(i,1);sv();c.render()})},
+  vaciar(){pide("¿Vaciar la lista de entregas? Los archivos del alumnado no se borran.",()=>{api.salir();E=[];sv();c.render()})},
+  async pdf(i){try{const r=await pdfDe(E[i]);saveFile(r.fn,r.blob)}catch(e){toast("No se pudo crear el PDF. Revisa la conexión.")}},
+  async zip(){if(!E.length)return;toast("Preparando "+E.length+" informes…",8000);try{await zipLib();const z=new JSZip(),used={};for(const e of E){const r=await pdfDe(e);let fn=r.fn;if(used[fn]){used[fn]++;fn=fn.replace(/\.pdf$/,"_"+used[fn]+".pdf")}else used[fn]=1;z.file(fn,r.blob)}
+   const b=await z.generateAsync({type:"blob"});saveFile("Informes_"+c.aev+".zip",b);toast("ZIP con "+E.length+" informes listo")}catch(e){toast("No se pudo crear el ZIP. Revisa la conexión.")}},
+  banner(){if(VIEW==null||!c.isDoc())return"";const e=E[VIEW];return `<div class="viewbar" role="status"><span>Estás viendo el trabajo de <b>${esc(e.al)}</b>${e.gr?" ("+esc(e.gr)+")":""}. Solo lectura.</span><button type="button" class="btn sm" data-ent="pdf" data-i="${VIEW}">Informe PDF</button><button type="button" class="btn ghost sm" data-ent="salir">Volver a la lista</button></div>`},
+  panel(){if(!c.isDoc())return"";const rows=E.map((e,i)=>{const n=conS(e.S,()=>nota(c.auto()));return `<tr${VIEW===i?' class="sel"':""}><td><button type="button" class="lnk" data-ent="ver" data-i="${i}">${esc(e.al)}</button></td><td>${esc(e.gr||"—")}</td><td class="small">${e.fecha?new Date(e.fecha).toLocaleDateString("es-ES"):"—"}</td><td class="num"><b>${f2(n)}</b></td><td><button type="button" class="btn ghost sm" data-ent="pdf" data-i="${i}">Informe PDF</button></td><td><button type="button" class="btn ghost sm" data-ent="quitar" data-i="${i}" aria-label="Quitar">×</button></td></tr>`}).join("");
+   return `<h4>Entregas del alumnado</h4><p class="small muted">Descarga del Campus los .json que entrega el alumnado y cárgalos aquí (puedes elegir varios a la vez). Pulsa un nombre para ver su actividad.</p>
+   <div class="btns"><label class="btn" for="inE" style="cursor:pointer">Cargar entregas (.json)</label><input type="file" id="inE" accept=".json,application/json" multiple hidden></div>
+   ${E.length?`<div class="tbl"><table><thead><tr><th>Alumno/a</th><th>Grupo</th><th>Entregado</th><th class="num">Nota propuesta</th><th></th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+   <div class="btns"><button type="button" class="btn" data-ent="zip">Descargar todos los PDF (ZIP)</button><button type="button" class="btn ghost sm" data-ent="vaciar" style="margin-left:auto">Vaciar la lista</button></div>`:'<p class="note">Todavía no has cargado ninguna entrega.</p>'}`}};
+ document.addEventListener("click",e=>{const b=e.target.closest("[data-ent]");if(!b)return;const i=+b.dataset.i;({ver:()=>api.ver(i),pdf:()=>api.pdf(i),quitar:()=>api.quitar(i),zip:()=>api.zip(),vaciar:()=>api.vaciar(),salir:()=>api.salir()})[b.dataset.ent]()});
+ document.addEventListener("change",e=>{if(e.target.id==="inE"&&e.target.files.length){api.cargar(e.target.files);e.target.value=""}});
+ return api}
+
+"use strict";
+{
+const KEY="planprev_v1",SAMPLE={"barrio": "La Isleta", "R": [{"id": "b2", "n": "Ladera de la Montaña de La Isleta", "t": "N", "st": "Geológico (desprendimientos, sismos, volcánico)"}, {"id": "b3", "n": "Calles bajas con acumulación de agua", "t": "N", "st": "Hidrológico (inundaciones, barrancos)"}, {"id": "b4", "n": "Frente costero expuesto a temporales", "t": "N", "st": "Meteorológico (lluvias, viento, calor, temporal costero)"}, {"id": "b5", "n": "Depósitos de combustibles del puerto", "t": "T", "st": "Químico o industrial"}, {"id": "b6", "n": "Estación de servicio en zona urbana", "t": "T", "st": "Incendio o explosión en instalaciones"}, {"id": "b7", "n": "Ruta de cisternas por el barrio", "t": "T", "st": "Transporte de mercancías peligrosas"}, {"id": "b8", "n": "Entrada de buques tanque al puerto", "t": "T", "st": "Transporte de mercancías peligrosas"}, {"id": "b9", "n": "Calle principal comercial en horas punta", "t": "A", "st": "Accidentes de tráfico"}, {"id": "b10", "n": "Fiestas del barrio en la plaza", "t": "A", "st": "Concentración de personas"}]};
+const blank=()=>({barrio:"",R:[],est:[],noest:[],zon:[],sv:{rid:"",s:{}},esc:{N:{rid:"",lv:[]},T:{rid:"",lv:[]}},dpt:"",mesa:{t:"T",r:{}},pau:{est:"",def:[]}});
+let S=Object.assign(blank(),store.get(KEY,{})||{});
+const H=window.claude&&window.claude.hot;if(H&&H.data&&H.data.S)S=Object.assign(blank(),H.data.S);
+const save=()=>{if(!ENT.viewing())store.set(KEY,S);score()};
+if(H&&H.snapshot)H.snapshot(()=>({S}));
+let DOC=ssGet("planprev_doc_ok")==="1";
+const ENT=entregas({app:"planprev",aev:"AEV6.1",key:KEY,get:()=>S,set:v=>{S=v},blank,render:()=>render(),isDoc:()=>DOC,auto:()=>[rEst(),rNoest(),rServ(),rEsc(),rMesa()]});
+
+/* ---- catálogos ---- */
+const CATE={
+ "Geológico":[["Barrera dinámica","Energía de absorción","kJ"],["Malla de triple torsión anclada","Superficie cubierta","m²"],["Bulonado o anclajes","Longitud de los bulones","m"],["Muro de contención","Altura","m"],["Drenaje del talud","Longitud de drenes","m"],["Saneo y retirada de bloques","Volumen retirado","m³"]],
+ "Hidrológico":[["Ampliación de colectores e imbornales","Caudal de diseño","m³/s"],["Tanque de tormentas","Volumen","m³"],["Encauzamiento o canalización","Longitud","m"],["Muro o mota de defensa","Altura","m"],["Presa o balsa de laminación","Volumen de laminación","m³"]],
+ "Meteorológico":[["Escollera o dique de abrigo","Cota de coronación","m"],["Muro de defensa costera","Altura","m"],["Regeneración de playa","Volumen de arena","m³"],["Anclaje de fachadas y cubiertas","Edificios tratados","ud"]],
+ "Incendio forestal":[["Faja auxiliar de protección","Anchura","m"],["Área cortafuegos","Anchura","m"],["Red de hidrantes forestales","Número de hidrantes","ud"],["Depósito de agua para extinción","Volumen","m³"]]};
+const SUBT={N:["Geológico (desprendimientos, deslizamientos)","Hidrológico (inundaciones, barrancos)","Meteorológico (lluvias, viento, temporal costero)","Incendio forestal","Sísmico o volcánico"],T:["Químico o industrial","Incendio o explosión en instalaciones","Transporte de mercancías peligrosas","Otro tecnológico"],A:["Concentración de personas","Accidentes de tráfico","Incendio urbano","Otro antrópico"]};
+const EJ={R:{n:"Ladera de la Montaña de La Isleta",t:"Natural",st:"Geológico (desprendimientos, deslizamientos)"},
+ est:{rid:"Ladera de la Montaña de La Isleta",med:"Barrera dinámica",par:"2.000 kJ",esc:"Caída de un bloque de 1 m³ desde la cornisa",ubic:"Media ladera sobre las calles altas, a 15 m de las viviendas",just:"Intercepta los bloques que se desprenden de la cornisa antes de que lleguen a las viviendas. Se dimensiona para la energía del bloque de diseño con margen de seguridad."},
+ noest:{cat:"Zonificación y usos del suelo · exposición",rid:"Ladera de la Montaña de La Isleta",med:"Incluir en el plan general una franja al pie de la ladera sin nuevas viviendas ni usos con pernocta, y condicionar las obras a un estudio geotécnico.",resp:"Urbanismo del ayuntamiento",dest:"Propietarios y promotores",plazo:"Próxima revisión del plan general"},
+ zon:{zona:"Pie de la ladera",niv:"Uso condicionado",rid:"Ladera de la Montaña de La Isleta",cond:"Solo reformas de lo existente, con estudio geotécnico y sin aumentar el número de viviendas ni de personas que pernoctan."},
+ N:{nom:"Situación 1",umb:"Caída de piedras en la calle o encharcamientos de más de 20 cm",plan:"PEMU (plan municipal)",quien:"Director del PEMU (alcalde)",acc:"Corte de las calles afectadas, desalojo preventivo de las viviendas más expuestas y activación del puesto de mando avanzado.",can:["CECOES 1-1-2","Sirenas y megafonía","Puerta a puerta"]},
+ T:{nom:"Conato (nivel 0)",umb:"Fuga pequeña controlada por el personal, sin ignición ni vapores fuera de la instalación",plan:"PAU de la actividad",quien:"Jefe de emergencia de la instalación",acc:"Parar el trasvase, contener el derrame con material absorbente y avisar al 1-1-2.",can:["CECOES 1-1-2","Sirenas y megafonía"]},
+ pau:{def:"El extintor del pasillo de talleres está caducado",med:"Retimbrar o sustituir el extintor y anotarlo en el registro de mantenimiento",norma:"RIPCI, mantenimiento de extintores"}};
+const subN=st=>Object.keys(CATE).find(k=>(st||"").startsWith(k))||"";
+const R=id=>S.R.find(r=>r.id===id);
+const ids=()=>{let ch=0;S.R.forEach(r=>{if(!r.id){r.id="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);ch=1}});if(ch&&!ENT.viewing())store.set(KEY,S)};
+const rOpts=t=>()=>S.R.filter(r=>!t||t.includes(r.t)).map(r=>[r.id,r.n+(r.st?" · "+r.st.split(" (")[0]:"")]);
+const allMed=Object.values(CATE).flat().map(x=>x[0]);
+const medOpts=r=>{const k=subN((R(r.rid)||{}).st);return (k?CATE[k].map(x=>x[0]):allMed).concat(["Otra"])};
+const parOf=r=>{for(const k in CATE){const m=CATE[k].find(x=>x[0]===r.med);if(m)return m}return null};
+const EXP=["Zonificación y usos del suelo","Ordenanza o normativa municipal","Exigencia de plan de autoprotección (PAU)","Plan territorial o sectorial","Corrección hidrológico-forestal"];
+const RES=["Divulgación del riesgo","Fomento de la autoprotección","Sistema de aviso a la población","Formación y simulacros"];
+const SERV=["Abastecimiento de agua","Energía eléctrica","Asistencia sanitaria","Accesos y vías de comunicación","Telecomunicaciones"];
+const PLANES=["PAU de la actividad","PEMU (plan municipal)","PEIN (plan insular)","PLATECA o plan especial autonómico","Plan estatal"];
+const CAUCES=["CECOES 1-1-2","ES-Alert","Sirenas y megafonía","Medios de comunicación","Redes sociales oficiales","Intermediadores sociales","Puerta a puerta"];
+const INJ={T:[["08:05","Un vecino llama al 1-1-2 por olor a combustible cerca de la zona de descarga de cisternas. No se ve fuga.",0],
+ ["08:20","El responsable de la instalación confirma una pequeña fuga en la manguera de descarga. Se ha parado el trasvase y hay un charco de unos 2 m².",1],
+ ["08:35","Bomberos en el lugar. La fuga está contenida, pero hay vapores. Hay un colegio con clase a 150 m.",1],
+ ["08:50","El charco se inflama. Incendio en la zona de descarga y humo negro hacia las viviendas.",2],
+ ["09:05","El fuego alcanza la cisterna. Bomberos piden alejar a la población 300 m por riesgo de BLEVE. Afecta a varias calles y al colegio.",3],
+ ["09:40","Se enfría la cisterna y el incendio queda controlado. Siguen el humo y los cortes de tráfico.",2],
+ ["11:00","Incendio extinguido y cisterna asegurada. Quedan la limpieza y la revisión de las viviendas.",0]],
+ N:[["Día −1","AEMET emite aviso amarillo por lluvias para el día siguiente en la zona.",0],
+ ["06:00","El aviso pasa a naranja: se esperan lluvias muy intensas en pocas horas. Hay viviendas al pie de la ladera y calles bajas que se encharcan.",1],
+ ["08:30","Llueve con fuerza. Primeros encharcamientos en calles bajas y caída de piedras pequeñas en la ladera.",1],
+ ["10:00","Un bloque cae junto a una vivienda habitada. Varias calles bajas con 30 cm de agua y coches atrapados.",2],
+ ["11:30","Aviso rojo. Se abren grietas en la ladera y los técnicos ven riesgo de un desprendimiento mayor. Hay que desalojar 40 viviendas.",3],
+ ["15:00","Remite la lluvia. La ladera sigue vigilada y las familias desalojadas siguen fuera.",2],
+ ["Día +1","Fin del aviso. Inspección técnica de viviendas y vuelta progresiva.",0]]};
+
+/* ---- puntuación (orden de la rúbrica) ---- */
+function rEst(){const nat=S.R.filter(r=>r.t==="N");if(!nat.length)return[0,"Añade en el apartado 0 los riesgos de tu barrio: no hay riesgos naturales."];
+ const ok=S.est.filter(e=>e.rid&&e.med&&nv(e.par)>0&&words(e.ubic)>=3&&words(e.just)>=20&&words(e.esc)>=3),cov=new Set(ok.map(e=>e.rid)).size,
+ coh=S.est.length?S.est.filter(e=>{const k=subN((R(e.rid)||{}).st);return e.med&&(e.med==="Otra"?words(e.otra)>=2:!k||CATE[k].some(x=>x[0]===e.med))}).length/S.est.length:0;
+ return[(clamp01(cov/Math.min(2,nat.length))*2+coh+clamp01(ok.length/3))/4,`${cov} riesgos naturales con medida completa; ${ok.length} medidas dimensionadas y justificadas; ${Math.round(coh*100)} % coherentes con el tipo de riesgo.`]}
+function rNoest(){const ok=S.noest.filter(m=>m.cat&&m.rid&&words(m.med)>=15&&words(m.resp)>=1&&words(m.dest)>=1&&(m.plazo||"").trim()),cats=new Set(ok.map(m=>m.cat)).size,
+ e=ok.some(m=>EXP.includes(m.cat)),r=ok.some(m=>RES.includes(m.cat)),z=S.zon.filter(x=>x.zona&&x.niv&&x.rid&&words(x.cond)>=8),zr=z.some(x=>x.niv!=="Uso libre con medidas");
+ return[(clamp01(ok.length/4)+(e?1:0)+(r?1:0)+clamp01(cats/4)+(z.length>=2&&zr?1:clamp01(z.length/2)*.5))/5,`${ok.length} medidas completas de ${cats} tipos; reducción de la exposición ${e?"sí":"no"}; resiliencia ${r?"sí":"no"}; ${z.length} zonas definidas${zr?"":" (falta una zona de uso prohibido o condicionado)"}.`]}
+function rServ(){const s=S.sv.s||{},an=SERV.filter(k=>(s[k]||{}).af),af=SERV.filter(k=>(s[k]||{}).af==="Sí"),ok=af.filter(k=>{const x=s[k];return words(x.como)>=8&&nv(x.tmt)>0&&words(x.med)>=12}),
+ coh=af.length?af.filter(k=>{const x=s[k];return !(nv(x.tmt)!=null&&nv(x.tmt)<=4&&words(x.red)<3)}).length/af.length:0;
+ return[((S.sv.rid?1:0)+clamp01(an.length/5)+clamp01(ok.length/3)+coh)/4,`Riesgo ${S.sv.rid?"elegido":"sin elegir"}; ${an.length} de 5 servicios analizados; ${ok.length} afectados con medida completa; ${Math.round(coh*100)} % con redundancia coherente con su tiempo máximo.`]}
+function lad(t){const L=S.esc[t],lv=L.lv||[],ok=lv.filter(x=>(x.nom||"").trim()&&words(x.umb)>=5&&x.plan&&words(x.quien)>=2&&words(x.acc)>=8&&(x.can||[]).length>=2);
+ let mono=1;for(let i=1;i<lv.length;i++)if(PLANES.indexOf(lv[i].plan)<PLANES.indexOf(lv[i-1].plan))mono=0;
+ return{r:((L.rid?1:0)+clamp01(lv.length/3)+(lv.length?ok.length/lv.length:0)+(lv.length>=2?mono:0))/4,n:lv.length,ok:ok.length,mono}}
+function rEsc(){const a=lad("N"),b=lad("T"),d=clamp01(words(S.dpt)/20);
+ return[(a.r+b.r+d)/3,`Natural: ${a.n} niveles (${a.ok} completos${a.mono?"":", el plan baja de nivel"}). Tecnológico: ${b.n} niveles (${b.ok} completos${b.mono?"":", el plan baja de nivel"}). Diseño para todos en ${words(S.dpt)} palabras.`]}
+function esper(t){const L=(S.esc[t].lv||[]).length;return INJ[t].map(x=>L?Math.round(x[2]/3*(L-1)):null)}
+function rMesa(){const t=S.mesa.t,L=(S.esc[t].lv||[]).length;if(L<2)return[0,"Define antes al menos dos niveles en la escalera de ese riesgo."];
+ const E=esper(t),rs=S.mesa.r[t]||{};let c=0,dj=0,n=INJ[t].length;
+ INJ[t].forEach((x,i)=>{const a=rs[i]||{},sel=nv(a.lv);if(sel!=null){const d=Math.abs(sel-E[i]);c+=d===0?1:d===1?.5:0}if(words(a.dec)>=10&&(a.av||[]).length)dj++});
+ return[(c/n*2+dj/n)/3,`Coherencia del nivel en ${Math.round(c/n*100)} % de los avisos; ${dj} de ${n} decisiones justificadas y con a quién se avisa.`]}
+
+/* ---- dibujo ---- */
+const $m=document.querySelector("main");
+function hdrR(){return `<div class="grid2"><label class="f">Barrio${fld("barrio",{t:"t",l:"Barrio",ph:"Ej.: La Isleta"},S.barrio)}</label></div>`+(S.R.length?`<p class="small muted">${S.R.filter(r=>r.t==="N").length} riesgos naturales, ${S.R.filter(r=>r.t==="T").length} tecnológicos y ${S.R.filter(r=>r.t==="A").length} antrópicos.</p>`:`<p class="note">Empieza aquí: añade los riesgos de tu barrio que identificaste en la AEV2.1. Al menos dos naturales y uno tecnológico.</p>`)}
+function render(){
+ $("#viewBar").innerHTML=ENT.banner();
+ $("#v-yo").innerHTML=`<div class="grid2"><label class="f">Nombre y apellidos${fld("al",{t:"t",l:"Nombre y apellidos"},S.al)}</label><label class="f">Grupo${fld("gr",{t:"t",l:"Grupo",ph:"Ej.: 1.º CFGS Coordinación"},S.gr)}</label></div>`;
+ ids();
+ $("#v-barrio").innerHTML=hdrR()+rowsT(S,"R",[{k:"n",l:"Riesgo",t:"t",w:"14rem"},{k:"t",l:"Tipo",t:"s",o:[["N","Natural"],["T","Tecnológico"],["A","Antrópico"]],w:"8rem"},{k:"st",l:"Subtipo",t:"s",o:[],w:"14rem",calc:(r,i)=>fld("R."+i+".st",{t:"s",l:"Subtipo",o:r.t?SUBT[r.t]:[]},r.st)}],"Añadir riesgo",EJ.R);
+ $("#v-est").innerHTML=rowsT(S,"est",[{k:"rid",l:"Riesgo natural",t:"s",o:rOpts("N"),w:"11rem"},{k:"med",l:"Medida estructural",t:"s",o:[],w:"12rem",calc:(r,i)=>fld("est."+i+".med",{t:"s",l:"Medida",o:medOpts(r)},r.med)+(r.med==="Otra"?fld("est."+i+".otra",{t:"t",l:"Otra medida",ph:"Nombre de la medida"},r.otra):"")+((()=>{const k=subN((R(r.rid)||{}).st);return r.med&&r.med!=="Otra"&&k&&!CATE[k].some(x=>x[0]===r.med)?'<div class="small" style="color:var(--ko)">No encaja con este tipo de riesgo</div>':""})())},
+  {k:"par",l:"Dimensionado",t:"n",w:"8rem",calc:(r,i)=>{const p=parOf(r);return `<div class="small muted">${p?esc(p[1]+" ("+p[2]+")"):"Magnitud y unidad"}</div>`+fld("est."+i+".par",{t:"n",l:"Valor"},r.par)+(p?"":fld("est."+i+".uni",{t:"t",l:"Unidad",ph:"Unidad"},r.uni))}},
+  {k:"esc",l:"Escenario de diseño",t:"a",ph:"Periodo de retorno, bloque tipo, oleaje…",w:"10rem"},{k:"ubic",l:"Ubicación",t:"t",w:"9rem"},{k:"just",l:"Justificación y efecto esperado",t:"a",r:3,w:"14rem"}],"Añadir medida estructural",EJ.est);
+ $("#v-noest").innerHTML=rowsT(S,"noest",[{k:"cat",l:"Tipo",t:"s",o:EXP.map(x=>[x,x+" · exposición"]).concat(RES.map(x=>[x,x+" · resiliencia"])),w:"12rem"},{k:"rid",l:"Riesgo",t:"s",o:rOpts(),w:"10rem"},{k:"med",l:"Medida concreta",t:"a",r:3,w:"14rem"},{k:"resp",l:"Responsable",t:"t",w:"8rem"},{k:"dest",l:"Destinatarios",t:"t",w:"8rem"},{k:"plazo",l:"Plazo",t:"t",w:"6rem"}],"Añadir medida no estructural",EJ.noest)
+  +`<h4>Zonificación del barrio</h4><p class="small muted">Divide el barrio en zonas según el riesgo y fija qué usos se permiten en cada una.</p>`
+  +rowsT(S,"zon",[{k:"zona",l:"Zona",t:"t",w:"9rem",ph:"Ej.: pie de la ladera"},{k:"niv",l:"Régimen",t:"s",o:["Uso prohibido","Uso condicionado","Uso libre con medidas"],w:"10rem"},{k:"rid",l:"Riesgo que la condiciona",t:"s",o:rOpts(),w:"10rem"},{k:"cond",l:"Usos y condiciones",t:"a",w:"14rem"}],"Añadir zona",EJ.zon);
+ const s=S.sv.s||(S.sv.s={});
+ $("#v-serv").innerHTML=`<div class="grid2"><label class="f">Riesgo tecnológico o antrópico analizado${fld("sv.rid",{t:"s",l:"Riesgo",o:rOpts("TA")},S.sv.rid)}</label></div>
+  <div class="tbl"><table class="ed"><thead><tr><th>Servicio</th><th>¿Se ve afectado?</th><th>Cómo le afecta</th><th>Tiempo máximo tolerable (h)</th><th>Redundancia existente</th><th>Medida preventiva para garantizarlo</th></tr></thead><tbody>${SERV.map(k=>{const x=s[k]||(s[k]={}),p="sv.s."+k;return `<tr><td><b>${esc(k)}</b></td><td>${fld(p+".af",{t:"s",l:"Afectado",o:["Sí","No"]},x.af)}</td><td>${fld(p+".como",{t:"a",l:"Cómo",ph:k===SERV[1]?"Ej.: la compañía corta la línea junto a los depósitos y varias calles quedan sin luz":""},x.como)}</td><td>${fld(p+".tmt",{t:"n",l:"Horas",ph:k===SERV[1]?"Ej.: 4":""},x.tmt)}</td><td>${fld(p+".red",{t:"a",l:"Redundancia",ph:k===SERV[1]?"Ej.: grupo electrógeno en el centro de salud":""},x.red)}</td><td>${fld(p+".med",{t:"a",l:"Medida",r:3,ph:k===SERV[1]?"Ej.: revisar cada mes los grupos electrógenos y tener un contrato de alquiler urgente de generadores":""},x.med)}</td></tr>`}).join("")}</tbody></table></div>`;
+ $("#v-esc").innerHTML=["N","T"].map(t=>`<h4>Escalera del riesgo ${t==="N"?"natural":"tecnológico"}</h4><div class="grid2"><label class="f">Riesgo${fld("esc."+t+".rid",{t:"s",l:"Riesgo",o:rOpts(t)},S.esc[t].rid)}</label></div>`
+  +rowsT(S,"esc."+t+".lv",[{k:"nom",l:"Nivel o situación",t:"t",w:"8rem",ph:"Ej.: Situación 1"},{k:"umb",l:"Umbral observable que lo activa",t:"a",w:"12rem"},{k:"plan",l:"Plan que se activa",t:"s",o:PLANES,w:"10rem"},{k:"quien",l:"Quién lo declara",t:"t",w:"9rem"},{k:"acc",l:"Protocolo y acciones",t:"a",r:3,w:"14rem"},{k:"can",l:"Cauces de la alerta",t:"c",o:CAUCES,w:"11rem"}],"Añadir nivel",EJ[t])).join("")
+  +`<label class="f">Diseño para todas las personas: cómo llega la alerta a quien no ve, no oye, no habla español o no tiene móvil${fld("dpt",{t:"a",l:"Diseño para todos",r:3,ph:"Ej.: ES-Alert en varios idiomas, aviso puerta a puerta a personas mayores sin móvil con servicios sociales, mensaje en lectura fácil y vídeo en lengua de signos."},S.dpt)}</label>`;
+ const t=S.mesa.t,lv=S.esc[t].lv||[],rs=S.mesa.r[t]||(S.mesa.r[t]={}),E=esper(t);
+ $("#v-mesa").innerHTML=`<div class="seg" role="group" aria-label="Incidente">${["T","N"].map(k=>`<button type="button" data-mesa="${k}" aria-pressed="${t===k}">${k==="T"?"Incidente tecnológico: fuga en descarga de cisterna":"Incidente natural: lluvias y ladera"}</button>`).join("")}</div>
+  <p class="small muted">Escenario ficticio. En cada aviso elige el nivel de <b>tu</b> escalera, a quién avisas y por qué. La herramienta comprueba si tu decisión es coherente con la gravedad del aviso.</p>
+  ${lv.length<2?'<p class="note">Primero define al menos dos niveles en la escalera de este riesgo.</p>':INJ[t].map((x,i)=>{const a=rs[i]||(rs[i]={}),p="mesa.r."+t+"."+i;return `<div class="inj"><div class="inj-h"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div><div class="grid3"><label class="f">Nivel que declaras${fld(p+".lv",{t:"s",l:"Nivel",o:lv.map((l,k)=>[k,l.nom||"Nivel "+(k+1)])},a.lv)}</label><div class="f"><span class="small">A quién y por dónde avisas</span>${fld(p+".av",{t:"c",o:CAUCES},a.av)}</div><label class="f">Decisión y motivo${fld(p+".dec",{t:"a",l:"Decisión",ph:i===0?"Ej.: sin fuga confirmada lo trato como conato; pido al responsable que revise la descarga y lo registro.":""},a.dec)}</label></div>${DOC?`<p class="small doc-k">Clave docente: nivel esperado «${esc((lv[E[i]]||{}).nom||"Nivel "+(E[i]+1))}» (gravedad ${x[2]} de 3).</p>`:""}</div>`}).join("")}`;
+ $("#v-pau").innerHTML=`<label class="f">Centro revisado${fld("pau.est",{t:"t",l:"Centro",ph:"Ej.: CIFP donde estudias"},S.pau.est)}</label>`+rowsT(S,"pau.def",[{k:"def",l:"Deficiencia detectada",t:"a",w:"12rem"},{k:"med",l:"Medida correctora",t:"a",w:"12rem"},{k:"norma",l:"Norma o apartado del PAU",t:"t",w:"10rem"}],"Añadir deficiencia",EJ.pau);
+ $("#docBox").innerHTML=DOC?`<p class="small"><b>Vista docente activa.</b> Al abrir una entrega ves su valoración y el nivel esperado en cada aviso de la prueba de mesa. <button type="button" class="btn ghost sm" id="docOut">Salir de la vista docente</button></p>`:`<form id="docF" class="row-in"><label class="f">Código docente<input type="password" id="docC" autocomplete="off"></label><button class="btn ghost sm" type="submit">Entrar</button><span class="small muted" id="docM"></span></form>`;
+ if(DOC)$("#docOut").onclick=()=>{ENT.salir();DOC=false;ssSet("planprev_doc_ok",null);render()};
+ else $("#docF").onsubmit=async e=>{e.preventDefault();if(await sha($("#docC").value.trim())===PINH){DOC=true;ssSet("planprev_doc_ok","1");render();window.scrollTo(0,0)}else $("#docM").textContent="Código incorrecto."};
+ $("#docBox").insertAdjacentHTML("beforeend",ENT.panel());
+ const ro=ENT.viewing();$m.classList.toggle("ro",ro);$m.classList.toggle("docmode",DOC&&!ro);["svB","delB"].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=ro});document.querySelector("label[for=inB]").hidden=ro;
+ if(ro)$m.querySelectorAll("section.panel:not(.docp) :is(input,select,textarea,button)").forEach(x=>x.disabled=true);
+ score()}
+function score(){const SH=DOC&&ENT.viewing();[["est",rEst],["noest",rNoest],["serv",rServ],["esc",rEsc],["mesa",rMesa]].forEach(([k,f])=>{const [r,ev]=f(),el=document.getElementById("sc-"+k);if(el){el.hidden=!SH;el.innerHTML=SH?pillLv(r)+` <span class="small muted">${esc(ev)}</span>`:""}});const de=document.getElementById("docEval");if(de)de.innerHTML=SH?evalTabla([rEst(),rNoest(),rServ(),rEsc(),rMesa()]):""}
+enlazar($m,()=>S,save,render);
+$m.addEventListener("click",e=>{const b=e.target.closest("[data-mesa]");if(b){S.mesa.t=b.dataset.mesa;save();render()}});
+$("#svB").onclick=()=>ENT.guardar();
+leerArchivo($("#inB"),j=>ENT.abrir(j));
+$("#delB").onclick=()=>{pide("¿Borrar todo el trabajo de esta herramienta? No se puede deshacer.",()=>{S=blank();save();render()})};
+render();
+const rn=id=>(R(id)||{}).n||"—",L=a=>a.filter(Boolean).join("\n");
+rubrica({btn:"docB",label:"Informe PDF",ver:()=>DOC,who:()=>({al:S.al||"",gr:S.gr||""}),expose:a=>ENT.expose(a),auto(){return[rEst(),rNoest(),rServ(),rEsc(),rMesa()]},
+ resumen(){return[["Barrio",S.barrio||"—"],
+  ["Medidas estructurales",L(S.est.map(e=>{const p=parOf(e);return `${rn(e.rid)} → ${e.med==="Otra"?e.otra||"otra":e.med||"—"}: ${e.par??""} ${p?p[2]:e.uni||""}. Escenario: ${e.esc||"—"}. Ubicación: ${e.ubic||"—"}. ${e.just||""}`}))||"—"],
+  ["Medidas no estructurales",L(S.noest.map(m=>`${m.cat||"—"} (${rn(m.rid)}): ${m.med||""} · Responsable: ${m.resp||"—"} · Destinatarios: ${m.dest||"—"} · Plazo: ${m.plazo||"—"}`))||"—"],
+  ["Zonificación",L(S.zon.map(z=>`${z.zona||"—"} · ${z.niv||"—"} (${rn(z.rid)}): ${z.cond||""}`))||"—"],
+  ["Servicios esenciales ("+rn(S.sv.rid)+")",L(SERV.map(k=>{const x=(S.sv.s||{})[k]||{};return x.af?`${k}: ${x.af}${x.af==="Sí"?`. ${x.como||""} Tiempo máximo ${x.tmt||"?"} h. Redundancia: ${x.red||"—"}. Medida: ${x.med||"—"}`:""}`:""}))||"—"],
+  ...["N","T"].map(t=>["Escalera "+(t==="N"?"natural":"tecnológica")+" ("+rn(S.esc[t].rid)+")",L((S.esc[t].lv||[]).map(l=>`${l.nom||"—"}: umbral ${l.umb||"—"} → ${l.plan||"—"}, declara ${l.quien||"—"}. ${l.acc||""} Cauces: ${(l.can||[]).join(", ")||"—"}`))||"—"]),
+  ["Diseño para todos",S.dpt||"—"],
+  ["Prueba de mesa ("+(S.mesa.t==="T"?"tecnológico":"natural")+")",L(INJ[S.mesa.t].map((x,i)=>{const a=(S.mesa.r[S.mesa.t]||{})[i]||{},l=(S.esc[S.mesa.t].lv||[])[nv(a.lv)];return `${x[0]} · ${l?l.nom||"nivel":"sin nivel"} · ${(a.av||[]).join(", ")||"sin avisos"}. ${a.dec||""}`}))],
+  ["PAU: medidas correctoras (dual RA4 c, se evalúa en la FEOE)",(S.pau.est?S.pau.est+"\n":"")+(L(S.pau.def.map(d=>`${d.def||"—"} → ${d.med||"—"} (${d.norma||"—"})`))||"—")]]}});
+}
+ayuda({
+"#h-barrio":"Escribe los riesgos de tu barrio que identificaste en la AEV2.1, con su tipo y subtipo. Son la base de todos los apartados. La fila gris es solo un ejemplo. Ejemplo: «Ladera de la Montaña de La Isleta · Natural · Geológico».",
+"#h-est":"Una medida estructural es una obra que reduce el peligro. Elige el riesgo natural, la obra, su tamaño y para qué situación la diseñas. Ejemplo: barrera dinámica de 2.000 kJ para un bloque de 1 m³, a media ladera sobre las calles altas.",
+"#h-noest":"Una medida no estructural no es una obra: es una norma, un plan o una campaña. Mezcla medidas que alejan a la gente del peligro con otras que la preparan. Ejemplo: ordenanza que fija el itinerario de las cisternas; responsable, Movilidad; plazo, 6 meses.",
+"#h-serv":"Piensa qué servicios fallan si ocurre el accidente y cuánto tiempo pueden fallar. Si no aguantan más de 4 horas, indica la alternativa. Ejemplo: energía eléctrica, aguanta 4 h, grupo electrógeno en el centro de salud.",
+"#h-esc":"Ordena los niveles de menos a más grave. En cada uno di qué se ve para activarlo, qué plan entra, quién decide y cómo se avisa. Ejemplo: fuga que sale de la gasolinera → PAU, nivel 1 → jefe de emergencia → aviso al 1-1-2 y al colegio.",
+"#h-mesa":"Lee cada aviso como si estuvieras en la sala de coordinación. Elige el nivel de tu escalera, a quién avisas y por qué. Ejemplo: «Hay humo hacia las viviendas: activo el PEMU y ordeno confinar las calles cercanas».",
+"#h-pau":"Revisa los elementos de Protección del CIFP donde estudias y realiza una propuesta sobre cómo corregir lo que falla. Ejemplo: extintor caducado → retimbrarlo y anotarlo en el registro de mantenimiento.",
+"#h-yo":"Escribe tu nombre y apellidos y tu grupo. Salen en el archivo que guardas y en el informe. Ejemplo: «Ana Pérez Suárez · 1.º CFGS Coordinación».",
+"#h-doc":"Solo para el profesorado. Con el código docente se ve la valoración de cada apartado, la nota propuesta según la rúbrica y el nivel esperado en cada aviso de la prueba de mesa."});
+
+</script>
+</body></html>
