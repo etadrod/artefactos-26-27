@@ -8,6 +8,11 @@ function visHeader(keys,nombre){const API="https://api.github.com/repos/etadrod/
  const cb=L.querySelector("input"),tx=L.querySelector("span");cb.style.cssText="width:1rem;height:1rem;margin:0;accent-color:#2e7d32";
  let showing=false;const upd=()=>{L.hidden=!showing;L.style.display=showing?"inline-flex":"none"};const msg=(t,ms)=>{tx.textContent=t;clearTimeout(msg._t);if(ms)msg._t=setTimeout(()=>tx.textContent=cb.checked?"Visible":"Oculta",ms)};
  const esDoc=()=>{try{return sessionStorage.getItem("doc_ok")==="1"}catch(x){return false}};
+ const REC="vis_recent",recLee=()=>{try{return JSON.parse(localStorage.getItem(REC)||"{}")||{}}catch(x){return {}}},recAnota=(ks,val)=>{const o=recLee();ks.forEach(k=>o[k]={v:!!val,t:Date.now()});try{localStorage.setItem(REC,JSON.stringify(o))}catch(x){}},
+ recAplica=v=>{const o=recLee(),now=Date.now();for(const k in o){if(now-o[k].t<15*60e3)v[k]=o[k].v;else delete o[k]}try{localStorage.setItem(REC,JSON.stringify(o))}catch(x){}return v},
+ leerVis=async pages=>{if(tok&&esDoc()){try{const r=await fetch(API+"?t="+Date.now(),{headers:H(),cache:"no-store"});if(r.ok){const j=await r.json();return dec(j.content)}}catch(x){}}
+  let v={};try{const r=await fetch(pages+"?t="+Date.now(),{cache:"no-store"});if(r.ok)v=await r.json()||{}}catch(x){}return recAplica(v)};
+
  const dlg=(tit,txt,ph,bt)=>new Promise(ok=>{const d=document.createElement("dialog");d.style.cssText="max-width:30rem;border-radius:10px;padding:1rem";
   d.innerHTML='<form method="dialog"><p><b>'+tit+'</b></p><p style="font-size:.9rem">'+txt+'</p><input type="password" style="width:100%;padding:.4rem" autocomplete="off" placeholder="'+ph+'"><p class="vm" style="color:#b3261e;font-size:.85rem;min-height:1em;margin:.3rem 0"></p><p style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:.5rem"><button type="button" data-a="n">Cancelar</button><button type="submit" data-a="s">'+bt+'</button></p></form>';
   document.body.appendChild(d);d.showModal?d.showModal():d.setAttribute("open","");const inp=d.querySelector("input");setTimeout(()=>inp.focus(),50);
@@ -24,11 +29,11 @@ function visHeader(keys,nombre){const API="https://api.github.com/repos/etadrod/
    let sha=null,v={};if(r.ok){const j=await r.json();sha=j.sha;v=dec(j.content)}keys.forEach(k=>v[k]=!!val);
    const w=await fetch(API,{method:"PUT",headers:H(),body:JSON.stringify({message:"Visibilidad: "+nombre+(val?" visible":" oculta")+" (desde la herramienta)",content:btoa(unescape(encodeURIComponent(JSON.stringify(v,null,1)))),...(sha?{sha}:{})})});
    if(!w.ok){if(w.status==401||w.status==403||w.status==404){tok="";try{localStorage.removeItem("gh_tok")}catch(x){}alert(w.status==401?E401:E403)}cb.checked=!val;msg(w.status==409?"Repite":"Error "+w.status,4000);return}
-   msg(val?"Visible ✓":"Oculta ✓",4000)}catch(x){cb.checked=!val;msg("Sin conexión",4000)}finally{cb.disabled=false}}
+   recAnota(keys,val);msg(val?"Visible ✓":"Oculta ✓",4000)}catch(x){cb.checked=!val;msg("Sin conexión",4000)}finally{cb.disabled=false}}
  cb.onchange=()=>pub(cb.checked);
- fetch(new URL("../visibilidad.json",location.href).href+"?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(v=>{cb.checked=!keys.every(k=>v&&v[k]===false);msg(cb.checked?"Visible":"Oculta")});
+ const cargaV=()=>leerVis(new URL("../visibilidad.json",location.href).href).then(v=>{if(cb.disabled)return;cb.checked=!keys.every(k=>v&&v[k]===false);msg(cb.checked?"Visible":"Oculta")});cargaV();
  showing=esDoc();upd();let n=0;(function pon(){const g=document.querySelector('header.top [role="group"][aria-label="Accesibilidad"]');if(g){g.prepend(L)}else if(n++<50)setTimeout(pon,100);else{L.style.cssText+=";position:fixed;top:8px;right:8px;z-index:60;background:var(--surface,#fff)";document.body.appendChild(L)}})();
- return{show(on){showing=!!on||esDoc();upd()}}}
+ return{show(on){const was=showing;showing=!!on||esDoc();upd();if(showing&&!was)cargaV()}}}
 
 /* ======================================================================
    ENTREGAS: perfil docente genérico para las herramientas del kit (barrio, pliego, inspección).
