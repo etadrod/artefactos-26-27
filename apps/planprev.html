@@ -147,7 +147,7 @@ table.ed td{vertical-align:top}table.ed textarea{min-width:12rem}table.ed input[
 .doc-k{color:var(--r2)}.inj .grid3,.inj label.f{align-items:start;align-content:start}.inj select{height:auto}.row-in{display:flex;gap:.6rem;align-items:flex-end;flex-wrap:wrap}
 .mx{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:3px;max-width:640px}.mx div{min-height:3.2rem;border-radius:4px;padding:.25rem;font-size:.75rem;line-height:1.2}
 .viewbar{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:50;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;background:#fff4d6;color:#3a2a00;border:1px solid #e0b84a;border-radius:8px;padding:.6rem .8rem;margin:.6rem 0}.lnk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;font-weight:600;cursor:pointer}tr.sel td{background:var(--sunk)}main.ro section.panel:not(.docp){opacity:.92}main.docmode>:not(.docp):not(#viewBar){display:none!important}
-.visdoc{margin-top:1.2rem;padding-top:.8rem;border-top:1px solid var(--line)}
+.visdoc{margin-top:1.2rem;padding-top:.8rem;border-top:1px solid var(--line)}.vchk{display:flex;gap:.5rem;align-items:center;margin:.4rem 0;font-weight:600}.vchk input{width:1.15rem;height:1.15rem}
 tr.ej td{background:var(--sunk);color:var(--muted);font-style:italic;font-size:.85rem;vertical-align:top}.ejb{display:inline-block;font-style:normal;font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:.1rem .4rem;border-radius:4px;background:var(--navy);color:#fff}
 .mx .mxc{cursor:pointer}.mx .mxc:focus-visible{outline:2px solid currentColor}
 .mxpop{position:absolute;z-index:60;max-width:min(360px,90vw);background:var(--surface);color:var(--ink);border:1px solid var(--line,#999);border-radius:8px;padding:.6rem .8rem;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:.9rem;line-height:1.35}.mxpop ul{margin:.4rem 0 0;padding-left:1.1rem}.mxpop p{margin:.4rem 0 0}
@@ -427,9 +427,9 @@ function visDocente(host,keys,nombre){if(!host)return;const API="https://api.git
  const box=document.createElement("div");box.className="visdoc";host.appendChild(box);
  const pinta=(vis,m)=>{const on=!keys.every(k=>vis&&vis[k]===false);
   box.innerHTML=`<h4>Visibilidad en la página principal</h4><p class="small">Ahora: <b>${on?"visible para el alumnado":"oculta para el alumnado"}</b>.</p>
-  <div class="btns"><button type="button" class="btn ${on?"warn":""} sm" data-vis="${on?0:1}">${on?"Ocultar":"Mostrar"} «${e(nombre)}»</button></div>
+  <label class="chk vchk"><input type="checkbox" class="vcb" ${on?"checked":""}> Visible para el alumnado en la página principal</label><div class="btns"><button type="button" class="btn sm vpub">Publicar</button></div>
   <div class="vtok" hidden><label class="f">Clave de GitHub (la misma del panel Docente de la web; se guarda en este navegador)<input type="password" class="vtokI" autocomplete="off"></label><button type="button" class="btn sm vtokB">Guardar clave y continuar</button></div>
-  <p class="small muted vmsg">${e(m||"El cambio se ve en la página principal en 1 a 10 minutos.")}</p>`;
+  <p class="small muted vmsg">${e(m||"Marca o desmarca la casilla y pulsa «Publicar». El cambio se ve en la página principal en 1 a 10 minutos.")}</p>`;
   const msg=t=>box.querySelector(".vmsg").textContent=t;
   const pub=async val=>{if(!tok){box.querySelector(".vtok").hidden=false;box.querySelector(".vtokB").onclick=()=>{tok=box.querySelector(".vtokI").value.trim();if(!tok)return;try{localStorage.setItem("gh_tok",tok)}catch(x){}pub(val)};return}
    msg("Publicando…");try{const r=await fetch(API+"?t="+Date.now(),{headers:H()});if(r.status==401||r.status==403){tok="";try{localStorage.removeItem("gh_tok")}catch(x){}msg("GitHub rechaza la clave: está caducada o sin permiso de escritura. Pega una nueva.");box.querySelector(".vtok").hidden=false;return}
@@ -437,7 +437,7 @@ function visDocente(host,keys,nombre){if(!host)return;const API="https://api.git
     const w=await fetch(API,{method:"PUT",headers:H(),body:JSON.stringify({message:"Visibilidad: "+nombre+(val?" visible":" oculta")+" (desde la herramienta)",content:btoa(unescape(encodeURIComponent(JSON.stringify(v,null,1)))),...(sha?{sha}:{})})});
     if(!w.ok){msg(w.status==409?"Otra edición se cruzó: vuelve a pulsar.":"No se pudo publicar ("+w.status+").");return}
     pinta(v,val?"Publicado: visible. El alumnado lo verá en 1 a 10 minutos.":"Publicado: oculta. Dejará de verse en 1 a 10 minutos.")}catch(x){msg("Sin conexión: no se ha publicado nada.")}};
-  box.querySelector("[data-vis]").onclick=ev=>pub(ev.currentTarget.dataset.vis==="1")};
+  box.querySelector(".vpub").onclick=()=>pub(box.querySelector(".vcb").checked)};
  fetch(new URL("../visibilidad.json",location.href).href+"?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(v=>pinta(v))}
 
 "use strict";
