@@ -1,5 +1,6 @@
 /* Casilla «Visible» en la cabecera (junto a Claro/Oscuro), solo con el perfil docente: publica visibilidad.json con la clave de GitHub del panel Docente */
 function visHeader(keys,nombre){const API="https://api.github.com/repos/etadrod/artefactos-26-27/contents/visibilidad.json",PIN="6c8f4c40e57cfdb9e934b46b9b1b54ec714fd36841e273e170f027766ccda77a";
+ const TXT='No es el código 0112: es la clave personal de GitHub, un texto largo que empieza por <b>github_pat_</b> o <b>ghp_</b>. Es la misma del panel Docente. Se guarda en este navegador y no se vuelve a pedir. Si no la tienes o ha caducado, <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">crea una nueva aquí</a>.',FMT=/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/,MALF="Eso no es una clave de GitHub. La clave empieza por github_pat_ o ghp_ y es un texto largo. El código 0112 ya lo has puesto en el paso anterior.",E401="GitHub no acepta la clave: está caducada, se ha borrado o está mal copiada. Crea una nueva en GitHub (Settings > Developer settings > Fine-grained tokens) con acceso al repositorio artefactos-26-27 y permiso Contents: Read and write.",E403="La clave es válida, pero no tiene permiso de escritura en artefactos-26-27. En GitHub, edita la clave: Repository access > artefactos-26-27 y Permissions > Contents: Read and write.";
  let tok="";try{tok=localStorage.getItem("gh_tok")||""}catch(x){}
  const H=()=>({Authorization:"Bearer "+tok,Accept:"application/vnd.github+json"}),dec=c=>JSON.parse(decodeURIComponent(escape(atob(c.replace(/\n/g,"")))));
  const L=document.createElement("label");L.className="vhd";L.title="Mostrar u ocultar «"+nombre+"» al alumnado en la página principal. Pide el código docente.";
@@ -17,12 +18,12 @@ function visHeader(keys,nombre){const API="https://api.github.com/repos/etadrod/
    if(hx===PIN){try{sessionStorage.setItem("doc_ok","1")}catch(x){}return true}alert("Código incorrecto.")}}
  async function pub(val){const back=()=>{cb.checked=!val;msg(cb.checked?"Visible":"Oculta")};
   if(!esDoc()&&!(await pideCodigo()))return back();
-  if(!tok){const r=await dlg("Clave de GitHub (solo la primera vez)","Es la misma clave que usas en el panel Docente de la web. Se guarda en este navegador y no se vuelve a pedir.","ghp_…","Guardar y publicar");tok=r&&r.v||"";if(!tok)return back();try{localStorage.setItem("gh_tok",tok)}catch(x){}}
+  if(!tok){for(;;){const r=await dlg("Clave de GitHub (solo la primera vez)",TXT,"github_pat_…","Guardar y publicar");tok=r&&r.v||"";if(!tok)return back();if(FMT.test(tok))break;alert(MALF);tok=""}try{localStorage.setItem("gh_tok",tok)}catch(x){}}
   msg("Publicando…");cb.disabled=true;
-  try{const r=await fetch(API+"?t="+Date.now(),{headers:H()});if(r.status==401||r.status==403){tok="";try{localStorage.removeItem("gh_tok")}catch(x){}cb.checked=!val;msg("Clave de GitHub no válida",4000);return}
+  try{const r=await fetch(API+"?t="+Date.now(),{headers:H()});if(r.status==401||r.status==403){tok="";try{localStorage.removeItem("gh_tok")}catch(x){}cb.checked=!val;msg("Clave de GitHub no válida",4000);alert(r.status==401?E401:E403);return}
    let sha=null,v={};if(r.ok){const j=await r.json();sha=j.sha;v=dec(j.content)}keys.forEach(k=>v[k]=!!val);
    const w=await fetch(API,{method:"PUT",headers:H(),body:JSON.stringify({message:"Visibilidad: "+nombre+(val?" visible":" oculta")+" (desde la herramienta)",content:btoa(unescape(encodeURIComponent(JSON.stringify(v,null,1)))),...(sha?{sha}:{})})});
-   if(!w.ok){cb.checked=!val;msg(w.status==409?"Repite":"Error "+w.status,4000);return}
+   if(!w.ok){if(w.status==401||w.status==403||w.status==404){tok="";try{localStorage.removeItem("gh_tok")}catch(x){}alert(w.status==401?E401:E403)}cb.checked=!val;msg(w.status==409?"Repite":"Error "+w.status,4000);return}
    msg(val?"Visible ✓":"Oculta ✓",4000)}catch(x){cb.checked=!val;msg("Sin conexión",4000)}finally{cb.disabled=false}}
  cb.onchange=()=>pub(cb.checked);
  fetch(new URL("../visibilidad.json",location.href).href+"?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(v=>{cb.checked=!keys.every(k=>v&&v[k]===false);msg(cb.checked?"Visible":"Oculta")});
