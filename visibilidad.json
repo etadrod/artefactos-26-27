@@ -19,5 +19,6 @@
  "evb:AEV1.1": true,
  "ge6:AEV1.1 · 1.1.1": false,
  "vib:PlanoEDAM": true,
- "vib:Docente": false
+ "vib:Docente": false,
+ "evb:AEV6.1-plan": false
 }
