@@ -147,6 +147,7 @@ table.ed td{vertical-align:top}table.ed textarea{min-width:12rem}table.ed input[
 .doc-k{color:var(--r2)}.inj .grid3,.inj label.f{align-items:start;align-content:start}.inj select{height:auto}.row-in{display:flex;gap:.6rem;align-items:flex-end;flex-wrap:wrap}
 .mx{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:3px;max-width:640px}.mx div{min-height:3.2rem;border-radius:4px;padding:.25rem;font-size:.75rem;line-height:1.2}
 .viewbar{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:50;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;background:#fff4d6;color:#3a2a00;border:1px solid #e0b84a;border-radius:8px;padding:.6rem .8rem;margin:.6rem 0}.lnk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;font-weight:600;cursor:pointer}tr.sel td{background:var(--sunk)}main.ro section.panel:not(.docp){opacity:.92}main.docmode>:not(.docp):not(#viewBar){display:none!important}
+.visdoc{margin-top:1.2rem;padding-top:.8rem;border-top:1px solid var(--line)}
 tr.ej td{background:var(--sunk);color:var(--muted);font-style:italic;font-size:.85rem;vertical-align:top}.ejb{display:inline-block;font-style:normal;font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:.1rem .4rem;border-radius:4px;background:var(--navy);color:#fff}
 .mx .mxc{cursor:pointer}.mx .mxc:focus-visible{outline:2px solid currentColor}
 .mxpop{position:absolute;z-index:60;max-width:min(360px,90vw);background:var(--surface);color:var(--ink);border:1px solid var(--line,#999);border-radius:8px;padding:.6rem .8rem;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:.9rem;line-height:1.35}.mxpop ul{margin:.4rem 0 0;padding-left:1.1rem}.mxpop p{margin:.4rem 0 0}
@@ -189,7 +190,7 @@ tr.ej td{background:var(--sunk);color:var(--muted);font-style:italic;font-size:.
   <section class="panel"><h3 id="h-cb">7. Coste-beneficio y priorización con presupuesto (RA4 i)</h3><div id="sc-cb" class="sc"></div><div id="sc-pri" class="sc"></div>
     <p class="muted small">Escribe las medidas que propusiste en la AEV6.1. Para cada una, estima la inversión, el mantenimiento, la vida útil y la pérdida anual que evita, y explica cómo la estimas. La herramienta calcula el valor actual de beneficios y costes, la relación B/C y el VAN. Después elige qué medidas priorizas sin pasarte del presupuesto y justifica las que descartas.</p><div id="v-cb"></div></section>
 
-  <section class="panel docp"><h3 id="h-doc">Vista docente</h3><div id="docBox"></div><div id="docEval"></div></section>
+  <section class="panel docp"><h3 id="h-doc">Vista docente</h3><div id="docBox"></div><div id="docEval"></div><div id="visBox" hidden></div></section>
 </main>
 <div class="toast" id="toast" hidden role="status"></div>
 
@@ -418,6 +419,26 @@ function entregas(c){/* c: {app,aev,get,set,blank,render,isDoc,auto} */
  document.addEventListener("change",e=>{if(e.target.id==="inE"&&e.target.files.length){api.cargar(e.target.files);e.target.value=""}});
  return api}
 
+/* Mostrar u ocultar la herramienta en la página principal (escribe visibilidad.json con la clave de GitHub del panel docente) */
+function visDocente(host,keys,nombre){if(!host)return;const API="https://api.github.com/repos/etadrod/artefactos-26-27/contents/visibilidad.json",e=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ let tok="";try{tok=localStorage.getItem("gh_tok")||""}catch(x){}
+ const H=()=>({Authorization:"Bearer "+tok,Accept:"application/vnd.github+json"}),dec=c=>JSON.parse(decodeURIComponent(escape(atob(c.replace(/\n/g,"")))));
+ const box=document.createElement("div");box.className="visdoc";host.appendChild(box);
+ const pinta=(vis,m)=>{const on=!keys.every(k=>vis&&vis[k]===false);
+  box.innerHTML=`<h4>Visibilidad en la página principal</h4><p class="small">Ahora: <b>${on?"visible para el alumnado":"oculta para el alumnado"}</b>.</p>
+  <div class="btns"><button type="button" class="btn ${on?"warn":""} sm" data-vis="${on?0:1}">${on?"Ocultar":"Mostrar"} «${e(nombre)}»</button></div>
+  <div class="vtok" hidden><label class="f">Clave de GitHub (la misma del panel Docente de la web; se guarda en este navegador)<input type="password" class="vtokI" autocomplete="off"></label><button type="button" class="btn sm vtokB">Guardar clave y continuar</button></div>
+  <p class="small muted vmsg">${e(m||"El cambio se ve en la página principal en 1 a 10 minutos.")}</p>`;
+  const msg=t=>box.querySelector(".vmsg").textContent=t;
+  const pub=async val=>{if(!tok){box.querySelector(".vtok").hidden=false;box.querySelector(".vtokB").onclick=()=>{tok=box.querySelector(".vtokI").value.trim();if(!tok)return;try{localStorage.setItem("gh_tok",tok)}catch(x){}pub(val)};return}
+   msg("Publicando…");try{const r=await fetch(API+"?t="+Date.now(),{headers:H()});if(r.status==401||r.status==403){tok="";try{localStorage.removeItem("gh_tok")}catch(x){}msg("GitHub rechaza la clave: está caducada o sin permiso de escritura. Pega una nueva.");box.querySelector(".vtok").hidden=false;return}
+    let sha=null,v={};if(r.ok){const j=await r.json();sha=j.sha;v=dec(j.content)}keys.forEach(k=>v[k]=!!val);
+    const w=await fetch(API,{method:"PUT",headers:H(),body:JSON.stringify({message:"Visibilidad: "+nombre+(val?" visible":" oculta")+" (desde la herramienta)",content:btoa(unescape(encodeURIComponent(JSON.stringify(v,null,1)))),...(sha?{sha}:{})})});
+    if(!w.ok){msg(w.status==409?"Otra edición se cruzó: vuelve a pulsar.":"No se pudo publicar ("+w.status+").");return}
+    pinta(v,val?"Publicado: visible. El alumnado lo verá en 1 a 10 minutos.":"Publicado: oculta. Dejará de verse en 1 a 10 minutos.")}catch(x){msg("Sin conexión: no se ha publicado nada.")}};
+  box.querySelector("[data-vis]").onclick=ev=>pub(ev.currentTarget.dataset.vis==="1")};
+ fetch(new URL("../visibilidad.json",location.href).href+"?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(v=>pinta(v))}
+
 "use strict";
 {
 const KEY="labriesgos_v1",SAMPLE={"barrio": "La Isleta", "R": [{"id": "b2", "n": "Ladera de la Montaña de La Isleta", "t": "N", "st": "Geológico (desprendimientos, sismos, volcánico)"}, {"id": "b3", "n": "Calles bajas con acumulación de agua", "t": "N", "st": "Hidrológico (inundaciones, barrancos)"}, {"id": "b4", "n": "Frente costero expuesto a temporales", "t": "N", "st": "Meteorológico (lluvias, viento, calor, temporal costero)"}, {"id": "b5", "n": "Depósitos de combustibles del puerto", "t": "T", "st": "Químico o industrial"}, {"id": "b6", "n": "Estación de servicio en zona urbana", "t": "T", "st": "Incendio o explosión en instalaciones"}, {"id": "b7", "n": "Ruta de cisternas por el barrio", "t": "T", "st": "Transporte de mercancías peligrosas"}, {"id": "b8", "n": "Entrada de buques tanque al puerto", "t": "T", "st": "Transporte de mercancías peligrosas"}, {"id": "b9", "n": "Calle principal comercial en horas punta", "t": "A", "st": "Accidentes de tráfico"}, {"id": "b10", "n": "Fiestas del barrio en la plaza", "t": "A", "st": "Concentración de personas"}]};
@@ -427,7 +448,7 @@ let S=Object.assign(blank(),store.get(KEY,{})||{});
 const H=window.claude&&window.claude.hot;if(H&&H.data&&H.data.S)S=Object.assign(blank(),H.data.S);
 const save=()=>{if(!ENT.viewing())store.set(KEY,S);calcAll();score()};
 if(H&&H.snapshot)H.snapshot(()=>({S}));
-let DOC=ssGet("labriesgos_doc_ok")==="1";
+let DOC=ssGet("labriesgos_doc_ok")==="1"||ssGet("doc_ok")==="1";
 const ENT=entregas({app:"labriesgos",aev:"AEV8.1",key:KEY,get:()=>S,set:v=>{S=v},blank,render:()=>render(),isDoc:()=>DOC,auto:()=>[rMat(),rInt(),rCB(),rPri()]});
 const LVL=["Bajo","Moderado","Alto","Muy alto"],lvR=v=>v==null?null:v<=S.th[0]?0:v<=S.th[1]?1:v<=S.th[2]?2:3;
 const Rv=x=>nv(x.pel)!=null&&nv(x.vul)!=null?nv(x.pel)*nv(x.vul):null;
@@ -504,9 +525,10 @@ function render(){
   +`<p class="small">Seleccionadas: <b>${fmtN(inv,0)} €</b> de ${S.cb.pres?fmtN(nv(S.cb.pres),0)+" €":"—"}${nv(S.cb.pres)!=null&&inv>nv(S.cb.pres)?' <span style="color:var(--ko)">· te pasas del presupuesto</span>':""}.</p>${DOC&&o?`<p class="small doc-k">Clave docente: la mejor combinación dentro del presupuesto suma un VAN de ${fmtN(o.v,0)} €.</p>`:""}`;
  $("#ftReset").onclick=()=>pide("¿Sustituir el árbol de fallos actual por la plantilla inicial? Perderás las probabilidades que hayas puesto en él.",()=>{S.ft=FT0();save();render();toast("Plantilla del árbol recuperada")});
  $("#docBox").innerHTML=DOC?`<p class="small"><b>Vista docente activa.</b> Al abrir una entrega ves su valoración y la combinación óptima de coste-beneficio. <button type="button" class="btn ghost sm" id="docOut">Salir de la vista docente</button></p>`:`<form id="docF" class="row-in"><label class="f">Código docente<input type="password" id="docC" autocomplete="off"></label><button class="btn ghost sm" type="submit">Entrar</button><span class="small muted" id="docM"></span></form>`;
- if(DOC)$("#docOut").onclick=()=>{ENT.salir();DOC=false;ssSet("labriesgos_doc_ok",null);render()};
- else $("#docF").onsubmit=async e=>{e.preventDefault();if(await sha($("#docC").value.trim())===PINH){DOC=true;ssSet("labriesgos_doc_ok","1");render();window.scrollTo(0,0)}else $("#docM").textContent="Código incorrecto."};
+ if(DOC)$("#docOut").onclick=()=>{ENT.salir();DOC=false;ssSet("labriesgos_doc_ok",null);ssSet("doc_ok",null);render()};
+ else $("#docF").onsubmit=async e=>{e.preventDefault();if(await sha($("#docC").value.trim())===PINH){DOC=true;ssSet("labriesgos_doc_ok","1");ssSet("doc_ok","1");render();window.scrollTo(0,0)}else $("#docM").textContent="Código incorrecto."};
  $("#docBox").insertAdjacentHTML("beforeend",ENT.panel());
+ const vb=$("#visBox");vb.hidden=!DOC||ENT.viewing();if(DOC&&!vb.dataset.ok){vb.dataset.ok="1";visDocente(vb,["evb:AEV8.1-lab"],"AEV8.1 Laboratorio de análisis de riesgos")}
  const ro=ENT.viewing();$m.classList.toggle("ro",ro);$m.classList.toggle("docmode",DOC&&!ro);["svB","delB"].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=ro});document.querySelector("label[for=inB]").hidden=ro;
  if(ro)$m.querySelectorAll("section.panel:not(.docp) :is(input,select,textarea,button)").forEach(x=>x.disabled=true);
  score()}
