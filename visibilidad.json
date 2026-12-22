@@ -17,8 +17,9 @@
  "vib:AEV9.1": true,
  "vib:AEV10.1": true,
  "evb:AEV1.1": true,
- "ge6:AEV1.1 · 1.1.1": false,
+ "ge6:AEV1.1 · 1.1.1": true,
  "vib:PlanoEDAM": true,
  "vib:Docente": false,
- "evb:AEV6.1-plan": true
+ "evb:AEV6.1-plan": true,
+ "evb:AEV8.1-lab": true
 }
