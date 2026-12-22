@@ -191,7 +191,7 @@ tr.ej td{background:var(--sunk);color:var(--muted);font-style:italic;font-size:.
   <section class="panel"><h3 id="h-pau">6. Medidas correctoras en un PAU del barrio</h3>
     <p class="muted small">Práctica del CE dual RA4 c: se trabaja aquí y se evalúa en la FEOE. No cuenta en la nota de esta actividad.</p><div id="v-pau"></div></section>
 
-  <section class="panel docp"><h3 id="h-doc">Vista docente</h3><div id="docBox"></div><div id="docEval"></div><div id="visBox" hidden></div></section>
+  <section class="panel docp"><h3 id="h-doc">Vista docente</h3><div id="docBox"></div><div id="docEval"></div></section>
 </main>
 <div class="toast" id="toast" hidden role="status"></div>
 
@@ -420,25 +420,30 @@ function entregas(c){/* c: {app,aev,get,set,blank,render,isDoc,auto} */
  document.addEventListener("change",e=>{if(e.target.id==="inE"&&e.target.files.length){api.cargar(e.target.files);e.target.value=""}});
  return api}
 
-/* Mostrar u ocultar la herramienta en la página principal (escribe visibilidad.json con la clave de GitHub del panel docente) */
-function visDocente(host,keys,nombre){if(!host)return;const API="https://api.github.com/repos/etadrod/artefactos-26-27/contents/visibilidad.json",e=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* Casilla «Visible» en la cabecera (junto a Claro/Oscuro), solo con el perfil docente: publica visibilidad.json con la clave de GitHub del panel Docente */
+function visHeader(keys,nombre){const API="https://api.github.com/repos/etadrod/artefactos-26-27/contents/visibilidad.json";
  let tok="";try{tok=localStorage.getItem("gh_tok")||""}catch(x){}
  const H=()=>({Authorization:"Bearer "+tok,Accept:"application/vnd.github+json"}),dec=c=>JSON.parse(decodeURIComponent(escape(atob(c.replace(/\n/g,"")))));
- const box=document.createElement("div");box.className="visdoc";host.appendChild(box);
- const pinta=(vis,m)=>{const on=!keys.every(k=>vis&&vis[k]===false);
-  box.innerHTML=`<h4>Visibilidad en la página principal</h4><p class="small">Ahora: <b>${on?"visible para el alumnado":"oculta para el alumnado"}</b>.</p>
-  <label class="chk vchk"><input type="checkbox" class="vcb" ${on?"checked":""}> Visible para el alumnado en la página principal</label><div class="btns"><button type="button" class="btn sm vpub">Publicar</button></div>
-  <div class="vtok" hidden><label class="f">Clave de GitHub (la misma del panel Docente de la web; se guarda en este navegador)<input type="password" class="vtokI" autocomplete="off"></label><button type="button" class="btn sm vtokB">Guardar clave y continuar</button></div>
-  <p class="small muted vmsg">${e(m||"Marca o desmarca la casilla y pulsa «Publicar». El cambio se ve en la página principal en 1 a 10 minutos.")}</p>`;
-  const msg=t=>box.querySelector(".vmsg").textContent=t;
-  const pub=async val=>{if(!tok){box.querySelector(".vtok").hidden=false;box.querySelector(".vtokB").onclick=()=>{tok=box.querySelector(".vtokI").value.trim();if(!tok)return;try{localStorage.setItem("gh_tok",tok)}catch(x){}pub(val)};return}
-   msg("Publicando…");try{const r=await fetch(API+"?t="+Date.now(),{headers:H()});if(r.status==401||r.status==403){tok="";try{localStorage.removeItem("gh_tok")}catch(x){}msg("GitHub rechaza la clave: está caducada o sin permiso de escritura. Pega una nueva.");box.querySelector(".vtok").hidden=false;return}
-    let sha=null,v={};if(r.ok){const j=await r.json();sha=j.sha;v=dec(j.content)}keys.forEach(k=>v[k]=!!val);
-    const w=await fetch(API,{method:"PUT",headers:H(),body:JSON.stringify({message:"Visibilidad: "+nombre+(val?" visible":" oculta")+" (desde la herramienta)",content:btoa(unescape(encodeURIComponent(JSON.stringify(v,null,1)))),...(sha?{sha}:{})})});
-    if(!w.ok){msg(w.status==409?"Otra edición se cruzó: vuelve a pulsar.":"No se pudo publicar ("+w.status+").");return}
-    pinta(v,val?"Publicado: visible. El alumnado lo verá en 1 a 10 minutos.":"Publicado: oculta. Dejará de verse en 1 a 10 minutos.")}catch(x){msg("Sin conexión: no se ha publicado nada.")}};
-  box.querySelector(".vpub").onclick=()=>pub(box.querySelector(".vcb").checked)};
- fetch(new URL("../visibilidad.json",location.href).href+"?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(v=>pinta(v))}
+ const L=document.createElement("label");L.className="vhd";L.hidden=true;L.title="Mostrar u ocultar «"+nombre+"» al alumnado en la página principal. Se publica al marcar o desmarcar.";
+ L.innerHTML='<input type="checkbox"> <span>Visible</span>';L.style.cssText="display:inline-flex;gap:.35rem;align-items:center;border:1px solid currentColor;border-radius:6px;padding:.2rem .55rem;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;color:inherit";
+ const cb=L.querySelector("input"),tx=L.querySelector("span");cb.style.cssText="width:1rem;height:1rem;margin:0;accent-color:#2e7d32";
+ let showing=false;const upd=()=>{L.hidden=!showing;L.style.display=showing?"inline-flex":"none"};
+ const msg=(t,ms)=>{tx.textContent=t;clearTimeout(msg._t);if(ms)msg._t=setTimeout(()=>tx.textContent=cb.checked?"Visible":"Oculta",ms)};
+ const pedirTok=()=>new Promise(ok=>{const d=document.createElement("dialog");d.style.cssText="max-width:30rem;border-radius:10px;padding:1rem";
+  d.innerHTML='<p><b>Clave de GitHub</b></p><p style="font-size:.9rem">Es la misma que usas en el panel Docente de la web. Se guarda en este navegador.</p><input type="password" style="width:100%;padding:.4rem" autocomplete="off"><p style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:.8rem"><button type="button" data-a="n">Cancelar</button><button type="button" data-a="s">Guardar y publicar</button></p>';
+  document.body.appendChild(d);d.showModal?d.showModal():d.setAttribute("open","");const fin=v=>{d.close&&d.close();d.remove();ok(v)};
+  d.querySelector('[data-a="n"]').onclick=()=>fin("");d.querySelector('[data-a="s"]').onclick=()=>fin(d.querySelector("input").value.trim())});
+ async function pub(val){if(!tok){tok=await pedirTok();if(!tok){cb.checked=!val;msg(cb.checked?"Visible":"Oculta");return}try{localStorage.setItem("gh_tok",tok)}catch(x){}}
+  msg("Publicando…");cb.disabled=true;
+  try{const r=await fetch(API+"?t="+Date.now(),{headers:H()});if(r.status==401||r.status==403){tok="";try{localStorage.removeItem("gh_tok")}catch(x){}cb.checked=!val;msg("Clave no válida",4000);return}
+   let sha=null,v={};if(r.ok){const j=await r.json();sha=j.sha;v=dec(j.content)}keys.forEach(k=>v[k]=!!val);
+   const w=await fetch(API,{method:"PUT",headers:H(),body:JSON.stringify({message:"Visibilidad: "+nombre+(val?" visible":" oculta")+" (desde la herramienta)",content:btoa(unescape(encodeURIComponent(JSON.stringify(v,null,1)))),...(sha?{sha}:{})})});
+   if(!w.ok){cb.checked=!val;msg(w.status==409?"Repite":"Error "+w.status,4000);return}
+   msg(val?"Visible ✓":"Oculta ✓",4000)}catch(x){cb.checked=!val;msg("Sin conexión",4000)}finally{cb.disabled=false}}
+ cb.onchange=()=>pub(cb.checked);
+ fetch(new URL("../visibilidad.json",location.href).href+"?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(v=>{cb.checked=!keys.every(k=>v&&v[k]===false);msg(cb.checked?"Visible":"Oculta")});
+ let n=0;(function pon(){const g=document.querySelector('header.top [role="group"][aria-label="Accesibilidad"]');if(g){g.prepend(L);upd()}else if(n++<50)setTimeout(pon,100)})();
+ return{show(on){showing=!!on;upd()}}}
 
 "use strict";
 {
@@ -449,6 +454,7 @@ const H=window.claude&&window.claude.hot;if(H&&H.data&&H.data.S)S=Object.assign(
 const save=()=>{if(!ENT.viewing())store.set(KEY,S);score()};
 if(H&&H.snapshot)H.snapshot(()=>({S}));
 let DOC=ssGet("planprev_doc_ok")==="1"||ssGet("doc_ok")==="1";
+const VH=visHeader(["evb:AEV6.1-plan"],"AEV6.1 Mesa de planificación preventiva");
 const ENT=entregas({app:"planprev",aev:"AEV6.1",key:KEY,get:()=>S,set:v=>{S=v},blank,render:()=>render(),isDoc:()=>DOC,auto:()=>[rEst(),rNoest(),rServ(),rEsc(),rMesa()]});
 
 /* ---- catálogos ---- */
@@ -543,7 +549,7 @@ function render(){
  if(DOC)$("#docOut").onclick=()=>{ENT.salir();DOC=false;ssSet("planprev_doc_ok",null);ssSet("doc_ok",null);render()};
  else $("#docF").onsubmit=async e=>{e.preventDefault();if(await sha($("#docC").value.trim())===PINH){DOC=true;ssSet("planprev_doc_ok","1");ssSet("doc_ok","1");render();window.scrollTo(0,0)}else $("#docM").textContent="Código incorrecto."};
  $("#docBox").insertAdjacentHTML("beforeend",ENT.panel());
- const vb=$("#visBox");vb.hidden=!DOC||ENT.viewing();if(DOC&&!vb.dataset.ok){vb.dataset.ok="1";visDocente(vb,["evb:AEV6.1-plan"],"AEV6.1 Mesa de planificación preventiva")}
+ VH.show(DOC);
  const ro=ENT.viewing();$m.classList.toggle("ro",ro);$m.classList.toggle("docmode",DOC&&!ro);["svB","delB"].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=ro});document.querySelector("label[for=inB]").hidden=ro;
  if(ro)$m.querySelectorAll("section.panel:not(.docp) :is(input,select,textarea,button)").forEach(x=>x.disabled=true);
  score()}
