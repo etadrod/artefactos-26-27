@@ -422,4 +422,5 @@ rubrica({btn:"acta",label:"Descarga PDF",auto(key){const d=S.d,all=S.els.flatMap
  resumen(){return[["Instalación",S.d.inst||"—"],["Elementos inspeccionados",String(S.els.length)],["No conformidades",String(ncRows().length)]]}});
 </script>
 
+<script src="entregas.js"></script><script>ENTREGAS({id:"inspeccion",nombre:"Inspección digital",keys:(function(){var q=new URLSearchParams(location.search).get("aev");return q?[q]:["evb:AEV4.1","ge6:AEV6.1"]})(),open:"#jsonIn",rub:"acta"})</script>
 </body></html>
