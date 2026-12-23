@@ -185,6 +185,7 @@ a.doc{color:inherit;border:1px solid currentColor;border-radius:6px;padding:.2re
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.acts .btn{white-space:normal;text-align:left}.acts .btn.done{background:#2F7D4F;color:#fff;border-color:#2F7D4F;opacity:1}.acts .btn:disabled:not(.done){opacity:.45}.pend{border:1px dashed #9aa3ad;border-radius:8px;padding:10px;color:#55606e;background:#eef1f5;font-size:.9em;text-align:center}
 .btns.next{justify-content:flex-end;margin-top:1rem;border-top:1px solid var(--line,#d3dae4);padding-top:.8rem}
 #saveHint{color:#a14a00;margin-top:.3rem}
+.pindlg.fin{width:min(30rem,calc(100vw - 24px))}.pindlg.fin::backdrop{background:rgba(10,20,40,.6)}
 </style></head><body>
 <header class="top">
   <div class="top-in">
@@ -241,18 +242,18 @@ a.doc{color:inherit;border:1px solid currentColor;border-radius:6px;padding:.2re
   </section>
 
   <section id="v-inf" role="tabpanel" aria-labelledby="tab-inf" class="panel" hidden>
-    <div class="intro"><p class="eyebrow">Entrega</p><h2>Informe general</h2><p class="muted">Descarga tu informe en PDF con las incidencias que has detectado. Guarda tu trabajo en un archivo .json para continuar otro día o en otro navegador, y entrega ese .json en el Campus.</p></div>
+    <div class="intro"><p class="eyebrow">Entrega</p><h2>Informe general</h2><p class="muted">Cuando termines, guarda el informe en PDF: la actividad queda finalizada y ese PDF es el que entregas en el Campus. Guarda también tu trabajo en .json si quieres continuar otro día o en otro navegador.</p></div>
     <div class="grid2"><label class="f">Nombre y apellidos<input type="text" id="iAl" autocomplete="name"></label><label class="f">Grupo<input type="text" id="iGr"></label></div>
     <div class="tbl"><table><thead><tr><th>Parte</th><th>Fecha</th><th>Turno</th><th class="num">Km</th><th>Combustible</th><th class="num">Revisados</th><th class="num">Incidencias</th><th class="num">Sin procedimiento</th><th>Estado</th></tr></thead><tbody id="itb"></tbody></table></div><div id="iProc"></div>
     <div class="obsv"><b>Tus observaciones del historial</b><p id="iObs"></p></div>
-    <div class="btns"><button class="btn" id="iPdf" type="button">Guardar Informe (PDF)</button><button class="btn ghost" id="iJson" type="button">Guardar mi trabajo (.json)</button><label class="btn ghost" for="iIn" style="cursor:pointer">Abrir mi trabajo (.json)</label><input type="file" id="iIn" accept=".json,application/json" hidden><span class="spacer"></span><button class="btn warn" id="iReset" type="button">Empezar de nuevo</button></div>
+    <div class="btns"><button class="btn" id="iPdf" type="button">Guardar Informe (PDF)</button><button class="btn ghost" id="iJson" type="button">Guardar mi trabajo (.json)</button><label class="btn ghost" for="iIn" style="cursor:pointer">Abrir mi trabajo (.json)</label><input type="file" id="iIn" accept=".json,application/json" hidden><span class="spacer"></span><button class="btn warn" id="iReset" type="button">Empezar de nuevo</button></div><p class="small" id="iFin"></p>
     <p class="small muted">Tu trabajo se guarda solo en este navegador. Guarda el .json al terminar cada sesión.</p>
   </section>
 
   <section id="v-doc" role="tabpanel" aria-labelledby="tab-doc" class="panel" hidden>
     <div class="intro"><p class="eyebrow">Perfil docente</p><h2>Entregas del alumnado</h2><p class="muted">Carga los .json de los alumnos (puedes elegir varios a la vez). La herramienta compara cada parte con las incidencias reales de su camión y propone la nota según la rúbrica.</p></div>
-    <div class="btns"><label class="btn" for="eIn" style="cursor:pointer">Cargar entregas (.json)</label><input type="file" id="eIn" accept=".json,application/json" multiple hidden><button class="btn ghost" id="eClr" type="button">Vaciar la lista</button><span class="spacer"></span><button class="btn warn" id="docOut" type="button">Salir del perfil docente</button></div>
-    <div class="tbl"><table><thead><tr><th>Alumno/a</th><th>Grupo</th><th class="num">Partes</th><th class="num">Detectadas</th><th class="num">Falsas</th><th class="num">Pautas</th><th class="num">Nota</th><th></th></tr></thead><tbody id="etb"></tbody></table></div>
+    <div class="btns"><label class="btn" for="eIn" style="cursor:pointer">Cargar entregas (PDF o .json)</label><input type="file" id="eIn" accept=".json,application/json,.pdf,application/pdf" multiple hidden><button class="btn ghost" id="eClr" type="button">Vaciar la lista</button><span class="spacer"></span><button class="btn warn" id="docOut" type="button">Salir del perfil docente</button></div>
+    <div class="tbl"><table><thead><tr><th>Alumno/a</th><th>Grupo</th><th class="num">Partes</th><th class="num">Detectadas</th><th class="num">Falsas</th><th class="num">Historial</th><th>Estado</th><th class="num">Nota</th><th></th></tr></thead><tbody id="etb"></tbody></table></div>
     <div id="det" class="panel sunk" hidden></div>
     <details class="blk"><summary><h3>Rúbrica de la actividad</h3></summary><div class="tbl"><table><thead><tr><th>Criterio</th><th class="num">Pts</th><th>Insuficiente (25 %)</th><th>Suficiente (50 %)</th><th>Notable (75 %)</th><th>Sobresaliente (100 %)</th></tr></thead><tbody id="rubT"></tbody></table></div></details>
     <div class="btns"><button class="btn" id="zipAll" type="button">Descargar todos los informes (ZIP)</button></div>
@@ -263,6 +264,7 @@ a.doc{color:inherit;border:1px solid currentColor;border-radius:6px;padding:.2re
   <div class="zh"><div><p class="eyebrow">Zona del camión</p><h3 id="zT"></h3><p class="small muted" id="zD"></p></div><button type="button" class="x" id="zX" aria-label="Cerrar">×</button></div>
   <div class="zb"><div><div id="zSvg" class="zsvg"></div><p class="mk-ley small" aria-label="Leyenda de marcas"><span><i class="mk ok">✓</i>Correcto</span><span><i class="mk ko">!</i>Incidencia</span><span><i class="mk na">–</i>No aplica</span><span><i class="mk no"></i>Sin marca: sin revisar</span></p></div><aside id="zSide" class="zside" tabindex="-1"></aside></div>
 </dialog>
+<dialog id="finDlg" class="pindlg fin" aria-labelledby="finH"><h3 id="finH">¿Das la actividad por finalizada?</h3><p>Si aceptas, tu actividad se entenderá como <b>finalizada</b>: se descarga el informe en PDF con la fecha y la hora, y al entregarlo aparecerá como finalizada en el listado del perfil docente.</p><p class="small">Si quieres seguir trabajando después, guarda antes tu trabajo en .json. Podrás abrirlo más tarde con «Abrir mi trabajo (.json)» y continuar.</p><div class="btns"><button class="btn" type="button" id="finOk">Aceptar y descargar el PDF</button><button class="btn ghost" type="button" id="finJson">Guardar .json primero</button><button class="btn ghost" type="button" id="finX">Cancelar</button></div></dialog>
 <dialog id="pinDlg" class="pindlg" aria-labelledby="pinH"><form id="pinF"><h3 id="pinH">Perfil docente</h3><label class="f">Código<input type="password" id="pinIn" inputmode="numeric" autocomplete="off"></label><p class="small" id="pinMsg" style="color:var(--ko)"></p><div class="btns"><button class="btn" type="submit">Entrar</button><button class="btn ghost" type="button" id="pinX">Cancelar</button></div></form></dialog>
 <div class="toast" id="toast" hidden role="status"></div>
 
@@ -973,11 +975,16 @@ $("#hObs").oninput=e=>{S.histObs=e.target.value;sv();wc()};
 function renderInf(){$("#iAl").value=S.al;$("#iGr").value=S.gr;
  $("#itb").innerHTML=S.partes.map((p,i)=>{const t=tally(p);return `<tr><td>Parte ${i+1}</td><td>${fmtD(p.f)}</td><td>${esc(p.t)}</td><td class="num">${esc(p.km||"—")}</td><td>${esc(p.c||"—")}</td><td class="num">${t.done}/${t.tot}</td><td class="num">${t.ko}</td><td class="num">${sinProc(p).length||"—"}</td><td>${p.cerr?'<span class="pill ok">Cerrado</span>':'<span class="pill warn">Sin cerrar</span>'}</td></tr>`}).join("");
  const spl=S.partes.map((p,i)=>sinProc(p).map(it=>`<li>Parte ${i+1} · ${esc(it.n)}: faltó ${esc(p.proc[it.id].join(", "))}.</li>`).join("")).join("");$("#iProc").innerHTML=spl?`<p class="small"><b>Incidencias de la revisión</b> (puntos marcados sin hacer la comprobación)</p><ul class="small">${spl}</ul>`:"";
- $("#iObs").textContent=S.histObs?S.histObs:"(Aún no has escrito tus observaciones del historial.)"}
+ $("#iObs").textContent=S.histObs?S.histObs:"(Aún no has escrito tus observaciones del historial.)";$("#iFin").innerHTML=S.fin?`<span class="pill ok">Finalizada</span> el ${fmtFin(S.fin)}. Si sigues trabajando, vuelve a guardar el PDF al terminar.`:"Estado: <b>en curso</b>. Al guardar el informe en PDF la actividad queda finalizada."}
 $("#iAl").oninput=e=>{S.al=e.target.value;sv()};$("#iGr").oninput=e=>{S.gr=e.target.value;sv()};
 $("#iJson").onclick=()=>{if(!S.al.trim()){toast("Escribe tu nombre antes de guardar");$("#iAl").focus();return}const o=Object.assign({},S,{_alumno:S.al,_fecha:new Date().toISOString()});saveFile(("Chequeo_diario_"+slug(S.al))+".json",JSON.stringify(o))};
 $("#iIn").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(o.app!=="chequeo-ge6-aev31"||!Array.isArray(o.partes))throw 0;S=Object.assign(vacio(),o);delete S._alumno;delete S._fecha;sv();TR=S.seed?truths(S.seed):null;renderParte();renderInf();iniciar3D();toast("Trabajo cargado: puedes continuar")}).catch(()=>toast("Ese archivo no es un trabajo de esta actividad."))};
-$("#iPdf").onclick=()=>{if(!S.al.trim()){toast("Escribe tu nombre y apellidos antes de descargar el informe");$("#iAl").focus();return}pdfInforme(S,false).then(r=>r&&saveFile(r.fn,r.blob))};
+$("#iPdf").onclick=()=>{if(!S.al.trim()){toast("Escribe tu nombre y apellidos antes de descargar el informe");$("#iAl").focus();return}const d=$("#finDlg");d.showModal?d.showModal():d.setAttribute("open","")};
+const finClose=()=>{const d=$("#finDlg");d.close?d.close():d.removeAttribute("open")};
+$("#finX").onclick=finClose;
+$("#finJson").onclick=()=>$("#iJson").click();
+$("#finOk").onclick=()=>{finClose();S.fin=new Date().toISOString();sv();renderInf();pdfInforme(S,false).then(r=>{if(r){saveFile(r.fn,r.blob);toast("Actividad finalizada. Entrega el PDF a tu profesor.")}})};
+const fmtFin=s=>{if(!s)return"";const d=new Date(s);return d.toLocaleDateString("es-ES")+" "+d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})};
 $("#iReset").onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="¿Seguro? Se borra todo tu trabajo de este navegador";setTimeout(()=>{delete b.dataset.sure;b.textContent="Empezar de nuevo"},5000);return}S=vacio();sv();TR=null;renderParte();renderInf();toast("Trabajo borrado")};
 
 /* ===== Rúbrica y corrección ===== */
@@ -1017,7 +1024,7 @@ async function pdfInforme(st,docente,ov){try{await libs()}catch(e){toast("No se 
  const h2=t=>{if(y>262){doc.addPage();y=18}doc.setFont("helvetica","bold");doc.setFontSize(11);doc.setTextColor(31,58,104);doc.text(TT(t),M,y);y+=4;doc.setTextColor(20,32,51)};
  doc.setFillColor(31,58,104);doc.rect(0,0,W,24,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(14);doc.text(TT(docente?"Informe evaluado · Chequeo diario":"Informe general · Chequeo diario"),M,11);
  doc.setFont("helvetica","normal");doc.setFontSize(9);doc.text(TT("GE6 1510 Gestión de equipos de emergencia · AEV3.1 · "+(st.al||"")),M,18);y=31;doc.setTextColor(20,32,51);
- tb({body:[["Alumno/a",TT(st.al||"—")],["Grupo",TT(st.gr||"—")],["Fecha del informe",new Date().toLocaleDateString("es-ES")],["Vehículo","BUL-01 Bomba urbana ligera (camión de prácticas)"],["Partes cerrados",st.partes.filter(p=>p.cerr).length+" de "+NP]],columnStyles:{0:{fontStyle:"bold",cellWidth:38}}});
+ tb({body:[["Alumno/a",TT(st.al||"—")],["Grupo",TT(st.gr||"—")],["Fecha del informe",new Date().toLocaleDateString("es-ES")],["Vehículo","BUL-01 Bomba urbana ligera (camión de prácticas)"],["Partes cerrados",st.partes.filter(p=>p.cerr).length+" de "+NP],["Estado de la actividad",st.fin?"Finalizada el "+fmtFin(st.fin):"En curso"]],columnStyles:{0:{fontStyle:"bold",cellWidth:38}}});
  let C=null,N=null;if(docente){C=correccion(st);N=nota(C,ov);
   h2("Evaluación según la rúbrica");
   tb({head:[["Criterio","Nivel","Puntos"]],body:RUB.map((r,i)=>[TT(r.t+"\n"+r.ce+" · máx. "+fmt(r.max)+"\n"+r.d[N.L[i]]),NIV[N.L[i]]+(ov&&ov[i]!=null&&ov[i]!==""?" (docente)":""),fmt(N.pts[i])+" / "+fmt(r.max)]).concat([[{content:"Nota",colSpan:2,styles:{fontStyle:"bold",halign:"right"}},{content:fmt(N.tot)+" / 10",styles:{fontStyle:"bold"}}]]),columnStyles:{1:{cellWidth:28},2:{cellWidth:24,halign:"right"}}});
@@ -1036,7 +1043,7 @@ async function pdfInforme(st,docente,ov){try{await libs()}catch(e){toast("No se 
  h2("Observaciones del análisis del historial (15 partes)");
  tb({body:[[TT(st.histObs||"(sin responder)")]]});
  const n=doc.getNumberOfPages();for(let p=1;p<=n;p++){doc.setPage(p);doc.setFontSize(7.5);doc.setTextColor(85,98,117);doc.text(TT("GE6 AEV3.1 Chequeo diario · "+(st.al||"")+" · página "+p+" de "+n),M,290)}
- doc.setProperties({title:TT("Chequeo diario · "+(st.al||"")),author:TT(st.al||"")});
+ doc.setProperties({title:TT("Chequeo diario · "+(st.al||"")),author:TT(st.al||""),subject:"CHQ31:"+btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign({},st,{app:"chequeo-ge6-aev31"})))))});
  return{fn:(docente?"Informe_evaluado_":"Informe_chequeo_")+slug(st.al)+".pdf",blob:doc.output("blob")}}
 
 /* ===== Perfil docente ===== */
@@ -1053,7 +1060,7 @@ const svE=()=>{try{localStorage.setItem(EK,JSON.stringify(E))}catch(e){toast("Me
 let DSEL=null;
 function renderDoc(){if(!esDoc()){$("#v-doc").innerHTML="<p>Entra con el código docente.</p>";return}
  $("#rubT").innerHTML=RUB.map(r=>`<tr><td><b>${esc(r.t)}</b><div class="small muted">${esc(r.ce)}</div></td><td class="num">${fmt(r.max)}</td>${r.d.slice(1).map((d,i)=>`<td class="small"><b>(${fmt(r.max*FR[i+1])})</b> ${esc(d)}</td>`).join("")}</tr>`).join("")+`<tr><td><b>Total</b></td><td class="num"><b>10</b></td><td colspan="4" class="small muted">«No realizado» = 0 puntos en el criterio. Los niveles los propone la herramienta y puedes cambiarlos en cada alumno.</td></tr>`;
- $("#etb").innerHTML=E.length?E.map((x,i)=>{const c=correccion(x.st),n=nota(c,x.ov);return `<tr class="${DSEL===i?"sel":""}"><td><button type="button" class="lnk" data-ver="${i}">${esc(x.st.al||"(sin nombre)")}</button></td><td>${esc(x.st.gr||"—")}</td><td class="num">${x.st.partes.filter(p=>p.cerr).length}/${NP}</td><td class="num">${c.tp}/${c.tot}</td><td class="num">${c.fp}</td><td class="num">${c.hits.length}/7</td><td class="num"><b>${fmt(n.tot)}</b></td><td><button type="button" class="btn ghost sm" data-pdf="${i}">PDF</button> <button type="button" class="btn ghost sm" data-del="${i}">Quitar</button></td></tr>`}).join(""):`<tr><td colspan="8" class="muted">Carga los archivos .json que te entregan los alumnos.</td></tr>`;
+ $("#etb").innerHTML=E.length?E.map((x,i)=>{const c=correccion(x.st),n=nota(c,x.ov);return `<tr class="${DSEL===i?"sel":""}"><td><button type="button" class="lnk" data-ver="${i}">${esc(x.st.al||"(sin nombre)")}</button></td><td>${esc(x.st.gr||"—")}</td><td class="num">${x.st.partes.filter(p=>p.cerr).length}/${NP}</td><td class="num">${c.tp}/${c.tot}</td><td class="num">${c.fp}</td><td class="num">${c.hits.length}/${c.CL.length}</td><td>${x.st.fin?`<span class="pill ok">Finalizada</span><div class="small muted">${fmtFin(x.st.fin)}</div>`:'<span class="pill warn">En curso</span>'}</td><td class="num"><b>${fmt(n.tot)}</b></td><td><button type="button" class="btn ghost sm" data-pdf="${i}">PDF</button> <button type="button" class="btn ghost sm" data-del="${i}">Quitar</button></td></tr>`}).join(""):`<tr><td colspan="9" class="muted">Carga los PDF o los .json que te entregan los alumnos (puedes elegir varios a la vez).</td></tr>`;
  $$("[data-ver]").forEach(b=>b.onclick=()=>{DSEL=+b.dataset.ver;renderDoc();$("#det").scrollIntoView({behavior:"smooth"})});
  $$("[data-pdf]").forEach(b=>b.onclick=async()=>{const x=E[+b.dataset.pdf],r=await pdfInforme(x.st,true,x.ov);if(r)saveFile(r.fn,r.blob)});
  $$("[data-del]").forEach(b=>b.onclick=()=>{E.splice(+b.dataset.del,1);DSEL=null;svE();renderDoc()});
@@ -1070,7 +1077,7 @@ function renderDoc(){if(!esDoc()){$("#v-doc").innerHTML="<p>Entra con el código
  $$("[data-ov]").forEach(s=>s.onchange=()=>{x.ov[+s.dataset.ov]=s.value;svE();renderDoc()});
  $("#detPdf").onclick=async()=>{const r=await pdfInforme(x.st,true,x.ov);if(r)saveFile(r.fn,r.blob)}}
 $("#eIn").onchange=async e=>{const fs=[...e.target.files];e.target.value="";let ok=0,ko=0;
- for(const f of fs){try{const o=JSON.parse(await f.text());if(o.app!=="chequeo-ge6-aev31"||!Array.isArray(o.partes))throw 0;const st=Object.assign(vacio(),o);st.al=o._alumno||o.al||f.name;
+ for(const f of fs){try{let o;if(/\.pdf$/i.test(f.name)||f.type==="application/pdf"){const t=new TextDecoder("latin1").decode(await f.arrayBuffer()),m=t.match(/\/Subject\s*\(CHQ31:([A-Za-z0-9+\/=]+)\)/);if(!m)throw 0;o=JSON.parse(decodeURIComponent(escape(atob(m[1]))))}else o=JSON.parse(await f.text());if(o.app!=="chequeo-ge6-aev31"||!Array.isArray(o.partes))throw 0;const st=Object.assign(vacio(),o);st.al=o._alumno||o.al||f.name;
   const k=kNom(st.al),i=E.findIndex(q=>kNom(q.st.al)===k);if(i>=0)E[i].st=st;else E.push({st,ov:[]});ok++}catch(x){ko++}}
  E.sort((a,b)=>kNom(a.st.al).localeCompare(kNom(b.st.al)));svE();renderDoc();toast("Entregas cargadas: "+ok+(ko?" · "+ko+" archivos no válidos":""))};
 $("#docOut").onclick=salirDoc;
