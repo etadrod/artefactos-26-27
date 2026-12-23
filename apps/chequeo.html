@@ -178,6 +178,7 @@ a.doc{color:inherit;border:1px solid currentColor;border-radius:6px;padding:.2re
 .sv.dark .sv-lb{fill:#fff;stroke:rgba(0,0,0,.75)}
 .sv-ctl{cursor:pointer;outline:none;touch-action:none}.sv-ctl:hover>*:first-child,.sv-ctl:focus-visible>*:first-child{stroke:#C9561A;stroke-width:3}
 .varillas{display:grid;gap:.25rem;margin-top:.4rem;color:var(--ink)}.varillas svg{max-width:100%;height:auto}.v-tuya{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:.3rem}
+.manos{display:grid;grid-template-columns:repeat(2,minmax(0,140px));gap:.3rem .6rem;margin-top:.4rem;color:var(--ink)}.manos svg{width:100%;height:auto}
 </style></head><body>
 <header class="top">
   <div class="top-in">
@@ -315,7 +316,7 @@ const ITEMS=[
      ["El casco 1 tiene una grieta en la calota.","Retirar el casco y sustituirlo; el EPI dañado no se usa."]]},
  /* ---- Exterior ---- */
  {id:"neu",z:"ext",n:"Neumáticos: presión y desgaste",k:"tyre",steps:["Comprueba la presión con el manómetro en frío: delanteras 8,0 bar, traseras 8,0 bar.","Revisa cortes, bultos y desgaste (dibujo mínimo 1,6 mm).","Comprueba que no faltan tuercas."],ok:"Delanteras 8,0 bar · traseras 8,0 bar. Sin cortes ni desgaste anormal.",
-  f:[["Rueda trasera izquierda a 6,1 bar (deben ser 8,0).","Inflar a 8,0 bar y vigilarla en los próximos partes; si vuelve a perder, al taller."],
+  f:[["Manómetro: rueda trasera izquierda a 6,1 bar (deben ser 8,0).","Inflar a 8,0 bar y vigilarla en los próximos partes; si vuelve a perder, al taller."],
      ["La rueda delantera derecha tiene un corte en el flanco.","Vehículo no operativo hasta cambiar la rueda: comunicar al mando."]]},
  {id:"luz",z:"ext",n:"Alumbrado exterior",k:"lamp",steps:["Enciende posición, cruce y largo y da la vuelta al vehículo.","Comprueba intermitentes, luces de freno y marcha atrás con ayuda de un compañero.","Comprueba los focos de iluminación de la carrocería."],ok:"Todas las luces funcionan.",
   f:[["La luz de freno izquierda no enciende.","Cambiar la lámpara o avisar al taller; anotar la reparación."]]},
@@ -530,7 +531,13 @@ const SV=(()=>{
   <text x="200" y="54" text-anchor="middle" font-size="9" fill="currentColor">MAX</text><text x="250" y="54" text-anchor="middle" font-size="9" fill="currentColor">MIN</text>
   <path d="M290 31 l8 3 l-8 3z" fill="#8a939e"/>
   <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#555" stroke-width="2"/></pattern></defs></svg>`}
- return {draw,varilla}})();
+ /* manómetro de neumático 0-12 bar, banda verde 7,5-8,5 */
+ function manometro(v,tit,corte){const a=b=>(-135+270*b/12)*Math.PI/180,cx=70,cy=68,r=50,arc=(b0,b1,c)=>{const p0=a(b0),p1=a(b1);return `<path d="M${cx+Math.sin(p0)*r*.86} ${cy-Math.cos(p0)*r*.86} A${r*.86} ${r*.86} 0 0 1 ${cx+Math.sin(p1)*r*.86} ${cy-Math.cos(p1)*r*.86}" stroke="${c}" stroke-width="7" fill="none"/>`};
+  return `<svg viewBox="0 0 140 160" width="140" role="img" aria-label="${e(tit)}: ${String(v).replace(".",",")} bar"><text x="70" y="12" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${e(tit)}</text><circle cx="${cx}" cy="${cy}" r="${r}" fill="#f6f6f6" stroke="#333" stroke-width="4"/>${arc(0,6,"#d9534f")}${arc(7.5,8.5,"#2F7D4F")}
+  ${[0,2,4,6,8,10,12].map(b=>`<line x1="${cx+Math.sin(a(b))*r*.62}" y1="${cy-Math.cos(a(b))*r*.62}" x2="${cx+Math.sin(a(b))*r*.74}" y2="${cy-Math.cos(a(b))*r*.74}" stroke="#333" stroke-width="2"/><text x="${cx+Math.sin(a(b))*r*.5}" y="${cy-Math.cos(a(b))*r*.5+3}" text-anchor="middle" font-size="8" fill="#333">${b}</text>`).join("")}
+  <line x1="${cx}" y1="${cy}" x2="${cx+Math.sin(a(v))*r*.8}" y2="${cy-Math.cos(a(v))*r*.8}" stroke="#c8102e" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="5" fill="#333"/><text x="${cx}" y="${cy+30}" text-anchor="middle" font-size="9" fill="#555">bar</text>
+  <rect x="35" y="124" width="70" height="20" rx="4" fill="#0b1a2b"/><text x="70" y="139" text-anchor="middle" font-family="monospace" font-size="13" fill="#7CFC00">${v.toFixed(1).replace(".",",")}</text>${corte?`<text x="70" y="157" text-anchor="middle" font-size="9" font-weight="700" fill="#c8102e">Corte en el flanco</text>`:""}</svg>`}
+ return {draw,varilla,manometro}})();
 
 </script>
 <script type="module">
@@ -742,7 +749,7 @@ function pintaZona(){const z=ZONAS.find(q=>q.id===ZCUR),p=P(),T=TR[S.cur],ro=p.c
  $("#zT").textContent=z.n;$("#zD").textContent=(z.d||"Haz clic en cada elemento para ver cómo se comprueba.")+" Parte "+(S.cur+1)+(p.f?" · "+fmtD(p.f):"");
  pintaSvg();
  $("#zSide").innerHTML=`<p class="eyebrow">${ix+1} de ${its.length}</p><h3>${esc(it.n)}</h3><p class="small"><b>Cómo se comprueba</b></p><ol class="steps">${it.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
-  ${seen?`<div class="obsv"><b>Lo que observas</b><p>${esc(ZSEL==="niv"?nivTxt(T):realTxt(ZSEL,T))}</p>${ZSEL==="niv"?nivVis(T):""}</div>`:`<button type="button" class="btn" id="zChk">Realizar la comprobación</button>`}
+  ${seen?`<div class="obsv"><b>Lo que observas</b><p>${esc(ZSEL==="niv"?nivTxt(T):ZSEL==="neu"?neuTxt(T):realTxt(ZSEL,T))}</p>${ZSEL==="niv"?nivVis(T):ZSEL==="neu"?neuVis(T):""}</div>`:`<button type="button" class="btn" id="zChk">Realizar la comprobación</button>`}
   <div class="tri big3" role="group" aria-label="Resultado">${["ok","ko","na"].map(v=>`<button type="button" ${ro?"disabled":""} data-v="${v}" aria-pressed="${p.st[ZSEL]===v}">${v==="ok"?"Correcto":v==="ko"?"Incidencia":"No aplica"}</button>`).join("")}</div>
   ${p.st[ZSEL]==="ko"?`<label class="f">Incidencia y actuación<textarea id="zObs" rows="3" ${ro?"disabled":""} placeholder="Describe lo que has observado (valores, qué falta…) y qué actuación propones">${esc(p.obs[ZSEL]||"")}</textarea></label>`:""}
   <div class="btns"><button type="button" class="btn ghost sm" id="zPrev" ${ix?"":"disabled"}>← Anterior</button><button type="button" class="btn ghost sm" id="zNext" ${ix<its.length-1?"":"disabled"}>Siguiente →</button></div>`;
@@ -754,6 +761,10 @@ function pintaZona(){const z=ZONAS.find(q=>q.id===ZCUR),p=P(),T=TR[S.cur],ro=p.c
 const nivX=T=>T.f.niv===0?262+(T.km%9):206+(T.km%37);
 const nivTxt=T=>"Sacas la varilla del aceite, la limpias, la vuelves a meter y la sacas otra vez. Así queda la marca de aceite: compárala con los ejemplos. "+(T.f.niv===1?"Al mirar bajo el motor ves una mancha de líquido en el suelo.":"Refrigerante y líquido de frenos en su nivel.");
 const nivVis=T=>`<div class="varillas"><div class="v-tuya">${SV.varilla(nivX(T),"Tu varilla",320)}</div><p class="small"><b>Ejemplos para comparar</b></p>${[[185,"Por encima de MAX: exceso de aceite"],[222,"Entre MIN y MAX: correcto"],[250,"Justo en MIN: hay que rellenar pronto"],[272,"Por debajo de MIN: falta aceite, rellenar"]].map(([x,t])=>SV.varilla(x,t,240)).join("")}</div>`;
+/* Neumáticos: un manómetro por rueda */
+const neuP=T=>{const b=T.km%7;return [["Delantera izquierda",[7.9,8.0,8.1][b%3]],["Delantera derecha",[8.0,8.1,7.9][b%3]],["Trasera izquierda",T.f.neu===0?6.1:[8.0,7.9,8.1][b%3]],["Trasera derecha",[8.1,8.0,8.0][b%3]]]};
+const neuTxt=T=>"Mides en frío la presión de cada rueda con el manómetro (presión correcta: 8,0 bar, zona verde) y revisas los flancos y el dibujo."+(T.f.neu===1?"":" No ves cortes ni desgaste anormal.");
+const neuVis=T=>`<div class="manos">${neuP(T).map(([n,v],i)=>SV.manometro(v,n,T.f.neu===1&&i===1)).join("")}</div>`;
 /* consola del cuadro de mandos */
 let PD=false;document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#zSvg"))PD=true});document.addEventListener("pointerup",()=>setTimeout(()=>PD=false,60));
 let DASH={key:0,acc:false,t1:0,radio:false,call:0,rot:false,sir:false,meg:false};
