@@ -933,7 +933,7 @@ const lst=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" y "+a[a.length-1];
 const lst2=a=>a.length<2?a.join(""):a.slice(0,-1).join("; ")+"; y "+a[a.length-1];
 const minus=s=>s&&!/^.[A-ZÁÉÍÓÚ0-9]/.test(s)?s.charAt(0).toLowerCase()+s.slice(1):s;
 function comentario(st,c,n){const nom=(String(st.al||"").trim().split(/\s+/)[0])||"",t=n.tot,F=nom?", "+nom:"";
- const ab=t>=8.5?`¡Excelente trabajo${F}! La actividad presentada se ajusta plenamente a lo solicitado.`:t>=6.5?`¡Buen trabajo${F}! La actividad presentada se ajusta a lo solicitado.`:t>=5?`¡Buen trabajo${F}! La actividad está superada, pero necesita mejorar en los aspectos de menor puntuación.`:`¡Hola${F}! La actividad no está superada debido a la falta de contenido según lo que se pedía en la rúbrica.`;
+ const ab=t>=8.5?`La actividad presentada se ajusta plenamente a lo solicitado.`:t>=6.5?`La actividad presentada se ajusta a lo solicitado.`:t>=5?`La actividad está superada, pero necesita mejorar en los aspectos de menor puntuación.`:`La actividad no está superada debido a la falta de contenido según lo que se pedía en la rúbrica.`;
  const nC=c.per.filter(q=>q.cerr).length,P=c.P;
  const E=[
   ()=>{if(!nC)return["no cerraste ningún parte, así que no se pudo comprobar qué incidencias detectabas","cerrado los cinco partes revisando todos los puntos del camión"];
@@ -957,7 +957,7 @@ function comentario(st,c,n){const nom=(String(st.al||"").trim().split(/\s+/)[0])
  const L=n.L,flo=L.map((l,i)=>({i,p:RUB[i].max*(1-FR[l])})).filter(x=>L[x.i]<5&&x.p>0).sort((a,b)=>b.p-a.p).slice(0,3),eI=flo.map(x=>x.i);let fu=L.map((l,i)=>l===5?i:-1).filter(i=>i>=0);if(!fu.length)fu=L.map((l,i)=>l===4&&!eI.includes(i)?i:-1).filter(i=>i>=0);
  let s=ab;if(fu.length&&t>=5)s+=` Destacas en ${lst(fu.slice(0,3).map(i=>SH[i]))}.`;
  if(flo.length){const r=flo.map(x=>E[x.i]());s+=` Has perdido nota porque ${lst2(r.map(x=>x[0]))}.`;s+=` Para obtener más nota tendrías que haber ${lst2(r.map(x=>x[1]))}.`}
- if(t<5)s+=" ¡Ánimo!";return s+` Nota: ${fmt(t)}/10.`}
+ if(t<5)s+=" ¡Ánimo!";return s}
 const comDe=x=>{const c=correccion(x.st),n=nota(c,x.ov);return x.com!=null&&x.com!==""?x.com:comentario(x.st,c,n)};
 async function copiar(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}toast("Copiado")}
 
