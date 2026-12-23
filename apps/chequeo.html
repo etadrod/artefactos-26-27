@@ -183,6 +183,8 @@ a.doc{color:inherit;border:1px solid currentColor;border-radius:6px;padding:.2re
 
 .mk-ley{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 2px 0;align-items:center}.mk-ley span{display:inline-flex;align-items:center;gap:6px}.mk{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font-style:normal;font-weight:700;font-size:12px}.mk.ok{background:#2F7D4F}.mk.ko{background:#B3261E}.mk.na{background:#777}.mk.no{background:transparent;border:2px dashed #8a96a6}
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.acts .btn{white-space:normal;text-align:left}.acts .btn.done{background:#2F7D4F;color:#fff;border-color:#2F7D4F;opacity:1}.acts .btn:disabled:not(.done){opacity:.45}.pend{border:1px dashed #9aa3ad;border-radius:8px;padding:10px;color:#55606e;background:#eef1f5;font-size:.9em;text-align:center}
+.btns.next{justify-content:flex-end;margin-top:1rem;border-top:1px solid var(--line,#d3dae4);padding-top:.8rem}
+#saveHint{color:#a14a00;margin-top:.3rem}
 </style></head><body>
 <header class="top">
   <div class="top-in">
@@ -223,7 +225,7 @@ a.doc{color:inherit;border:1px solid currentColor;border-radius:6px;padding:.2re
       <h3 style="margin-top:1rem">Lista de comprobación</h3>
       <div class="cols" id="checks"></div>
       <div class="status" id="status" style="margin-top:.8rem"></div>
-      <div class="btns" style="margin-top:.6rem"><button class="btn" id="saveP" type="button">Cerrar parte y pasar al historial</button><button class="btn ghost" id="reabrir" type="button" hidden>Reabrir parte</button></div>
+      <div class="btns" style="margin-top:.6rem"><button class="btn" id="saveP" type="button">Cerrar parte y pasar al historial</button><button class="btn ghost" id="reabrir" type="button" hidden>Reabrir parte</button></div><p class="small" id="saveHint"></p><div class="btns next"><button class="btn ghost" type="button" data-go="hist">Siguiente apartado: Historial →</button></div>
     </div>
   </section>
 
@@ -233,9 +235,9 @@ a.doc{color:inherit;border:1px solid currentColor;border-radius:6px;padding:.2re
     <div class="grid3"><label class="f">Mostrar<select id="h-ko"><option value="">Todos los partes</option><option value="1">Solo con incidencias</option></select></label></div>
     <div class="tbl"><table class="hist"><thead><tr><th>Fecha</th><th>Origen</th><th>Turno</th><th>Responsable</th><th class="num">Km</th><th>Comb.</th><th>Repostaje / rodaje</th><th>Estado</th><th>Incidencias</th></tr></thead><tbody id="htb"></tbody></table></div>
     <label class="f">Observaciones del análisis del historial
-      <small>Busca incidencias que se repiten, equipos que siguen sin reparar, el control del combustible, datos que faltan o no cuadran, y propón mejoras al mando.</small>
-      <textarea id="hObs" rows="9" placeholder="Ej.: La rueda trasera izquierda pierde presión en varios partes seguidos, por lo que…"></textarea></label>
-    <p class="small muted" id="hWc"></p>
+      <small>Saca conclusiones de los 15 partes: qué se repite o va a peor, qué hay que hacer con el vehículo, el material y los EPI, si el vehículo puede seguir operativo y qué tipo de mantenimiento corresponde en cada caso. Propón las actuaciones al mando.</small>
+      <textarea id="hObs" rows="9" placeholder="Ej.: En varios partes seguidos se repite…, por lo que propongo…"></textarea></label>
+    <p class="small muted" id="hWc"></p><div class="btns next"><button class="btn ghost" type="button" data-go="inf">Siguiente apartado: Informe general →</button></div>
   </section>
 
   <section id="v-inf" role="tabpanel" aria-labelledby="tab-inf" class="panel" hidden>
@@ -415,18 +417,40 @@ const COMB=["Lleno","3/4","1/2","1/4","Reserva"];
 const LAY={i1:[["exc","coj"],["bot","dea"]],i2:[["m45","m25"],["lan","bif"]],i3:[["hal","biz","bic","llh"]],d1:[["gen","foc"],["carre","bid"]],d2:[["ven","ext6"],["cam","gas"]],d3:[["con","cue"],["mot","tro"]]};
 
 /* ===== Historial: 10 partes de ejemplo (dotación ficticia). d = días antes del primer parte del alumno ===== */
-const EJ=[
- {d:10,t:"Mañana",r:"J. Medina",km:47816,c:"3/4",rep:"",ko:[["port","La portátil 2 no carga en el cargador. Se cambia la batería por la de reserva."]]},
- {d:9,t:"Mañana",r:"A. Rodríguez",km:47851,c:"3/4",rep:"",ko:[["neu","Rueda trasera izquierda a 6,8 bar. Se infla a 8,0 en el parque."]]},
- {d:8,t:"Mañana",r:"C. Hernández",km:47890,c:"1/2",rep:"",ko:[["era3","Botella del ERA 3 a 200 bar tras la salida del día anterior. Pendiente de recarga."]]},
- {d:7,t:"Mañana",r:"J. Medina",km:47923,c:"1/2",rep:"",ko:[["era3","ERA 3 sigue a 200 bar: el compresor del parque está averiado."],["dea","Los electrodos del DEA caducan el 30/11. Pedidos."]]},
- {d:6,t:"Mañana",r:"M. Suárez",km:47961,c:"3/4",rep:"86 L · estación de El Goro",ko:[["neu","Rueda trasera izquierda a 6,5 bar. Se infla a 8,0."],["gen","El grupo electrógeno tarda en arrancar (cuatro intentos)."]]},
- {d:5,t:"Mañana",r:"A. Rodríguez",km:48004,c:"3/4",rep:"",ko:[["era3","ERA 3 a 205 bar. Se cambia la botella por la de reserva."],["port","La portátil 2 vuelve a fallar: el cargador no se enciende."]]},
- {d:4,t:"Mañana",r:"",km:48042,c:"1/2",rep:"",ko:[]},
- {d:3,t:"Mañana",r:"C. Hernández",km:48075,c:"1/4",rep:"",ko:[["neu","Rueda trasera izquierda a 6,2 bar. Se infla a 8,0."]]},
- {d:2,t:"Mañana",r:"M. Suárez",km:48107,c:"1/4",rep:"Ruta de rodaje Telde–Ingenio",ko:[["gen","El grupo electrógeno no arranca. Se deja para el taller."],["port","La portátil 2 sigue sin cargar."]]},
- {d:1,t:"Mañana",r:"J. Medina",km:48107,c:"1/4",rep:"Ruta de rodaje Telde–Carrizal",ko:[]}
+/* ===== Banco de pautas del historial: cada alumno recibe 8 al azar (según su nombre). e = [días antes del 1.er parte, punto, texto, "n" si es solo observación] ===== */
+const HB=[
+ {id:"itv",t:"Pasar la ITV o pedir cita antes de que caduque",re:/\bitv\b|inspecci[oó]n t[eé]cnica/i,
+  e:[[9,"doc","Tarjeta ITV: válida hasta {itv}.","n"],[3,"doc","Tarjeta ITV: válida hasta {itv}. Sin cita registrada.","n"]]},
+ {id:"neuD",g:"neu",t:"Cambiar los neumáticos desgastados",re:/neum[aá]tic|cubierta|dibujo|rueda/i,
+  e:[[9,"neu","Dibujo del neumático delantero derecho: 2,6 mm.","n"],[6,"neu","Dibujo del neumático delantero derecho: 2,2 mm.","n"],[2,"neu","Dibujo del neumático delantero derecho: 1,8 mm (mínimo legal 1,6 mm)."]]},
+ {id:"neuP",g:"neu",t:"Reparar o cambiar la rueda que pierde presión",re:/neum[aá]tic|rueda|pinchaz|presi[oó]n/i,
+  e:[[9,"neu","Rueda trasera izquierda a 6,8 bar. Se infla a 8,0 en el parque."],[6,"neu","Rueda trasera izquierda a 6,5 bar. Se infla a 8,0."],[3,"neu","Rueda trasera izquierda a 6,2 bar. Se infla a 8,0."]]},
+ {id:"comb",t:"Repostar y no dejar el combustible por debajo de 1/2",re:/combustible|repost|gasoil|di[eé]sel|dep[oó]sito de combustible/i,c:{4:"1/2",3:"1/4",2:"1/4",1:"1/4"},rep:{2:"Ruta de rodaje Telde–Ingenio",1:"Ruta de rodaje Telde–Carrizal"},e:[]},
+ {id:"ace",t:"Rellenar o cambiar el aceite y revisar por qué lo consume",re:/aceite|lubric/i,
+  e:[[8,"niv","Aceite justo en MIN. Se rellena 1 L."],[5,"niv","Aceite otra vez en MIN. Se rellena 1 L."],[2,"niv","Varilla por debajo de MIN. No queda aceite de reserva en el parque."]]},
+ {id:"rev",t:"Hacer la revisión periódica por kilómetros (preventivo)",re:/revisi[oó]n (peri[oó]dica|del taller|por kil)|kil[oó]metros? de revisi|pr[oó]xima revisi|cambio de filtro|filtros/i,
+  e:[[7,"doc","Pegatina del taller en la guantera: «Próxima revisión: {rev} km».","n"]]},
+ {id:"port",t:"Sustituir la portátil y el cargador averiados",re:/port[aá]til|cargador|walkie/i,
+  e:[[10,"port","La portátil 2 no carga en el cargador. Se cambia la batería por la de reserva."],[5,"port","La portátil 2 vuelve a fallar: el cargador no se enciende."],[2,"port","La portátil 2 sigue sin cargar."]]},
+ {id:"epi",t:"Sustituir EPI dañado (casco, linterna, guantes)",re:/\bepi\b|casco|guante|linterna|protecci[oó]n individual/i,
+  e:[[8,"linc","La linterna del casco 3 parpadea."],[6,"linc","Guantes de intervención del asiento 2 rotos en la palma."],[4,"linc","La linterna del casco 3 no enciende. Se usa una de reserva."]]},
+ {id:"rot",t:"Cambiar la lámpara (bombillo) del rotativo",re:/rotativ|bombill|l[aá]mpara|led/i,
+  e:[[7,"rot","El rotativo trasero derecho destella de forma irregular."],[3,"rot","El rotativo trasero derecho no enciende."]]},
+ {id:"aire",t:"Dejar el camión no operativo y llevarlo al taller (frenos)",re:/no operativ|fuera de servicio|retirar(lo)? del servicio|inmoviliz|taller|mec[aá]nico/i,
+  e:[[6,"aire","El calderín 2 tarda en cargar: 8 bar a los 6 minutos.","n"],[3,"aire","El calderín 2 pierde presión con el motor parado: baja de 8 a 6 bar en una hora."],[1,"aire","El testigo AIRE se enciende en marcha. Se vuelve al parque."]]},
+ {id:"era",t:"Reparar el compresor y recargar las botellas del ERA",re:/\bera\b|botella|compresor|recarg/i,
+  e:[[8,"era3","Botella del ERA 3 a 200 bar tras la salida del día anterior. Pendiente de recarga."],[7,"era3","ERA 3 sigue a 200 bar: el compresor del parque está averiado."],[5,"era3","ERA 3 a 205 bar. Se cambia la botella por la de reserva."]]},
+ {id:"cad",t:"Reponer el material que caduca (DEA, botiquín)",re:/caduc|electrodo|botiqu|\bdea\b|desfibril/i,
+  e:[[7,"dea","Los electrodos del DEA caducan el {cad}.","n"],[4,"bot","Suero fisiológico del botiquín: caduca el {cad}.","n"]]},
+ {id:"gen",t:"Llevar el grupo electrógeno a reparar (correctivo)",re:/grupo|electr[oó]geno|generador/i,
+  e:[[6,"gen","El grupo electrógeno tarda en arrancar (cuatro intentos)."],[2,"gen","El grupo electrógeno no arranca."]]},
+ {id:"temp",t:"Revisar la refrigeración antes de que falle (predictivo)",re:/temperatura|refrigera|predictiv|sobrecalent|radiador/i,
+  e:[[9,"test","Temperatura del motor a los 5 minutos al ralentí: 88 °C.","n"],[6,"test","Temperatura del motor a los 5 minutos: 92 °C.","n"],[3,"test","Temperatura del motor a los 5 minutos: 97 °C.","n"]]},
+ {id:"reg",t:"Mejorar el registro: partes sin firmar y kilómetros que no cuadran",re:/firma|responsable|sin nombre|registro|cumplimenta|km repetid|kil[oó]metros (repetid|iguales|que no cuadran)/i,sinFirma:4,kmRep:1,e:[]}
 ];
+const HB_TIPOS={id:"tipos",t:"Clasifica las actuaciones como mantenimiento preventivo, correctivo o predictivo"};
+const HB_N=8,RESP=["J. Medina","A. Rodríguez","C. Hernández","M. Suárez","L. Santana"];
+
 const KM0=48107;
 
 /* ===== Dibujos 2D de los interiores (SVG). T = estado real del camión en este parte ===== */
@@ -831,6 +855,7 @@ const TABS=["parte","hist","inf","doc"];
 function show(id){TABS.forEach(t=>{const b=$("#tab-"+t);if(b)b.setAttribute("aria-selected",t===id);$("#v-"+t).hidden=t!==id});try{sessionStorage.setItem("chq3_tab",id)}catch(e){}
  if(id==="hist")renderHist();if(id==="inf")renderInf();if(id==="doc")renderDoc();if(id==="parte")setTimeout(()=>window.dispatchEvent(new Event("resize")),30)}
 TABS.forEach(t=>{const b=$("#tab-"+t);if(b)b.onclick=()=>show(t)});
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const t=document.querySelector("#tab-"+b.dataset.go);if(t)t.click();else show(b.dataset.go);window.scrollTo(0,0)});
 
 /* ===== Parte de hoy ===== */
 function renderParte(){
@@ -854,7 +879,7 @@ function faltas(p){const t=tally(p),f=[];if(!p.f)f.push("la fecha");else if(S.pa
  if(!p.km)f.push("los kilómetros");if(!p.c)f.push("el combustible");if(t.done<t.tot)f.push((t.tot-t.done)+" puntos sin revisar");if(t.noobs)f.push(t.noobs+" incidencias sin describir");return f}
 function estado(){const p=P(),t=tally(p),el=$("#status"),f=faltas(p);el.className="status "+(t.ko?"ko":!f.length?"ok":"");
  el.innerHTML=`<span class="pill ${t.done===t.tot?"ok":""}">${t.done}/${t.tot} revisados</span>${t.ko?`<span class="pill ko">${t.ko} incidencias</span>`:""}${t.noobs?`<span class="pill warn">${t.noobs} sin describir</span>`:""}<span>${p.cerr?"Parte cerrado: ya está en el historial.":f.length?"Falta: "+f.join(", ")+".":t.ko?"Unidad operativa con limitaciones: comunica las incidencias al mando.":"Unidad operativa."}</span>`;
- $("#saveP").hidden=p.cerr;$("#saveP").disabled=!!f.length;$("#reabrir").hidden=!p.cerr}
+ $("#saveP").hidden=p.cerr;$("#saveP").disabled=!!f.length;$("#saveHint").textContent=!p.cerr&&f.length?"El botón se activa cuando completes: "+f.join(", ")+".":"";$("#reabrir").hidden=!p.cerr}
 $("#saveP").onclick=()=>{const p=P();if(faltas(p).length)return;p.cerr=true;p.cerrEn=new Date().toISOString();sv();toast("Parte "+(S.cur+1)+" cerrado y guardado en el historial");
  const sig=S.partes.findIndex(q=>!q.cerr);if(sig>=0){S.cur=sig;if(!S.partes[sig].f){const prev=S.partes.filter(q=>q.f).map(q=>q.f).sort().pop();S.partes[sig].f=prev?addD(prev,1):today()}sv()}renderParte();window.scrollTo({top:0,behavior:"smooth"})};
 $("#reabrir").onclick=()=>{P().cerr=false;sv();renderParte()};
@@ -920,14 +945,25 @@ $$("[data-view]").forEach(b=>b.onclick=()=>{if(T3D)T3D.view(b.dataset.view);$$("
 
 /* ===== Historial (10 ejemplos + 5 del alumno) ===== */
 function base(){const fs=S.partes.map(p=>p.f).filter(Boolean).sort();return fs[0]||today()}
-function historial(st){st=st||S;const b0=(st.partes.map(p=>p.f).filter(Boolean).sort()[0])||today();
- const ej=EJ.map((e,i)=>({ej:true,f:addD(b0,-e.d),t:e.t,r:e.r,km:String(e.km),c:e.c,rep:e.rep,ko:e.ko.map(([id,o])=>[IT[id].n,o])}));
- const al=st.partes.map((p,i)=>p.cerr?{ej:false,n:i+1,f:p.f,t:p.t,r:st.al,km:p.km,c:p.c,rep:"",ko:ITEMS.filter(it=>p.st[it.id]==="ko").map(it=>[it.n,p.obs[it.id]||""])}:null).filter(Boolean);
+function genEJ(st){const r=rng("hist|"+(st.seed||st.al||"x")),ord=HB.map((_,i)=>i);for(let i=ord.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[ord[i],ord[j]]=[ord[j],ord[i]]}
+ const pick=[],gs={};ord.forEach(i=>{const h=HB[i];if(pick.length>=HB_N||(h.g&&gs[h.g]))return;if(h.g)gs[h.g]=1;pick.push(h)});
+ const b0=(st.partes.map(p=>p.f).filter(Boolean).sort()[0])||today(),inc=[...Array(10)].map(()=>25+Math.floor(r()*21));
+ const kms=[];let k=KM0;for(let d=1;d<=10;d++){kms[d]=k;k-=inc[d-1]}
+ const cyc=["3/4","1/2","Lleno","3/4","1/2"],ro=Math.floor(r()*5),rv=Math.round((KM0-80)/100)*100;
+ const days={};for(let d=10;d>=1;d--){const c=cyc[(d+ro)%5];days[d]={ej:true,d,f:addD(b0,-d),t:"Mañana",r:RESP[(d+ro)%5],km:kms[d],c,rep:c==="Lleno"?"80 L · estación de El Goro":"",ko:[],ob:[]}}
+ const fill=s=>s.replace("{itv}",fmtD(addD(b0,12))).replace("{cad}",fmtD(addD(b0,10))).replace("{rev}",rv.toLocaleString("es-ES"));
+ pick.forEach(h=>{if(h.c)Object.entries(h.c).forEach(([d,c])=>{days[d].c=c;days[d].rep=""});if(h.rep)Object.entries(h.rep).forEach(([d,x])=>days[d].rep=x);
+  if(h.sinFirma)days[h.sinFirma].r="";if(h.kmRep)days[h.kmRep].km=days[h.kmRep+1].km;
+  h.e.forEach(([d,id,t,n])=>(n?days[d].ob:days[d].ko).push([IT[id].n,fill(t)]))});
+ return{ids:pick.map(h=>h.id),pick,days:Object.values(days)}}
+function historial(st){st=st||S;
+ const ej=genEJ(st).days.map(e=>Object.assign({},e,{km:String(e.km.toLocaleString?e.km:e.km)}));
+ const al=st.partes.map((p,i)=>p.cerr?{ej:false,n:i+1,f:p.f,t:p.t,r:st.al,km:p.km,c:p.c,rep:"",ob:[],ko:ITEMS.filter(it=>p.st[it.id]==="ko").map(it=>[it.n,p.obs[it.id]||""])}:null).filter(Boolean);
  return ej.concat(al).sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:0)}
 function renderHist(){const L=historial(),n=L.length,ki=L.filter(h=>h.ko.length).length,ti=L.reduce((a,h)=>a+h.ko.length,0),mine=L.filter(h=>!h.ej).length;
  $("#kpis").innerHTML=[["Partes en el historial",n],["Tus partes cerrados",mine+" de "+NP],["Partes con incidencias",ki],["Incidencias registradas",ti]].map(([a,b])=>`<div class="stat"><span>${a}</span><b class="big">${b}</b></div>`).join("");
  const ko=$("#h-ko").value;
- $("#htb").innerHTML=L.filter(h=>!ko||h.ko.length).map(h=>`<tr class="${h.ej?"":"mine"}"><td>${fmtD(h.f)}</td><td>${h.ej?'<span class="pill">Ejemplo</span>':'<span class="pill ok">Tu parte '+h.n+'</span>'}</td><td>${esc(h.t)}</td><td>${h.r?esc(h.r):'<span class="muted">(sin firmar)</span>'}</td><td class="num">${esc(h.km)}</td><td>${esc(h.c)}</td><td>${esc(h.rep||"—")}</td><td>${h.ko.length?'<span class="pill ko">Limitada</span>':'<span class="pill ok">Operativa</span>'}</td><td class="w">${h.ko.map(k=>"<b>"+esc(k[0])+":</b> "+esc(k[1])).join("<br>")||"—"}</td></tr>`).join("");
+ $("#htb").innerHTML=L.filter(h=>!ko||h.ko.length).map(h=>`<tr class="${h.ej?"":"mine"}"><td>${fmtD(h.f)}</td><td>${h.ej?'<span class="pill">Ejemplo</span>':'<span class="pill ok">Tu parte '+h.n+'</span>'}</td><td>${esc(h.t)}</td><td>${h.r?esc(h.r):'<span class="muted">(sin firmar)</span>'}</td><td class="num">${esc(h.km)}</td><td>${esc(h.c)}</td><td>${esc(h.rep||"—")}</td><td>${h.ko.length?'<span class="pill ko">Limitada</span>':'<span class="pill ok">Operativa</span>'}</td><td class="w">${h.ko.map(k=>"<b>"+esc(k[0])+":</b> "+esc(k[1])).concat((h.ob||[]).map(k=>'<span class="muted">Anotación · '+esc(k[0])+":</span> "+esc(k[1]))).join("<br>")||"—"}</td></tr>`).join("");
  $("#hObs").value=S.histObs||"";wc()}
 $("#h-ko").onchange=renderHist;
 const wc=()=>{$("#hWc").textContent=words(S.histObs)+" palabras"};
@@ -945,15 +981,16 @@ $("#iPdf").onclick=()=>{if(!S.al.trim()){toast("Escribe tu nombre y apellidos an
 $("#iReset").onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="¿Seguro? Se borra todo tu trabajo de este navegador";setTimeout(()=>{delete b.dataset.sure;b.textContent="Empezar de nuevo"},5000);return}S=vacio();sv();TR=null;renderParte();renderInf();toast("Trabajo borrado")};
 
 /* ===== Rúbrica y corrección ===== */
-const NIV=["No realizado","Insuficiente","Suficiente","Notable","Sobresaliente"],FR=[0,.25,.5,.75,1];
+const NIV=["No realizado","Insuficiente","Suficiente","Bien","Notable","Sobresaliente"],FR=[0,.2,.4,.6,.8,1];
 const RUB=[
- {t:"Detección de incidencias en los 5 partes",ce:"RA2 CE b, d, f",max:3.5,d:["No hay partes cerrados.","Detecta menos de un tercio de las incidencias reales.","Detecta entre un tercio y algo más de la mitad de las incidencias.","Detecta la mayoría de las incidencias (60-85 %).","Detecta prácticamente todas las incidencias (85 % o más)."]},
- {t:"Rigor del parte: lecturas y falsas incidencias",ce:"RA2 CE c",max:1.5,d:["No hay partes cerrados.","Lecturas de kilómetros y combustible erróneas y muchas incidencias falsas.","Partes con errores frecuentes de lectura o varias incidencias falsas.","Partes completos con algún error de lectura o alguna incidencia falsa.","Partes completos, lecturas correctas y sin incidencias falsas."]},
- {t:"Procedimiento de comprobación",ce:"RA2 CE a, b",max:1.5,d:["No hay partes cerrados.","Marca casi todos los puntos sin hacer la comprobación (sin abrirlos, sin dar contacto o arrancar, sin probar los equipos).","Sigue el procedimiento en un tercio a algo más de la mitad de los puntos que marca.","Sigue el procedimiento en la mayoría de los puntos (60-85 %); algunos los marca sin comprobarlos.","Comprueba cada punto siguiendo el procedimiento antes de marcarlo (85 % o más)."]},
- {t:"Descripción de cada incidencia y actuación",ce:"RA2 CE b",max:1.5,d:["No describe las incidencias.","Descripciones de una o dos palabras, sin valores ni actuación.","Describe lo observado, pero sin valores o sin actuación.","Describe lo observado con valores y propone una actuación en casi todas.","Describe cada incidencia con valores y una actuación adecuada y concreta."]},
- {t:"Análisis del historial de 15 partes",ce:"RA2 CE a",max:2,d:["No hay observaciones del historial.","Observaciones genéricas que no se apoyan en los partes.","Señala alguna incidencia repetida, sin conclusiones ni propuestas.","Identifica varias pautas (averías repetidas, equipos sin reparar, combustible, datos que faltan) y propone mejoras.","Análisis completo de las pautas del historial, con propuestas de mejora concretas y priorizadas."]}
+ {t:"Detección de incidencias en los 5 partes",ce:"RA2 CE b, d, f",max:3.5,d:["No hay partes cerrados.","Detecta menos del 30 % de las incidencias reales.","Detecta entre el 30 y el 50 % de las incidencias.","Detecta entre el 50 y el 70 % de las incidencias.","Detecta entre el 70 y el 90 % de las incidencias.","Detecta el 90 % o más de las incidencias."]},
+ {t:"Rigor del parte: lecturas y falsas incidencias",ce:"RA2 CE c",max:1.5,d:["No hay partes cerrados.","Lecturas de kilómetros y combustible casi siempre erróneas y muchas incidencias falsas.","Errores frecuentes de lectura o varias incidencias falsas.","Lecturas correctas en algo más de la mitad de los partes; alguna incidencia falsa.","Lecturas correctas en casi todos los partes y como mucho una incidencia falsa.","Lecturas correctas en todos los partes y sin incidencias falsas."]},
+ {t:"Procedimiento de comprobación",ce:"RA2 CE a, b",max:1.5,d:["No hay partes cerrados.","Sigue el procedimiento en menos del 30 % de los puntos que marca.","Lo sigue entre el 30 y el 50 %: marca muchos puntos sin comprobarlos.","Lo sigue entre el 50 y el 70 % de los puntos.","Lo sigue entre el 70 y el 90 %; algún punto marcado sin comprobar.","Comprueba cada punto siguiendo el procedimiento antes de marcarlo (90 % o más)."]},
+ {t:"Descripción de cada incidencia y actuación",ce:"RA2 CE b",max:1.5,d:["No describe las incidencias.","Descripciones de una o dos palabras, sin valores ni actuación.","Describe lo observado de forma general, sin valores ni actuación.","Describe lo observado con algún valor, pero casi sin actuación.","Describe con valores y propone una actuación en la mayoría.","Describe cada incidencia con valores y una actuación adecuada y concreta."]},
+ {t:"Análisis del historial: conclusiones y mantenimiento",ce:"RA2 CE a",max:2,d:["No hay observaciones del historial.","Observaciones genéricas que no se apoyan en los partes (menos del 30 % de las conclusiones posibles).","Recoge entre el 30 y el 50 % de las conclusiones que permite su historial.","Recoge entre el 50 y el 70 % de las conclusiones y propone alguna actuación.","Recoge entre el 70 y el 90 % de las conclusiones con actuaciones concretas (ITV, sustituciones, taller, repostaje…).","Recoge el 90 % o más, propone actuaciones concretas y clasifica el mantenimiento (preventivo, correctivo, predictivo)."]}
 ];
-const PAUT=[[/rueda|neum[aá]tic|pinchaz|presi[oó]n/i,"Rueda trasera izquierda que pierde presión"],[/\bera\b|botella|compresor|recarg/i,"ERA 3 sin recargar y compresor averiado"],[/port[aá]til|cargador/i,"Portátil 2 y cargador averiados"],[/combustible|repost|gasoil|di[eé]sel|1\/4/i,"Combustible por debajo del mínimo sin repostar"],[/grupo|electr[oó]geno|generador/i,"Grupo electrógeno que no arranca"],[/\bdea\b|electrodo|desfibril/i,"Electrodos del DEA a punto de caducar"],[/kil[oó]metr|\bkm\b|responsable|firma|sin nombre/i,"Datos que faltan o no cuadran (km repetidos, parte sin firmar)"]];
+function concl(st){const g=genEJ(st),tx=st.histObs||"",n=["preventiv","correctiv","predictiv"].filter(w=>new RegExp(w,"i").test(tx)).length;
+ return g.pick.map(h=>({id:h.id,t:h.t,ok:h.re.test(tx)})).concat([{id:"tipos",t:HB_TIPOS.t,ok:n>=2}])}
 function correccion(st){const T=st.seed?truths(st.seed):[],per=[];let tp=0,tot=0,fp=0,ob=0,obN=0,r2s=0,pOk=0,pN=0,nC=0;
  st.partes.forEach((p,i)=>{const t=T[i]||{f:{}},fl=Object.keys(t.f),det=[],miss=[],fal=[];tot+=fl.length;
   fl.forEach(id=>{if(p.cerr&&p.st[id]==="ko"){det.push(id);const w=words(p.obs[id]);ob+=w>=10?1:w>=6?.75:w>=3?.4:0;obN++}else miss.push(id)});
@@ -963,10 +1000,10 @@ function correccion(st){const T=st.seed?truths(st.seed):[],per=[];let tp=0,tot=0
   const kmOk=p.cerr&&Math.abs((+String(p.km).replace(/\./g,""))-t.km)<=1,cOk=p.cerr&&p.c===t.comb;
   if(p.cerr)r2s+=(kmOk?.3:0)+(cOk?.3:0)+.4*Math.max(0,1-fal.length/2);
   per.push({i,cerr:p.cerr,f:p.f,T:t,det,miss,fal,kmOk,cOk,sp})});
- const hits=PAUT.filter(([re])=>re.test(st.histObs||"")).map(x=>x[1]),hw=words(st.histObs);
- const r=[tot?tp/tot:0,r2s/NP,nC?(pN?pOk/pN:1):0,obN?ob/obN:0,hw<15?(hw?.2:0):Math.min(1,hits.length/5)*(hw>=80?1:hw>=40?.85:.7)];
- const lv=x=>x<=0?0:x<.35?1:x<.6?2:x<.85?3:4;
- return{per,tp,tot,fp,hits,hw,pOk,pN,auto:r.map(lv),r}}
+ const CL=concl(st),hits=CL.filter(x=>x.ok).map(x=>x.t),hw=words(st.histObs);
+ const r=[tot?tp/tot:0,r2s/NP,nC?(pN?pOk/pN:1):0,obN?ob/obN:0,hw<15?(hw?.2:0):Math.max(.05,hits.length/CL.length)*(hw>=80?1:hw>=40?.9:.75)];
+ const lv=x=>x<=0?0:x<.3?1:x<.5?2:x<.7?3:x<.9?4:5;
+ return{per,tp,tot,fp,hits,CL,hw,pOk,pN,auto:r.map(lv),r}}
 function nota(c,ov){const L=RUB.map((_,i)=>ov&&ov[i]!=null&&ov[i]!==""?+ov[i]:c.auto[i]);const pts=L.map((l,i)=>RUB[i].max*FR[l]);return{L,pts,tot:pts.reduce((a,b)=>a+b,0)}}
 const fmt=x=>(Math.round(x*100)/100).toLocaleString("es-ES",{maximumFractionDigits:2});
 
@@ -984,7 +1021,7 @@ async function pdfInforme(st,docente,ov){try{await libs()}catch(e){toast("No se 
  let C=null,N=null;if(docente){C=correccion(st);N=nota(C,ov);
   h2("Evaluación según la rúbrica");
   tb({head:[["Criterio","Nivel","Puntos"]],body:RUB.map((r,i)=>[TT(r.t+"\n"+r.ce+" · máx. "+fmt(r.max)+"\n"+r.d[N.L[i]]),NIV[N.L[i]]+(ov&&ov[i]!=null&&ov[i]!==""?" (docente)":""),fmt(N.pts[i])+" / "+fmt(r.max)]).concat([[{content:"Nota",colSpan:2,styles:{fontStyle:"bold",halign:"right"}},{content:fmt(N.tot)+" / 10",styles:{fontStyle:"bold"}}]]),columnStyles:{1:{cellWidth:28},2:{cellWidth:24,halign:"right"}}});
-  tb({body:[["Incidencias reales detectadas",C.tp+" de "+C.tot],["Incidencias marcadas que no existían",String(C.fp)],["Puntos comprobados según el procedimiento",C.pN?C.pOk+" de "+C.pN:"Sin datos"],["Pautas del historial que identifica",C.hits.length?C.hits.join("; "):"Ninguna"]],columnStyles:{0:{fontStyle:"bold",cellWidth:60}}})}
+  tb({body:[["Incidencias reales detectadas",C.tp+" de "+C.tot],["Incidencias marcadas que no existían",String(C.fp)],["Puntos comprobados según el procedimiento",C.pN?C.pOk+" de "+C.pN:"Sin datos"],["Conclusiones del historial",C.hits.length+" de "+C.CL.length]],columnStyles:{0:{fontStyle:"bold",cellWidth:60}}});tb({head:[["Conclusiones que permitía su historial","Recogida"]],body:C.CL.map(x=>[TT(x.t),x.ok?"Sí":"No"]),columnStyles:{1:{cellWidth:24}}})}
  h2("Resumen de los partes");
  tb({head:[["Parte","Fecha","Turno","Km","Combustible","Revisados","Incidencias","Sin procedimiento","Estado"]],body:st.partes.map((p,i)=>{const t=tally(p);return["Parte "+(i+1),fmtD(p.f),TT(p.t),TT(p.km||"—"),TT(p.c||"—"),t.done+"/"+t.tot,String(t.ko),String(sinProc(p).length),p.cerr?"Cerrado":"Sin cerrar"]})});
  st.partes.forEach((p,i)=>{const ko=ITEMS.filter(it=>p.st[it.id]==="ko"),na=ITEMS.filter(it=>p.st[it.id]==="na");
@@ -1024,7 +1061,7 @@ function renderDoc(){if(!esDoc()){$("#v-doc").innerHTML="<p>Entra con el código
  const det=$("#det");if(DSEL==null||!E[DSEL]){det.hidden=true;return}det.hidden=false;const x=E[DSEL],c=correccion(x.st),n=nota(c,x.ov);x.ov=x.ov||[];
  det.innerHTML=`<div class="btns"><h3>${esc(x.st.al)}</h3><span class="spacer"></span><span class="big">${fmt(n.tot)} / 10</span></div>
   <div class="tbl"><table><thead><tr><th>Criterio</th><th>Propuesta</th><th>Nivel final</th><th class="num">Puntos</th></tr></thead><tbody>${RUB.map((r,i)=>`<tr><td>${esc(r.t)}<div class="small muted">${esc(r.d[n.L[i]])}</div></td><td>${NIV[c.auto[i]]}</td><td><select data-ov="${i}" aria-label="Nivel de ${esc(r.t)}"><option value="">Propuesta (${NIV[c.auto[i]]})</option>${NIV.map((l,k)=>`<option value="${k}" ${x.ov[i]!==""&&x.ov[i]!=null&&+x.ov[i]===k?"selected":""}>${l}</option>`).join("")}</select></td><td class="num">${fmt(n.pts[i])}</td></tr>`).join("")}</tbody></table></div>
-  <p class="small">Incidencias detectadas: <b>${c.tp} de ${c.tot}</b> · marcadas sin existir: <b>${c.fp}</b> · pautas del historial: <b>${c.hits.length ? esc(c.hits.join("; ")) : "ninguna"}</b> (${c.hw} palabras).</p>
+  <p class="small">Incidencias detectadas: <b>${c.tp} de ${c.tot}</b> · marcadas sin existir: <b>${c.fp}</b> · conclusiones del historial: <b>${c.hits.length} de ${c.CL.length}</b> (${c.hw} palabras).</p><div class="obsv"><b>Conclusiones que permitía su historial</b><ul class="small">${c.CL.map(x=>`<li>${x.ok?"✓":"✗"} ${esc(x.t)}</li>`).join("")}</ul></div>
   ${c.per.map((q,i)=>{const p=x.st.partes[i];return `<details class="blk"><summary><h3>Parte ${i+1} · ${fmtD(p.f)}</h3><span class="small">${p.cerr?`${q.det.length}/${q.det.length+q.miss.length} detectadas${q.fal.length?" · "+q.fal.length+" falsas":""}${q.kmOk?"":" · km mal"}${q.cOk?"":" · combustible mal"}${q.sp.length?" · "+q.sp.length+" sin procedimiento":""}`:'<span class="pill warn">Sin cerrar</span>'}</span></summary>
    <div class="tbl"><table><thead><tr><th>Punto</th><th>Estado real</th><th>Marcó</th><th>Su observación</th></tr></thead><tbody>${Object.keys(q.T.f).concat(q.fal).map(id=>`<tr><td>${esc(IT[id].n)}</td><td class="small">${esc(realTxt(id,q.T))}</td><td>${p.st[id]==="ko"?(q.T.f[id]!=null?'<span class="pill ok">Incidencia</span>':'<span class="pill ko">Incidencia (no existía)</span>'):`<span class="pill ko">${p.st[id]==="ok"?"Correcto":p.st[id]==="na"?"N/A":"Sin marcar"}</span>`}</td><td class="small">${esc(p.obs[id]||"—")}</td></tr>`).join("")}
    <tr><td>Kilómetros</td><td class="mono">${q.T.km}</td><td>${q.kmOk?'<span class="pill ok">':'<span class="pill ko">'}${esc(p.km||"—")}</span></td><td></td></tr><tr><td>Combustible</td><td>${q.T.comb}</td><td>${q.cOk?'<span class="pill ok">':'<span class="pill ko">'}${esc(p.c||"—")}</span></td><td></td></tr></tbody></table></div>${q.sp.length?`<p class="small"><b>Marcados sin hacer la comprobación</b> (resta en «Procedimiento de comprobación»):</p><ul class="small">${q.sp.map(id=>`<li>${esc(IT[id].n)}: faltó ${esc(p.proc[id].join(", "))}.</li>`).join("")}</ul>`:""}</details>`}).join("")}
