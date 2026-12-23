@@ -180,6 +180,8 @@ a.doc{color:inherit;border:1px solid currentColor;border-radius:6px;padding:.2re
 .varillas{display:grid;gap:.25rem;margin-top:.4rem;color:var(--ink)}.varillas svg{max-width:100%;height:auto}.v-tuya{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:.3rem}
 .manos{display:grid;grid-template-columns:repeat(2,minmax(0,140px));gap:.3rem .6rem;margin-top:.4rem;color:var(--ink)}.manos svg{width:100%;height:auto}
 .vis{width:100%;height:auto;display:block;color:var(--ink);margin-top:.3rem}
+
+.mk-ley{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 2px 0;align-items:center}.mk-ley span{display:inline-flex;align-items:center;gap:6px}.mk{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font-style:normal;font-weight:700;font-size:12px}.mk.ok{background:#2F7D4F}.mk.ko{background:#B3261E}.mk.na{background:#777}.mk.no{background:transparent;border:2px dashed #8a96a6}
 </style></head><body>
 <header class="top">
   <div class="top-in">
@@ -238,7 +240,7 @@ a.doc{color:inherit;border:1px solid currentColor;border-radius:6px;padding:.2re
   <section id="v-inf" role="tabpanel" aria-labelledby="tab-inf" class="panel" hidden>
     <div class="intro"><p class="eyebrow">Entrega</p><h2>Informe general</h2><p class="muted">Descarga tu informe en PDF con las incidencias que has detectado. Guarda tu trabajo en un archivo .json para continuar otro día o en otro navegador, y entrega ese .json en el Campus.</p></div>
     <div class="grid2"><label class="f">Nombre y apellidos<input type="text" id="iAl" autocomplete="name"></label><label class="f">Grupo<input type="text" id="iGr"></label></div>
-    <div class="tbl"><table><thead><tr><th>Parte</th><th>Fecha</th><th>Turno</th><th class="num">Km</th><th>Combustible</th><th class="num">Revisados</th><th class="num">Incidencias</th><th>Estado</th></tr></thead><tbody id="itb"></tbody></table></div>
+    <div class="tbl"><table><thead><tr><th>Parte</th><th>Fecha</th><th>Turno</th><th class="num">Km</th><th>Combustible</th><th class="num">Revisados</th><th class="num">Incidencias</th><th class="num">Sin procedimiento</th><th>Estado</th></tr></thead><tbody id="itb"></tbody></table></div><div id="iProc"></div>
     <div class="obsv"><b>Tus observaciones del historial</b><p id="iObs"></p></div>
     <div class="btns"><button class="btn" id="iPdf" type="button">Guardar Informe (PDF)</button><button class="btn ghost" id="iJson" type="button">Guardar mi trabajo (.json)</button><label class="btn ghost" for="iIn" style="cursor:pointer">Abrir mi trabajo (.json)</label><input type="file" id="iIn" accept=".json,application/json" hidden><span class="spacer"></span><button class="btn warn" id="iReset" type="button">Empezar de nuevo</button></div>
     <p class="small muted">Tu trabajo se guarda solo en este navegador. Guarda el .json al terminar cada sesión.</p>
@@ -256,7 +258,7 @@ a.doc{color:inherit;border:1px solid currentColor;border-radius:6px;padding:.2re
 
 <dialog id="zdlg" class="zdlg" aria-labelledby="zT">
   <div class="zh"><div><p class="eyebrow">Zona del camión</p><h3 id="zT"></h3><p class="small muted" id="zD"></p></div><button type="button" class="x" id="zX" aria-label="Cerrar">×</button></div>
-  <div class="zb"><div id="zSvg" class="zsvg"></div><aside id="zSide" class="zside" tabindex="-1"></aside></div>
+  <div class="zb"><div><div id="zSvg" class="zsvg"></div><p class="mk-ley small" aria-label="Leyenda de marcas"><span><i class="mk ok">✓</i>Correcto</span><span><i class="mk ko">!</i>Incidencia</span><span><i class="mk na">–</i>No aplica</span><span><i class="mk no"></i>Sin marca: sin revisar</span></p></div><aside id="zSide" class="zside" tabindex="-1"></aside></div>
 </dialog>
 <dialog id="pinDlg" class="pindlg" aria-labelledby="pinH"><form id="pinF"><h3 id="pinH">Perfil docente</h3><label class="f">Código<input type="password" id="pinIn" inputmode="numeric" autocomplete="off"></label><p class="small" id="pinMsg" style="color:var(--ko)"></p><div class="btns"><button class="btn" type="submit">Entrar</button><button class="btn ghost" type="button" id="pinX">Cancelar</button></div></form></dialog>
 <div class="toast" id="toast" hidden role="status"></div>
@@ -291,13 +293,14 @@ const ITEMS=[
   f:[["Uno de los calderines no sube de presión con el motor en marcha (se queda en 5,6 bar) y el testigo AIRE no se apaga.","Vehículo no operativo: comunicar al mando y al taller (posible fuga en el circuito 2).","air"]]},
  {id:"emv",z:"cab",n:"Emisora del vehículo",k:"radio",steps:["Da contacto con la llave y pulsa ON para encender la emisora.","Comprueba en la pantalla el grupo de trabajo (TG 112-1).","Pulsa «Llamar a la central» y espera la respuesta.","Anota si responde y la calidad de la señal."],ok:"Prueba con la central: se recibe y se escucha bien (5/5).",
   f:[["La emisora enciende, pero la central no recibe la llamada de prueba.","Repetir la prueba con otra emisora; comunicar la avería al mando y usar portátiles mientras tanto."]]},
- {id:"rot",z:"cab",n:"Rotativos, sirena y megafonía",k:"switch",steps:["Da contacto con la llave.","Pulsa ROT: en el panel se ve qué rotativos destellan (delanteros y traseros).","Pulsa SIR para probar los tonos de la sirena y MEG para la megafonía.","Apágalo todo antes de seguir."],ok:"Rotativos delanteros, laterales y traseros funcionan. Sirena y megafonía correctas.",
+ {id:"rot",z:"cab",n:"Rotativos, sirena y megafonía",k:"switch",steps:["Da contacto con la llave.","Pulsa ROT: en el panel se ve qué rotativos destellan (torreta de la cabina, delanteros y traseros).","Pulsa SIR para probar los tonos de la sirena y MEG para la megafonía.","Apágalo todo antes de seguir."],ok:"Rotativos delanteros, laterales y traseros funcionan. Sirena y megafonía correctas.",
   f:[["El rotativo trasero derecho no enciende.","Comunicar la avería al mando y pedir la reparación; el vehículo puede salir con limitación."],
      ["La sirena solo funciona en un tono.","Comunicar la avería al mando y pedir la reparación."],
      ["El rotativo delantero izquierdo no enciende.","Comunicar la avería al mando y pedir la reparación; el vehículo puede salir con limitación."],
      ["Los dos rotativos traseros no encienden.","Comunicar la avería al mando y pedir la reparación antes de salir en servicio de urgencia."],
      ["La megafonía no funciona: no sale el aviso por el altavoz.","Comunicar la avería al mando y pedir la reparación."],
-     ["La sirena no suena en ningún tono.","Comunicar la avería al mando y pedir la reparación antes de salir en servicio de urgencia."]]},
+     ["La sirena no suena en ningún tono.","Comunicar la avería al mando y pedir la reparación antes de salir en servicio de urgencia."],
+     ["La torreta de rotativos delantera (techo de la cabina) no enciende.","Comunicar la avería al mando y pedir la reparación antes de salir en servicio de urgencia."]]},
  {id:"doc",z:"cab",n:"Documentación a bordo",k:"docs",steps:["Selecciona la guantera y busca la carpeta del vehículo.","Comprueba permiso de circulación, ficha técnica con ITV en vigor y seguro.","Comprueba que están el libro de partes y los planos de la zona."],ok:"Permiso de circulación, ITV y seguro en vigor, y planos de la zona.",
   f:[["La tarjeta de ITV está caducada.","Comunicar a la jefatura para pedir cita de ITV de inmediato."],
      ["Falta la carpeta de planos y callejero de la zona.","Reponer la carpeta desde la oficina del parque."]]},
@@ -480,7 +483,7 @@ const SV=(()=>{
   const air1=bad===1?(on?5.6:0):sube(6.2,9.5),air2=bad===2?(on?5.6:0):sube(6.0,9.4);
   const rpm=run?(D.acc?2.2:.7):0,airLow=on&&(air1<6.5||air2<6.5);
   const lights=[["P","#ff2a2a","FRENO P",on],["oil","#ff2a2a","ACEITE",chk||run&&fT==="oil"],["bat","#ff2a2a","BATERÍA",chk||run&&fT==="bat"],["adblue","#ffb000","AdBlue",chk||run&&fT==="adblue"],["temp","#ff2a2a","TEMP.",chk||run&&fT==="temp"&&el>4],["air","#ff2a2a","AIRE",chk||airLow]];
-  const fr=T.f.rot,rotOff=fr===0?[3]:fr===2?[0]:fr===3?[2,3]:[],tonos=fr===1?1:fr===5?0:3,megOk=fr!==4;
+  const fr=T.f.rot,rotOff=fr===0?[3]:fr===2?[0]:fr===3?[2,3]:fr===6?[4]:[],tonos=fr===1?1:fr===5?0:3,megOk=fr!==4;
   return {D,on,run,el,chk,air1,air2,rpm,lights,now,rotOff,tonos,megOk}}
  /* Cuadro de mandos interactivo. ctx.D = estado de la consola: key 0 apagado · 1 contacto · 2 motor; acc acelerador; t1 hora de arranque */
  function dash(z,ctx){const T=ctx.T,D=ctx.D||{key:0},now=performance.now(),fT=T.f.test!=null?IT.test.f[T.f.test][2]:"";
@@ -505,7 +508,7 @@ const SV=(()=>{
   s+=ctl("radio","Encender la emisora",`<circle cx="232" cy="399" r="12" fill="${on&&D.radio?"#2F7D4F":"#444"}" stroke="#888"/><text x="232" y="403" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">ON</text>`)+ctl("call","Llamar a la central",`<rect x="72" y="420" width="140" height="24" rx="4" fill="#C9561A"/><text x="142" y="436" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">Llamar a la central</text>`);
   /* rotativos, sirena y megafonía */
   const rotOn=on&&D.rot,sirOn=on&&D.sir,fr=T.f.rot;
-  s+=grp("rot",`<rect x="310" y="372" width="250" height="80" rx="6" fill="#111" stroke="#555"/>${["Del. izq.","Del. der.","Tras. izq.","Tras. der."].map((l,i)=>{const lit=rotOn&&!Q.rotOff.includes(i)&&(Math.floor(now/350)+i)%2===0;return `<circle cx="${445+(i%2)*55}" cy="${388+Math.floor(i/2)*24}" r="7" fill="${lit?"#2f7dff":"#1a2333"}"/><text x="${457+(i%2)*55}" y="${392+Math.floor(i/2)*24}" fill="#8a96a6" font-size="8">${l.replace(". ",".")}</text>`}).join("")}<text x="378" y="446" fill="#ffd27a" font-size="11" font-family="monospace">${sirOn?(Q.tonos?"Sirena: "+(Q.tonos===1?"tono 1":"tonos 1-2-3"):"Sirena: sin sonido"):D.meg&&on?(Q.megOk?"Megafonía: OK":"Megafonía: sin sonido"):""}</text><text x="435" y="488" text-anchor="middle" fill="#9aa" font-size="12">Rotativos, sirena y megafonía</text>`,305,365,260,130);
+  s+=grp("rot",`<rect x="310" y="372" width="250" height="80" rx="6" fill="#111" stroke="#555"/>${[["Del.izq.",445,402],["Del.der.",500,402],["Tras.izq.",445,420],["Tras.der.",500,420],["Torreta",445,384]].map(([l,x,y],i)=>{const lit=rotOn&&!Q.rotOff.includes(i)&&(Math.floor(now/350)+i)%2===0;return `<circle cx="${x}" cy="${y}" r="6" fill="${lit?"#2f7dff":"#1a2333"}"/><text x="${x+10}" y="${y+3}" fill="#8a96a6" font-size="8">${l}</text>`}).join("")}<text x="378" y="446" fill="#ffd27a" font-size="11" font-family="monospace">${sirOn?(Q.tonos?"Sirena: "+(Q.tonos===1?"tono 1":"tonos 1-2-3"):"Sirena: sin sonido"):D.meg&&on?(Q.megOk?"Megafonía: OK":"Megafonía: sin sonido"):""}</text><text x="435" y="488" text-anchor="middle" fill="#9aa" font-size="12">Rotativos, sirena y megafonía</text>`,305,365,260,130);
   [["rot","ROT",D.rot],["sir","SIR",D.sir],["meg","MEG",D.meg]].forEach(([c,l,v],i)=>{s+=ctl(c,"Interruptor "+l,`<rect x="${320+i*38}" y="380" width="32" height="40" rx="4" fill="#333"/><rect x="${325+i*38}" y="385" width="22" height="6" fill="${on&&v?"#1f6fff":"#555"}"/><text x="${336+i*38}" y="412" text-anchor="middle" fill="#ccc" font-size="10" font-weight="700">${l}</text>`)});
   s+=grp("doc",`<rect x="585" y="372" width="200" height="80" rx="8" fill="#3a3f47" stroke="#555"/><rect x="610" y="382" width="70" height="56" fill="#1F3A68"/><rect x="632" y="378" width="70" height="56" fill="#e8e1c9"/><text x="685" y="488" text-anchor="middle" fill="#9aa" font-size="12">Guantera: documentación</text>`,580,365,210,130);
   /* pedales */
@@ -583,7 +586,7 @@ const VIS=(()=>{
   aire:(fi,T,hoy,Q)=>{const f=x=>x.toFixed(1).replace(".",",")+" bar";return sv(`${gauge(90,80,58,Q.air1,12,[8,10],"Calderín 1",Q.on?f(Q.air1):"—",[0,6])}${gauge(230,80,58,Q.air2,12,[8,10],"Calderín 2",Q.on?f(Q.air2):"—",[0,6])}${tx(160,182,!Q.on?"Sin contacto: gira la llave":Q.run?"Motor en marcha "+Math.floor(Q.el)+" s"+(Q.D.acc?" · acelerando":""):"Contacto dado, motor parado",{s:10})}`)},
   emv:(fi,T,hoy,Q)=>{const D=Q.D,on=Q.on&&D.radio,msg=!on?"":D.call===1?"Llamando a la central…":D.call===2?(fi===0?"Sin respuesta  ▮▯▯▯▯":"Respuesta: 5/5  ▮▮▮▮▮"):"Pulsa «Llamar a la central»";
    return sv(`<rect x="40" y="20" width="240" height="110" rx="10" fill="#111" stroke="#555"/><rect x="58" y="36" width="204" height="44" fill="${on?"#173b5c":"#0b0b0b"}"/>${on?tx(160,54,"TG 112-1",{c:"#7fd1ff",m:1,s:11}):""}${tx(160,72,msg,{c:D.call===2&&fi===0?"#ff8a80":"#9cff9c",m:1,s:10})}<circle cx="90" cy="104" r="10" fill="${on?GR:"#444"}"/>${tx(90,108,"ON",{c:"#fff",s:8})}<rect x="120" y="94" width="120" height="22" rx="4" fill="#C9561A"/>${tx(180,109,"Llamar",{c:"#fff",s:10})}${tx(160,160,!Q.on?"Sin contacto: gira la llave":!D.radio?"Emisora apagada: pulsa ON en el cuadro":"",{s:10})}`,170)},
-  rot:(fi,T,hoy,Q)=>{const D=Q.D,ro=Q.on&&D.rot,si=Q.on&&D.sir;return sv(`<rect x="70" y="40" width="180" height="90" rx="8" fill="${R}"/><rect x="225" y="46" width="22" height="78" fill="#5c7a99"/>${tx(160,92,"Vista desde arriba",{c:"#fff",s:10})}${[[240,32],[240,138],[80,32],[80,138]].map(([x,y],i)=>{const lit=ro&&!Q.rotOff.includes(i)&&(Math.floor(Q.now/350)+i)%2===0;return `<circle cx="${x}" cy="${y}" r="10" fill="${lit?"#2f7dff":"#1a2333"}" stroke="#fff" stroke-width="2"/>${lit?`<circle cx="${x}" cy="${y}" r="17" fill="#2f7dff" opacity=".3"/>`:""}`}).join("")}${tx(160,22,ro?"Rotativos encendidos (ROT)":"Rotativos apagados: pulsa ROT",{s:10})}<g transform="translate(20 152)">${tx(60,10,"Sirena:",{s:10,a:"start"})}${[1,2,3].map(n=>{const ok=si&&n<=Q.tonos;return `<rect x="${60+n*40}" y="0" width="34" height="18" rx="9" fill="${ok?"#C9561A":"#ddd"}"/>${tx(77+n*40,13,"Tono "+n,{s:8,c:ok?"#fff":"#999"})}`}).join("")}</g>${tx(160,198,Q.on&&D.meg?(Q.megOk?"Megafonía: se oye el aviso ✓":"Megafonía: sin sonido ✗"):"Megafonía apagada (MEG)",{s:10})}`,206)},
+  rot:(fi,T,hoy,Q)=>{const D=Q.D,ro=Q.on&&D.rot,si=Q.on&&D.sir,lit=i=>ro&&!Q.rotOff.includes(i)&&(Math.floor(Q.now/350)+i)%2===0;return sv(`<rect x="70" y="40" width="180" height="90" rx="8" fill="${R}"/><rect x="222" y="46" width="26" height="78" fill="#5c7a99"/>${tx(150,92,"Vista desde arriba",{c:"#fff",s:10})}${tx(285,58,"Cabina",{s:9})}<rect x="227" y="66" width="16" height="38" rx="4" fill="${lit(4)?"#2f7dff":"#1a2333"}" stroke="#fff" stroke-width="2"/>${lit(4)?`<rect x="219" y="58" width="32" height="54" rx="8" fill="#2f7dff" opacity=".3"/>`:""}${tx(285,90,"Torreta",{s:9})}${[[240,32],[240,138],[80,32],[80,138]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="10" fill="${lit(i)?"#2f7dff":"#1a2333"}" stroke="#fff" stroke-width="2"/>${lit(i)?`<circle cx="${x}" cy="${y}" r="17" fill="#2f7dff" opacity=".3"/>`:""}`).join("")}${tx(160,18,ro?"Rotativos encendidos (ROT)":"Rotativos apagados: pulsa ROT",{s:10})}${tx(12,170,"Sirena:",{s:10,a:"start"})}${[1,2,3].map(n=>{const ok=si&&n<=Q.tonos;return `<rect x="${18+n*44}" y="158" width="40" height="18" rx="9" fill="${ok?"#C9561A":"#ddd"}"/>${tx(38+n*44,171,"Tono "+n,{s:8,c:ok?"#fff":"#999"})}`}).join("")}${tx(12,198,Q.on&&D.meg?(Q.megOk?"Megafonía: se oye el aviso ✓":"Megafonía: sin sonido ✗"):"Megafonía apagada (MEG)",{s:10,a:"start"})}`,206)},
   doc:(fi,T,hoy)=>{const itv=fi===0?addM(hoy,-1):addM(hoy,4);return sv(`${hoyB(hoy)}${label(10,34,95,["Permiso de","circulación","BUL-01"],"#e8f0ff")}${label(115,34,95,["Tarjeta ITV","Válida hasta:",dd(itv)],"#fff7d6")}${label(220,34,95,["Seguro","en vigor","hasta "+mm(addM(hoy,8))],"#e6f6ea")}${fi===1?slot(60,110,200,60)+tx(160,145,"Carpeta de planos",{s:10,c:"#999"}):`<rect x="60" y="110" width="200" height="60" rx="4" fill="#1F3A68"/>${tx(160,145,"Planos y callejero de la zona",{c:"#fff",s:10})}`}`)},
   era1:(fi,T,hoy)=>era(fi,T,hoy,1),era2:(fi,T,hoy)=>era(fi,T,hoy,2),era3:(fi,T,hoy)=>era(fi,T,hoy,3),era4:(fi,T,hoy)=>era(fi,T,hoy,4),
   port:(fi)=>sv(`<rect x="20" y="130" width="280" height="26" rx="4" fill="#333"/>${[0,1,2,3].map(i=>{const miss=fi===1&&i===3,low=fi===0&&i===1;return miss?slot(32+i*70,30,48,96):`<rect x="${36+i*70}" y="40" width="40" height="88" rx="6" fill="#2a2a2a"/><rect x="${52+i*70}" y="22" width="8" height="20" fill="#2a2a2a"/>${bat(33+i*70,58,low?15:100).replace(/<text[^>]*>[^<]*<\/text>/,"")}${tx(56+i*70,100,(low?15:100)+"%",{c:"#fff",s:10})}${tx(56+i*70,118,"P"+(i+1),{c:"#bbb",s:10})}`}).join("")}<circle cx="${36+75}" cy="143" r="5" fill="${fi===0?"#444":"#7CFC00"}"/>${tx(160,176,"Cargador: piloto de carga junto a cada portátil",{s:10})}${[0,2,3].map(i=>`<circle cx="${36+i*70+5}" cy="143" r="5" fill="${fi===1&&i===3?"#444":"#7CFC00"}"/>`).join("")}`),
@@ -772,13 +775,19 @@ function truths(seed){const r=rng("chq|"+seed),pairs=[];ITEMS.forEach(it=>(it.id
   while(Object.keys(f).length<n&&guard++<200){const [id,i]=pairs[pi++%pairs.length];if(f[id]==null)f[id]=i}
   km+=18+Math.floor(r()*58);
   const comb=f.comb!=null?(r()<.5?"1/4":"Reserva"):["Lleno","3/4","1/2"][Math.floor(r()*3)];
-  if(f.rot!=null){const rv=rng("rot|"+seed+"|"+p)();f.rot=f.rot===0?[0,2,3][Math.floor(rv*3)]:[1,4,5][Math.floor(rv*3)]}
+  if(f.rot!=null){const rv=rng("rot|"+seed+"|"+p)();f.rot=f.rot===0?[0,2,3,6][Math.floor(rv*4)]:[1,4,5][Math.floor(rv*3)]}
   out.push({f,km,comb})}
  return out}
 
 /* ===== Estado del alumno ===== */
 const SK="chq3_estado";
-const nuevoParte=()=>({f:"",t:"Mañana",km:"",c:"",st:{},obs:{},seen:{},cerr:false});
+const nuevoParte=()=>({f:"",t:"Mañana",km:"",c:"",st:{},obs:{},seen:{},hech:{},proc:{},cerr:false});
+/* procedimiento: lo que el alumno tiene que hacer antes de marcar cada punto */
+const PR=p=>{p.seen=p.seen||{};p.hech=p.hech||{};p.proc=p.proc||{};return p};
+const REQ={comb:["c"],test:["m","a"],aire:["r8"],emv:["em","ll"],rot:["ro","si","me"]};
+const REQN={c:"dar contacto con la llave",m:"arrancar el motor",a:"pisar el acelerador",r8:"esperar con el motor en marcha a que suba la presión de aire",em:"encender la emisora",ll:"llamar a la central",ro:"probar los rotativos (ROT)",si:"probar la sirena (SIR)",me:"probar la megafonía (MEG)"};
+const faltaProc=(p,id)=>{PR(p);const r=[];if(!p.seen[id])r.push("abrir el punto y observarlo");(REQ[id]||[]).forEach(k=>{if(!p.hech[k])r.push(REQN[k])});return r};
+const sinProc=p=>ITEMS.filter(it=>p.st[it.id]&&p.proc&&Array.isArray(p.proc[it.id])&&p.proc[it.id].length);
 const vacio=()=>({app:"chequeo-ge6-aev31",v:1,al:"",gr:"",seed:"",cur:0,partes:Array.from({length:NP},nuevoParte),histObs:""});
 let S;try{S=JSON.parse(localStorage.getItem(SK)||"null")}catch(e){}
 if(!S||S.app!=="chequeo-ge6-aev31")S=vacio();
@@ -810,7 +819,7 @@ function renderChecks(){const p=P(),ro=p.cerr;
  $$("#checks [data-open]").forEach(b=>b.onclick=e=>{e.preventDefault();abrirZona(b.dataset.open)});
  $$("#checks .tri button").forEach(b=>b.onclick=()=>{marca(b.dataset.k,b.dataset.v);renderChecks();counts();estado()});
  $$("#checks [data-o]").forEach(x=>x.oninput=()=>{P().obs[x.dataset.o]=x.value;sv();estado()})}
-function marca(id,v){const p=P();if(p.cerr)return;p.st[id]=p.st[id]===v?undefined:v;if(!p.st[id])delete p.st[id];sv()}
+function marca(id,v){const p=PR(P());if(p.cerr)return;p.st[id]=p.st[id]===v?undefined:v;if(!p.st[id]){delete p.st[id];delete p.proc[id]}else p.proc[id]=faltaProc(p,id);sv()}
 function tally(p){let done=0,ko=0,noobs=0;ITEMS.forEach(i=>{const s=p.st[i.id];if(s)done++;if(s==="ko"){ko++;if(words(p.obs[i.id])<3)noobs++}});return{tot:ITEMS.length,done,ko,noobs}}
 function faltas(p){const t=tally(p),f=[];if(!p.f)f.push("la fecha");else if(S.partes.some((q,i)=>i!==S.cur&&q.f===p.f))f.push("una fecha distinta a la de tus otros partes");
  if(!p.km)f.push("los kilómetros");if(!p.c)f.push("el combustible");if(t.done<t.tot)f.push((t.tot-t.done)+" puntos sin revisar");if(t.noobs)f.push(t.noobs+" incidencias sin describir");return f}
@@ -829,7 +838,8 @@ function counts(){if(!T3D||!S.seed)return;const p=P(),m={};ZONAS.forEach(z=>{con
 /* ===== Ventana de cada zona ===== */
 let ZSEL=null,ZCUR=null;
 function abrirZona(z,sel){ZCUR=z;if(z==="cab")DASH={key:0,acc:false,t1:0,radio:false,call:0,rot:false,sir:false,meg:false};const its=ITEMS.filter(i=>i.z===z);ZSEL=sel||its[0].id;const d=$("#zdlg");pintaZona();d.showModal?d.showModal():d.setAttribute("open","")}
-function pintaZona(){const z=ZONAS.find(q=>q.id===ZCUR),p=P(),T=TR[S.cur],ro=p.cerr,it=IT[ZSEL],seen=!!p.seen[ZSEL],its=ITEMS.filter(i=>i.z===ZCUR),ix=its.indexOf(it);
+function pintaZona(){const z=ZONAS.find(q=>q.id===ZCUR),p=PR(P()),T=TR[S.cur],ro=p.cerr,it=IT[ZSEL],seen=!!p.seen[ZSEL],its=ITEMS.filter(i=>i.z===ZCUR),ix=its.indexOf(it);
+ if(!p.cerr&&!p.seen[ZSEL]){p.seen[ZSEL]=1;sv()}
  $("#zT").textContent=z.n;$("#zD").textContent=(z.d||"Haz clic en cada elemento para ver cómo se comprueba.")+" Parte "+(S.cur+1)+(p.f?" · "+fmtD(p.f):"");
  pintaSvg();
  $("#zSide").innerHTML=`<p class="eyebrow">${ix+1} de ${its.length}</p><h3>${esc(it.n)}</h3><p class="small"><b>Cómo se comprueba</b></p><ol class="steps">${it.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
@@ -855,7 +865,7 @@ function updLive(){const el=$("#zLive");if(el&&LIVE.includes(ZSEL))el.innerHTML=
 let PD=false;document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#zSvg"))PD=true});document.addEventListener("pointerup",()=>setTimeout(()=>PD=false,60));
 let DASH={key:0,acc:false,t1:0,radio:false,call:0,rot:false,sir:false,meg:false};
 const CTLSEL={key:"test",acc:"test",radio:"emv",call:"emv",rot:"rot",sir:"rot",meg:"rot"};
-function pintaSvg(){const p=P();$("#zSvg").innerHTML=SV.draw(ZCUR,{T:TR[S.cur],st:p.st,sel:ZSEL,D:DASH});updLive();
+function pintaSvg(){const p=PR(P());if(ZCUR==="cab"&&!p.cerr&&TR){const h=p.hech,D=DASH,b=JSON.stringify(h);if(D.key>=1){h.c=1;if(D.rot)h.ro=1;if(D.sir)h.si=1;if(D.meg)h.me=1;if(D.radio)h.em=1;if(D.call===2)h.ll=1}if(D.key===2){h.m=1;if(D.acc)h.a=1;const Q=SV.ds(TR[S.cur],D);if(Math.max(Q.air1,Q.air2)>=8)h.r8=1}if(JSON.stringify(h)!==b)sv()}$("#zSvg").innerHTML=SV.draw(ZCUR,{T:TR[S.cur],st:p.st,sel:ZSEL,D:DASH});updLive();
  $$("#zSvg .sv-it").forEach(g=>{g.onclick=()=>{ZSEL=g.dataset.id;pintaZona()};g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();ZSEL=g.dataset.id;pintaZona();$("#zSide").focus()}}});
  $$("#zSvg .sv-ctl").forEach(g=>{const c=g.dataset.ctl;
   const act=()=>{const D=DASH;if(c==="key"){D.key=(D.key+1)%3;if(D.key===2)D.t1=performance.now();if(D.key===0){D.acc=false;D.radio=false;D.call=0}}
@@ -894,7 +904,8 @@ $("#hObs").oninput=e=>{S.histObs=e.target.value;sv();wc()};
 
 /* ===== Informe general ===== */
 function renderInf(){$("#iAl").value=S.al;$("#iGr").value=S.gr;
- $("#itb").innerHTML=S.partes.map((p,i)=>{const t=tally(p);return `<tr><td>Parte ${i+1}</td><td>${fmtD(p.f)}</td><td>${esc(p.t)}</td><td class="num">${esc(p.km||"—")}</td><td>${esc(p.c||"—")}</td><td class="num">${t.done}/${t.tot}</td><td class="num">${t.ko}</td><td>${p.cerr?'<span class="pill ok">Cerrado</span>':'<span class="pill warn">Sin cerrar</span>'}</td></tr>`}).join("");
+ $("#itb").innerHTML=S.partes.map((p,i)=>{const t=tally(p);return `<tr><td>Parte ${i+1}</td><td>${fmtD(p.f)}</td><td>${esc(p.t)}</td><td class="num">${esc(p.km||"—")}</td><td>${esc(p.c||"—")}</td><td class="num">${t.done}/${t.tot}</td><td class="num">${t.ko}</td><td class="num">${sinProc(p).length||"—"}</td><td>${p.cerr?'<span class="pill ok">Cerrado</span>':'<span class="pill warn">Sin cerrar</span>'}</td></tr>`}).join("");
+ const spl=S.partes.map((p,i)=>sinProc(p).map(it=>`<li>Parte ${i+1} · ${esc(it.n)}: faltó ${esc(p.proc[it.id].join(", "))}.</li>`).join("")).join("");$("#iProc").innerHTML=spl?`<p class="small"><b>Incidencias de la revisión</b> (puntos marcados sin hacer la comprobación)</p><ul class="small">${spl}</ul>`:"";
  $("#iObs").textContent=S.histObs?S.histObs:"(Aún no has escrito tus observaciones del historial.)"}
 $("#iAl").oninput=e=>{S.al=e.target.value;sv()};$("#iGr").oninput=e=>{S.gr=e.target.value;sv()};
 $("#iJson").onclick=()=>{if(!S.al.trim()){toast("Escribe tu nombre antes de guardar");$("#iAl").focus();return}const o=Object.assign({},S,{_alumno:S.al,_fecha:new Date().toISOString()});saveFile(("Chequeo_diario_"+slug(S.al))+".json",JSON.stringify(o))};
@@ -905,24 +916,26 @@ $("#iReset").onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.s
 /* ===== Rúbrica y corrección ===== */
 const NIV=["No realizado","Insuficiente","Suficiente","Notable","Sobresaliente"],FR=[0,.25,.5,.75,1];
 const RUB=[
- {t:"Detección de incidencias en los 5 partes",ce:"RA2 (CE duales a, b, c, d, f)",max:4,d:["No hay partes cerrados.","Detecta menos de un tercio de las incidencias reales.","Detecta entre un tercio y algo más de la mitad de las incidencias.","Detecta la mayoría de las incidencias (60-85 %).","Detecta prácticamente todas las incidencias (85 % o más)."]},
- {t:"Rigor del parte: lecturas y falsas incidencias",ce:"RA2 (CE duales a, b, c, d, f)",max:2,d:["No hay partes cerrados.","Lecturas de kilómetros y combustible erróneas y muchas incidencias falsas.","Partes con errores frecuentes de lectura o varias incidencias falsas.","Partes completos con algún error de lectura o alguna incidencia falsa.","Partes completos, lecturas correctas y sin incidencias falsas."]},
- {t:"Descripción de cada incidencia y actuación",ce:"RA2 (CE duales a, b, c, d, f)",max:1.5,d:["No describe las incidencias.","Descripciones de una o dos palabras, sin valores ni actuación.","Describe lo observado, pero sin valores o sin actuación.","Describe lo observado con valores y propone una actuación en casi todas.","Describe cada incidencia con valores y una actuación adecuada y concreta."]},
- {t:"Análisis del historial de 15 partes",ce:"RA2 (CE duales a, b, c, d, f)",max:2.5,d:["No hay observaciones del historial.","Observaciones genéricas que no se apoyan en los partes.","Señala alguna incidencia repetida, sin conclusiones ni propuestas.","Identifica varias pautas (averías repetidas, equipos sin reparar, combustible, datos que faltan) y propone mejoras.","Análisis completo de las pautas del historial, con propuestas de mejora concretas y priorizadas."]}
+ {t:"Detección de incidencias en los 5 partes",ce:"RA2 CE b, d, f",max:3.5,d:["No hay partes cerrados.","Detecta menos de un tercio de las incidencias reales.","Detecta entre un tercio y algo más de la mitad de las incidencias.","Detecta la mayoría de las incidencias (60-85 %).","Detecta prácticamente todas las incidencias (85 % o más)."]},
+ {t:"Rigor del parte: lecturas y falsas incidencias",ce:"RA2 CE c",max:1.5,d:["No hay partes cerrados.","Lecturas de kilómetros y combustible erróneas y muchas incidencias falsas.","Partes con errores frecuentes de lectura o varias incidencias falsas.","Partes completos con algún error de lectura o alguna incidencia falsa.","Partes completos, lecturas correctas y sin incidencias falsas."]},
+ {t:"Procedimiento de comprobación",ce:"RA2 CE a, b",max:1.5,d:["No hay partes cerrados.","Marca casi todos los puntos sin hacer la comprobación (sin abrirlos, sin dar contacto o arrancar, sin probar los equipos).","Sigue el procedimiento en un tercio a algo más de la mitad de los puntos que marca.","Sigue el procedimiento en la mayoría de los puntos (60-85 %); algunos los marca sin comprobarlos.","Comprueba cada punto siguiendo el procedimiento antes de marcarlo (85 % o más)."]},
+ {t:"Descripción de cada incidencia y actuación",ce:"RA2 CE b",max:1.5,d:["No describe las incidencias.","Descripciones de una o dos palabras, sin valores ni actuación.","Describe lo observado, pero sin valores o sin actuación.","Describe lo observado con valores y propone una actuación en casi todas.","Describe cada incidencia con valores y una actuación adecuada y concreta."]},
+ {t:"Análisis del historial de 15 partes",ce:"RA2 CE a",max:2,d:["No hay observaciones del historial.","Observaciones genéricas que no se apoyan en los partes.","Señala alguna incidencia repetida, sin conclusiones ni propuestas.","Identifica varias pautas (averías repetidas, equipos sin reparar, combustible, datos que faltan) y propone mejoras.","Análisis completo de las pautas del historial, con propuestas de mejora concretas y priorizadas."]}
 ];
 const PAUT=[[/rueda|neum[aá]tic|pinchaz|presi[oó]n/i,"Rueda trasera izquierda que pierde presión"],[/\bera\b|botella|compresor|recarg/i,"ERA 3 sin recargar y compresor averiado"],[/port[aá]til|cargador/i,"Portátil 2 y cargador averiados"],[/combustible|repost|gasoil|di[eé]sel|1\/4/i,"Combustible por debajo del mínimo sin repostar"],[/grupo|electr[oó]geno|generador/i,"Grupo electrógeno que no arranca"],[/\bdea\b|electrodo|desfibril/i,"Electrodos del DEA a punto de caducar"],[/kil[oó]metr|\bkm\b|responsable|firma|sin nombre/i,"Datos que faltan o no cuadran (km repetidos, parte sin firmar)"]];
-function correccion(st){const T=st.seed?truths(st.seed):[],per=[];let tp=0,tot=0,fp=0,ob=0,obN=0,r2s=0;
+function correccion(st){const T=st.seed?truths(st.seed):[],per=[];let tp=0,tot=0,fp=0,ob=0,obN=0,r2s=0,pOk=0,pN=0,nC=0;
  st.partes.forEach((p,i)=>{const t=T[i]||{f:{}},fl=Object.keys(t.f),det=[],miss=[],fal=[];tot+=fl.length;
   fl.forEach(id=>{if(p.cerr&&p.st[id]==="ko"){det.push(id);const w=words(p.obs[id]);ob+=w>=10?1:w>=6?.75:w>=3?.4:0;obN++}else miss.push(id)});
   if(p.cerr)ITEMS.forEach(it=>{if(p.st[it.id]==="ko"&&t.f[it.id]==null)fal.push(it.id)});
-  tp+=det.length;fp+=fal.length;
+  tp+=det.length;fp+=fal.length;const sp=p.cerr?sinProc(p).map(it=>it.id):[];
+  if(p.cerr){nC++;ITEMS.forEach(it=>{if(p.st[it.id]&&p.proc&&Array.isArray(p.proc[it.id])){pN++;if(!p.proc[it.id].length)pOk++}})}
   const kmOk=p.cerr&&Math.abs((+String(p.km).replace(/\./g,""))-t.km)<=1,cOk=p.cerr&&p.c===t.comb;
   if(p.cerr)r2s+=(kmOk?.3:0)+(cOk?.3:0)+.4*Math.max(0,1-fal.length/2);
-  per.push({i,cerr:p.cerr,f:p.f,T:t,det,miss,fal,kmOk,cOk})});
+  per.push({i,cerr:p.cerr,f:p.f,T:t,det,miss,fal,kmOk,cOk,sp})});
  const hits=PAUT.filter(([re])=>re.test(st.histObs||"")).map(x=>x[1]),hw=words(st.histObs);
- const r=[tot?tp/tot:0,r2s/NP,obN?ob/obN:0,hw<15?(hw?.2:0):Math.min(1,hits.length/5)*(hw>=80?1:hw>=40?.85:.7)];
+ const r=[tot?tp/tot:0,r2s/NP,nC?(pN?pOk/pN:1):0,obN?ob/obN:0,hw<15?(hw?.2:0):Math.min(1,hits.length/5)*(hw>=80?1:hw>=40?.85:.7)];
  const lv=x=>x<=0?0:x<.35?1:x<.6?2:x<.85?3:4;
- return{per,tp,tot,fp,hits,hw,auto:r.map(lv),r}}
+ return{per,tp,tot,fp,hits,hw,pOk,pN,auto:r.map(lv),r}}
 function nota(c,ov){const L=RUB.map((_,i)=>ov&&ov[i]!=null&&ov[i]!==""?+ov[i]:c.auto[i]);const pts=L.map((l,i)=>RUB[i].max*FR[l]);return{L,pts,tot:pts.reduce((a,b)=>a+b,0)}}
 const fmt=x=>(Math.round(x*100)/100).toLocaleString("es-ES",{maximumFractionDigits:2});
 
@@ -940,12 +953,13 @@ async function pdfInforme(st,docente,ov){try{await libs()}catch(e){toast("No se 
  let C=null,N=null;if(docente){C=correccion(st);N=nota(C,ov);
   h2("Evaluación según la rúbrica");
   tb({head:[["Criterio","Nivel","Puntos"]],body:RUB.map((r,i)=>[TT(r.t+"\n"+r.ce+" · máx. "+fmt(r.max)+"\n"+r.d[N.L[i]]),NIV[N.L[i]]+(ov&&ov[i]!=null&&ov[i]!==""?" (docente)":""),fmt(N.pts[i])+" / "+fmt(r.max)]).concat([[{content:"Nota",colSpan:2,styles:{fontStyle:"bold",halign:"right"}},{content:fmt(N.tot)+" / 10",styles:{fontStyle:"bold"}}]]),columnStyles:{1:{cellWidth:28},2:{cellWidth:24,halign:"right"}}});
-  tb({body:[["Incidencias reales detectadas",C.tp+" de "+C.tot],["Incidencias marcadas que no existían",String(C.fp)],["Pautas del historial que identifica",C.hits.length?C.hits.join("; "):"Ninguna"]],columnStyles:{0:{fontStyle:"bold",cellWidth:60}}})}
+  tb({body:[["Incidencias reales detectadas",C.tp+" de "+C.tot],["Incidencias marcadas que no existían",String(C.fp)],["Puntos comprobados según el procedimiento",C.pN?C.pOk+" de "+C.pN:"Sin datos"],["Pautas del historial que identifica",C.hits.length?C.hits.join("; "):"Ninguna"]],columnStyles:{0:{fontStyle:"bold",cellWidth:60}}})}
  h2("Resumen de los partes");
- tb({head:[["Parte","Fecha","Turno","Km","Combustible","Revisados","Incidencias","Estado"]],body:st.partes.map((p,i)=>{const t=tally(p);return["Parte "+(i+1),fmtD(p.f),TT(p.t),TT(p.km||"—"),TT(p.c||"—"),t.done+"/"+t.tot,String(t.ko),p.cerr?"Cerrado":"Sin cerrar"]})});
+ tb({head:[["Parte","Fecha","Turno","Km","Combustible","Revisados","Incidencias","Sin procedimiento","Estado"]],body:st.partes.map((p,i)=>{const t=tally(p);return["Parte "+(i+1),fmtD(p.f),TT(p.t),TT(p.km||"—"),TT(p.c||"—"),t.done+"/"+t.tot,String(t.ko),String(sinProc(p).length),p.cerr?"Cerrado":"Sin cerrar"]})});
  st.partes.forEach((p,i)=>{const ko=ITEMS.filter(it=>p.st[it.id]==="ko"),na=ITEMS.filter(it=>p.st[it.id]==="na");
   h2("Parte "+(i+1)+" · "+fmtD(p.f)+" · "+p.t+(p.cerr?"":" (sin cerrar)"));
   tb({head:[["Zona","Punto","Incidencia detectada y actuación"]],body:ko.length?ko.map(it=>[TT(ZONAS.find(z=>z.id===it.z).n.split(":")[0]),TT(it.n),TT(p.obs[it.id]||"(sin describir)")]):[[{content:"Sin incidencias registradas.",colSpan:3}]],columnStyles:{0:{cellWidth:36},1:{cellWidth:48}}});
+  const spp=sinProc(p);if(spp.length)tb({head:[["Incidencia de la revisión: punto marcado sin hacer la comprobación","Lo que faltó hacer"]],body:spp.map(it=>[TT(it.n),TT(p.proc[it.id].join("; "))]),headStyles:{fillColor:[201,86,26],textColor:255},columnStyles:{0:{cellWidth:70}}});
   if(na.length){doc.setFontSize(8);doc.text(TT("Marcados como «No aplica»: "+na.map(x=>x.n).join(", ")),M,y-1,{maxWidth:W-2*M});y+=5}
   if(docente){const c=C.per[i],rows=[];
    c.miss.forEach(id=>rows.push(["No detectada",TT(IT[id].n),TT(realTxt(id,c.T))]));c.fal.forEach(id=>rows.push(["No existía",TT(IT[id].n),TT(okTxt(IT[id],c.T))]));
@@ -980,9 +994,9 @@ function renderDoc(){if(!esDoc()){$("#v-doc").innerHTML="<p>Entra con el código
  det.innerHTML=`<div class="btns"><h3>${esc(x.st.al)}</h3><span class="spacer"></span><span class="big">${fmt(n.tot)} / 10</span></div>
   <div class="tbl"><table><thead><tr><th>Criterio</th><th>Propuesta</th><th>Nivel final</th><th class="num">Puntos</th></tr></thead><tbody>${RUB.map((r,i)=>`<tr><td>${esc(r.t)}<div class="small muted">${esc(r.d[n.L[i]])}</div></td><td>${NIV[c.auto[i]]}</td><td><select data-ov="${i}" aria-label="Nivel de ${esc(r.t)}"><option value="">Propuesta (${NIV[c.auto[i]]})</option>${NIV.map((l,k)=>`<option value="${k}" ${x.ov[i]!==""&&x.ov[i]!=null&&+x.ov[i]===k?"selected":""}>${l}</option>`).join("")}</select></td><td class="num">${fmt(n.pts[i])}</td></tr>`).join("")}</tbody></table></div>
   <p class="small">Incidencias detectadas: <b>${c.tp} de ${c.tot}</b> · marcadas sin existir: <b>${c.fp}</b> · pautas del historial: <b>${c.hits.length ? esc(c.hits.join("; ")) : "ninguna"}</b> (${c.hw} palabras).</p>
-  ${c.per.map((q,i)=>{const p=x.st.partes[i];return `<details class="blk"><summary><h3>Parte ${i+1} · ${fmtD(p.f)}</h3><span class="small">${p.cerr?`${q.det.length}/${q.det.length+q.miss.length} detectadas${q.fal.length?" · "+q.fal.length+" falsas":""}${q.kmOk?"":" · km mal"}${q.cOk?"":" · combustible mal"}`:'<span class="pill warn">Sin cerrar</span>'}</span></summary>
+  ${c.per.map((q,i)=>{const p=x.st.partes[i];return `<details class="blk"><summary><h3>Parte ${i+1} · ${fmtD(p.f)}</h3><span class="small">${p.cerr?`${q.det.length}/${q.det.length+q.miss.length} detectadas${q.fal.length?" · "+q.fal.length+" falsas":""}${q.kmOk?"":" · km mal"}${q.cOk?"":" · combustible mal"}${q.sp.length?" · "+q.sp.length+" sin procedimiento":""}`:'<span class="pill warn">Sin cerrar</span>'}</span></summary>
    <div class="tbl"><table><thead><tr><th>Punto</th><th>Estado real</th><th>Marcó</th><th>Su observación</th></tr></thead><tbody>${Object.keys(q.T.f).concat(q.fal).map(id=>`<tr><td>${esc(IT[id].n)}</td><td class="small">${esc(realTxt(id,q.T))}</td><td>${p.st[id]==="ko"?(q.T.f[id]!=null?'<span class="pill ok">Incidencia</span>':'<span class="pill ko">Incidencia (no existía)</span>'):`<span class="pill ko">${p.st[id]==="ok"?"Correcto":p.st[id]==="na"?"N/A":"Sin marcar"}</span>`}</td><td class="small">${esc(p.obs[id]||"—")}</td></tr>`).join("")}
-   <tr><td>Kilómetros</td><td class="mono">${q.T.km}</td><td>${q.kmOk?'<span class="pill ok">':'<span class="pill ko">'}${esc(p.km||"—")}</span></td><td></td></tr><tr><td>Combustible</td><td>${q.T.comb}</td><td>${q.cOk?'<span class="pill ok">':'<span class="pill ko">'}${esc(p.c||"—")}</span></td><td></td></tr></tbody></table></div></details>`}).join("")}
+   <tr><td>Kilómetros</td><td class="mono">${q.T.km}</td><td>${q.kmOk?'<span class="pill ok">':'<span class="pill ko">'}${esc(p.km||"—")}</span></td><td></td></tr><tr><td>Combustible</td><td>${q.T.comb}</td><td>${q.cOk?'<span class="pill ok">':'<span class="pill ko">'}${esc(p.c||"—")}</span></td><td></td></tr></tbody></table></div>${q.sp.length?`<p class="small"><b>Marcados sin hacer la comprobación</b> (resta en «Procedimiento de comprobación»):</p><ul class="small">${q.sp.map(id=>`<li>${esc(IT[id].n)}: faltó ${esc(p.proc[id].join(", "))}.</li>`).join("")}</ul>`:""}</details>`}).join("")}
   <div class="obsv"><b>Observaciones del historial</b><p>${esc(x.st.histObs||"(sin responder)")}</p></div>
   <div class="btns"><button type="button" class="btn" id="detPdf">Descargar su informe evaluado (PDF)</button></div>`;
  $$("[data-ov]").forEach(s=>s.onchange=()=>{x.ov[+s.dataset.ov]=s.value;svE();renderDoc()});
