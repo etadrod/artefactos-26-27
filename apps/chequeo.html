@@ -190,6 +190,8 @@ table.pl td{vertical-align:top;padding:.3rem}table.pl select,table.pl input,tabl
 table.pl .x.sm{font-size:1.3rem;padding:0 .3rem}
 .ficha{border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:6px;padding:.7rem .9rem;display:grid;gap:.4rem;background:var(--surface)}.ficha h4{margin:0}.ficha ol{margin:0;padding-left:1.3rem}
 #evC{align-items:start}
+
+.coms{display:grid;gap:.5rem;margin:1rem 0}.com{border:1px solid var(--line);border-radius:6px;padding:.6rem .8rem;display:grid;gap:.4rem;background:var(--surface)}.com textarea{width:100%;font:inherit;font-size:.92rem;padding:.4rem .5rem;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink)}.emsg:not(:empty){border-left:4px solid var(--warn,#c9561a);padding:.4rem .7rem;margin:.5rem 0;background:var(--sunk)}.emsg ul{margin:.2rem 0 0;padding-left:1.2rem}
 </style></head><body>
 <header class="top">
   <div class="top-in">
@@ -277,9 +279,11 @@ table.pl .x.sm{font-size:1.3rem;padding:0 .3rem}
   </section>
 
   <section id="v-doc" role="tabpanel" aria-labelledby="tab-doc" class="panel" hidden>
-    <div class="intro"><p class="eyebrow">Perfil docente</p><h2>Entregas del alumnado</h2><p class="muted">Carga los .json de los alumnos (puedes elegir varios a la vez). La herramienta compara cada parte con las incidencias reales de su camión y propone la nota según la rúbrica.</p></div>
+    <div class="intro"><p class="eyebrow">Perfil docente</p><h2>Entregas del alumnado</h2><p class="muted">Carga los PDF que te entregan los alumnos (o sus .json); puedes elegir todos a la vez. La herramienta compara cada parte con las incidencias reales de su camión y propone la nota según la rúbrica.</p></div>
     <div class="btns"><label class="btn" for="eIn" style="cursor:pointer">Cargar entregas (PDF o .json)</label><input type="file" id="eIn" accept=".json,application/json,.pdf,application/pdf" multiple hidden><button class="btn ghost" id="eClr" type="button">Vaciar la lista</button><span class="spacer"></span><button class="btn warn" id="docOut" type="button">Salir del perfil docente</button></div>
+    <div id="eMsg" class="small emsg"></div>
     <div class="tbl"><table><thead><tr><th>Alumno/a</th><th>Grupo</th><th class="num">Partes</th><th class="num">Detectadas</th><th class="num">Falsas</th><th class="num">Historial</th><th>Plan</th><th>Estado</th><th class="num">Nota</th><th></th></tr></thead><tbody id="etb"></tbody></table></div>
+    <section class="coms"><div class="btns"><h3>Notas y comentarios</h3><span class="spacer"></span><button type="button" class="btn ghost sm" id="comAll">Copiar todos (nombre, nota y comentario)</button></div><p class="small muted">El comentario se redacta a partir de la corrección y cambia si modificas un nivel. Puedes editarlo antes de copiarlo a Moodle; también sale en el PDF evaluado.</p><div id="coms"></div></section>
     <div id="det" class="panel sunk" hidden></div>
     <details class="blk"><summary><h3>Rúbrica de la actividad</h3></summary><div class="tbl"><table><thead><tr><th>Criterio</th><th class="num">Pts</th><th>Insuficiente (20 %)</th><th>Suficiente (40 %)</th><th>Bien (60 %)</th><th>Notable (80 %)</th><th>Sobresaliente (100 %)</th></tr></thead><tbody id="rubT"></tbody></table></div></details>
     <div class="btns"><button class="btn" id="zipAll" type="button">Descargar todos los informes (ZIP)</button></div>
@@ -923,6 +927,40 @@ const eqN=id=>EQI[id]?EQI[id].n:"—";
 function planRows(st){const p=planOk(st),f=L=>L.filter(x=>x.e||x.p||x.v);
  return{pe:f(p.pe).map(x=>[eqN(x.e),x.p||"—",x.v||"—",x.per||"—",x.f||"—"]),pm:f(p.pm).map(x=>[eqN(x.e),x.p||"—",x.v||"—",x.per||"—",x.f||"—"]),pr:p.pr.filter(x=>x.e||x.o).map(x=>[eqN(x.e),x.c||"—",x.d||"—",x.t||"—",x.o||"—",x.g||"—"])}}
 
+/* ===== Comentario de evaluación por alumno (segunda persona, sin segunda entrega) ===== */
+const SH=["la detección de incidencias","el rigor de tus partes","el procedimiento de comprobación","la descripción de las incidencias","el análisis del historial","el plan de mantenimiento","la evaluación de las intervenciones del taller"];
+const lst=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" y "+a[a.length-1];
+const lst2=a=>a.length<2?a.join(""):a.slice(0,-1).join("; ")+"; y "+a[a.length-1];
+const minus=s=>s&&!/^.[A-ZÁÉÍÓÚ0-9]/.test(s)?s.charAt(0).toLowerCase()+s.slice(1):s;
+function comentario(st,c,n){const nom=(String(st.al||"").trim().split(/\s+/)[0])||"",t=n.tot,F=nom?", "+nom:"";
+ const ab=t>=8.5?`¡Excelente trabajo${F}! La actividad presentada se ajusta plenamente a lo solicitado.`:t>=6.5?`¡Buen trabajo${F}! La actividad presentada se ajusta a lo solicitado.`:t>=5?`¡Buen trabajo${F}! La actividad está superada, pero necesita mejorar en los aspectos de menor puntuación.`:`¡Hola${F}! La actividad no está superada debido a la falta de contenido según lo que se pedía en la rúbrica.`;
+ const nC=c.per.filter(q=>q.cerr).length,P=c.P;
+ const E=[
+  ()=>{if(!nC)return["no cerraste ningún parte, así que no se pudo comprobar qué incidencias detectabas","cerrado los cinco partes revisando todos los puntos del camión"];
+   const m={};c.per.forEach(q=>q.miss.forEach(id=>m[id]=(m[id]||0)+1));const ej=Object.keys(m).sort((a,b)=>m[b]-m[a]).slice(0,2).map(id=>minus(IT[id].n));
+   return[`detectaste ${c.tp} de ${c.tot} incidencias reales de tu camión`+(ej.length?` y se te pasaron, entre otras, las de ${lst(ej)}`:""),"abierto cada punto, hecho su comprobación y comparado lo que veías con los ejemplos antes de marcarlo como correcto"]},
+  ()=>{if(!nC)return["no hay partes cerrados con lecturas que valorar","anotado en cada parte los kilómetros y el combustible tal como los marca el cuadro"];
+   const km=c.per.filter(q=>q.cerr&&!q.kmOk).length,cb=c.per.filter(q=>q.cerr&&!q.cOk).length,e=[];
+   if(km)e.push(`anotaste mal los kilómetros en ${km} ${km===1?"parte":"partes"}`);if(cb)e.push(`el combustible en ${cb}`);if(c.fp)e.push(`marcaste ${c.fp} ${c.fp===1?"incidencia que no existía":"incidencias que no existían"}`);
+   return[e.length?lst(e):"tus lecturas tuvieron algún error","copiado la lectura exacta del cuadro y registrado una incidencia solo cuando la veías en el equipo"]},
+  ()=>{if(!nC)return["no hay partes cerrados en los que valorar el procedimiento","seguido los pasos de cada punto antes de marcarlo"];
+   const b=c.pN-c.pOk,e=[];if(b)e.push(`marcaste ${b} ${b===1?"punto":"puntos"} sin hacer las acciones que pedía el procedimiento`);if(c.bOk<nC)e.push(c.bOk?`hiciste la prueba completa de la bomba (presión, fugas y cebador) solo en ${c.bOk} de ${nC} partes`:"no hiciste la prueba completa de la bomba (presión, fugas y cebador) en ningún parte");
+   return[e.length?lst(e):"el procedimiento tuvo algún paso sin hacer","dado el contacto, arrancado, encendido cada equipo y completado la prueba de la bomba con el cebador antes de marcar cada punto"]},
+  ()=>[c.tp?"tus descripciones de las incidencias fueron cortas, sin valores observados ni actuación":"no describiste incidencias","anotado en cada incidencia el valor observado (bar, %, fecha de caducidad) y la actuación concreta (reponer, sustituir, retirar del servicio o avisar al taller)"],
+  ()=>{const f=c.CL.filter(x=>!x.ok).slice(0,2).map(x=>"«"+minus(x.t)+"»");
+   return[c.hw?`en el análisis del historial recogiste ${c.hits.length} de ${c.CL.length} conclusiones posibles`:"no escribiste el análisis del historial","recogido "+(f.length?`conclusiones como ${lst(f)}`:"conclusiones apoyadas en los partes")+" y clasificado cada actuación como mantenimiento preventivo, correctivo o predictivo"]},
+  ()=>{const w=P.pe.w+P.pm.w,u=P.D.filter(e=>!P.cub.includes(e)).slice(0,2).map(e=>minus(eqN(e)));
+   return[`en el plan definiste ${P.pe.v} ${P.pe.v===1?"parámetro válido":"parámetros válidos"} de componentes electrónicos y ${P.pm.v} de electromecánicos`+(w?`, con ${w} ${w===1?"equipo mal clasificado":"equipos mal clasificados"}`:"")+`, y ${P.pv} ${P.pv===1?"operación completa":"operaciones completas"} en el programa`+(u.length?`, sin programar como correctivo ${u.length>1?"las averías de":"la avería de"} ${lst(u)}`:""),"definido al menos tres parámetros de cada tipo con valor o límite, periodicidad y fuente, y programado el tiempo, el tipo de mantenimiento, las operaciones y el grupo de trabajo de cada avería que marcaste"]},
+  ()=>{const m=P.ev.filter(e=>e.a.a!==e.c.ad||e.a.o!==e.c.op);
+   if(m.length)return[m.map(e=>`en la ficha «${minus(e.c.t)}» la valoración no era correcta (${minus(e.c.cl.replace(/\.$/,""))})`).join(", y "),"justificado con los datos de cada ficha qué faltaba o qué fallaba y qué comprobación confirma que el equipo vuelve al servicio"];
+   return["tus justificaciones de las fichas del taller fueron breves","justificado con los datos de cada ficha qué comprobación confirma que el equipo vuelve al servicio"]}];
+ const L=n.L,flo=L.map((l,i)=>({i,p:RUB[i].max*(1-FR[l])})).filter(x=>L[x.i]<5&&x.p>0).sort((a,b)=>b.p-a.p).slice(0,3),eI=flo.map(x=>x.i);let fu=L.map((l,i)=>l===5?i:-1).filter(i=>i>=0);if(!fu.length)fu=L.map((l,i)=>l===4&&!eI.includes(i)?i:-1).filter(i=>i>=0);
+ let s=ab;if(fu.length&&t>=5)s+=` Destacas en ${lst(fu.slice(0,3).map(i=>SH[i]))}.`;
+ if(flo.length){const r=flo.map(x=>E[x.i]());s+=` Has perdido nota porque ${lst2(r.map(x=>x[0]))}.`;s+=` Para obtener más nota tendrías que haber ${lst2(r.map(x=>x[1]))}.`}
+ if(t<5)s+=" ¡Ánimo!";return s+` Nota: ${fmt(t)}/10.`}
+const comDe=x=>{const c=correccion(x.st),n=nota(c,x.ov);return x.com!=null&&x.com!==""?x.com:comentario(x.st,c,n)};
+async function copiar(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}toast("Copiado")}
+
 "use strict";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1157,7 +1195,7 @@ const fmt=x=>(Math.round(x*100)/100).toLocaleString("es-ES",{maximumFractionDigi
 const cargaJS=src=>new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
 async function libs(){if(window.jspdf?.jsPDF?.API?.autoTable)return;try{await cargaJS("../vendor/jspdf.umd.min.js");await cargaJS("../vendor/jspdf.plugin.autotable.min.js")}catch(e){await cargaJS("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");await cargaJS("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js")}}
 const TT=s=>String(s??"").replace(/[≥]/g,">=").replace(/[≤]/g,"<=").replace(/[→]/g,"->").replace(/[✓]/g,"OK").replace(/[‑‒]/g,"-").replace(/[^\x00-ÿ–—‘’“”•€]/g,"");
-async function pdfInforme(st,docente,ov){try{await libs()}catch(e){toast("No se pudo cargar el generador de PDF. Revisa la conexión.");return null}
+async function pdfInforme(st,docente,ov,com){try{await libs()}catch(e){toast("No se pudo cargar el generador de PDF. Revisa la conexión.");return null}
  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),M=14,W=210;let y=0;
  const tb=o=>{doc.autoTable(Object.assign({startY:y,margin:{left:M,right:M},theme:"grid",styles:{font:"helvetica",fontSize:8.3,cellPadding:1.6,textColor:[20,32,51],lineColor:[211,218,228],lineWidth:.2},headStyles:{fillColor:[31,58,104],textColor:255}},o));y=doc.lastAutoTable.finalY+5};
  const h2=t=>{if(y>262){doc.addPage();y=18}doc.setFont("helvetica","bold");doc.setFontSize(11);doc.setTextColor(31,58,104);doc.text(TT(t),M,y);y+=4;doc.setTextColor(20,32,51)};
@@ -1167,6 +1205,7 @@ async function pdfInforme(st,docente,ov){try{await libs()}catch(e){toast("No se 
  let C=null,N=null;if(docente){C=correccion(st);N=nota(C,ov);
   h2("Evaluación según la rúbrica");
   tb({head:[["Criterio","Nivel","Puntos"]],body:RUB.map((r,i)=>[TT(r.t+"\n"+r.ce+" · máx. "+fmt(r.max)+"\n"+r.d[N.L[i]]),NIV[N.L[i]]+(ov&&ov[i]!=null&&ov[i]!==""?" (docente)":""),fmt(N.pts[i])+" / "+fmt(r.max)]).concat([[{content:"Nota",colSpan:2,styles:{fontStyle:"bold",halign:"right"}},{content:fmt(N.tot)+" / 10",styles:{fontStyle:"bold"}}]]),columnStyles:{1:{cellWidth:28},2:{cellWidth:24,halign:"right"}}});
+  h2("Comentario de la evaluación");tb({body:[[TT(com||comentario(st,C,N))]],styles:{fontSize:9,cellPadding:2.4}});
   tb({body:[["Incidencias reales detectadas",C.tp+" de "+C.tot],["Incidencias marcadas que no existían",String(C.fp)],["Puntos comprobados según el procedimiento",C.pN?C.pOk+" de "+C.pN:"Sin datos"],["Conclusiones del historial",C.hits.length+" de "+C.CL.length],["Prueba completa de la bomba",C.bOk+" de "+C.nC+" partes cerrados"],["Plan: parámetros válidos",(C.P.pe.v+" electrónicos · "+C.P.pm.v+" electromecánicos")+(C.P.pe.w+C.P.pm.w?" · "+(C.P.pe.w+C.P.pm.w)+" mal clasificados":"")],["Plan: operaciones programadas",C.P.pv+" completas · averías de sus partes cubiertas: "+C.P.cub.length+" de "+C.P.D.length]],columnStyles:{0:{fontStyle:"bold",cellWidth:60}}});tb({head:[["Conclusiones que permitía su historial","Recogida"]],body:C.CL.map(x=>[TT(x.t),x.ok?"Sí":"No"]),columnStyles:{1:{cellWidth:24}}})}
  h2("Resumen de los partes");
  tb({head:[["Parte","Fecha","Turno","Km","Combustible","Revisados","Incidencias","Sin procedimiento","Estado"]],body:st.partes.map((p,i)=>{const t=tally(p);return["Parte "+(i+1),fmtD(p.f),TT(p.t),TT(p.km||"—"),TT(p.c||"—"),t.done+"/"+t.tot,String(t.ko),String(sinProc(p).length),p.cerr?"Cerrado":"Sin cerrar"]})});
@@ -1208,8 +1247,14 @@ let DSEL=null;
 function renderDoc(){if(!esDoc()){$("#v-doc").innerHTML="<p>Entra con el código docente.</p>";return}
  $("#rubT").innerHTML=RUB.map(r=>`<tr><td><b>${esc(r.t)}</b><div class="small muted">${esc(r.ce)}</div></td><td class="num">${fmt(r.max)}</td>${r.d.slice(1).map((d,i)=>`<td class="small"><b>(${fmt(r.max*FR[i+1])})</b> ${esc(d)}</td>`).join("")}</tr>`).join("")+`<tr><td><b>Total</b></td><td class="num"><b>10</b></td><td colspan="${NIV.length-1}" class="small muted">«No realizado» = 0 puntos en el criterio. Los niveles los propone la herramienta y puedes cambiarlos en cada alumno.</td></tr>`;
  $("#etb").innerHTML=E.length?E.map((x,i)=>{const c=correccion(x.st),n=nota(c,x.ov);return `<tr class="${DSEL===i?"sel":""}"><td><button type="button" class="lnk" data-ver="${i}">${esc(x.st.al||"(sin nombre)")}</button></td><td>${esc(x.st.gr||"—")}</td><td class="num">${x.st.partes.filter(p=>p.cerr).length}/${NP}</td><td class="num">${c.tp}/${c.tot}</td><td class="num">${c.fp}</td><td class="num">${c.hits.length}/${c.CL.length}</td><td class="small">${c.P.pe.v+c.P.pm.v} parám. · ${c.P.pv} oper. · ${c.P.ev.filter(e=>e.a.a===e.c.ad&&e.a.o===e.c.op).length}/2 fichas</td><td>${x.st.fin?`<span class="pill ok">Finalizada</span><div class="small muted">${fmtFin(x.st.fin)}</div>`:'<span class="pill warn">En curso</span>'}</td><td class="num"><b>${fmt(n.tot)}</b></td><td><button type="button" class="btn ghost sm" data-pdf="${i}">PDF</button> <button type="button" class="btn ghost sm" data-del="${i}">Quitar</button></td></tr>`}).join(""):`<tr><td colspan="10" class="muted">Carga los PDF o los .json que te entregan los alumnos (puedes elegir varios a la vez).</td></tr>`;
+ $("#coms").innerHTML=E.length?E.map((x,i)=>{const n=nota(correccion(x.st),x.ov);return `<div class="com"><div class="btns"><b>${esc(x.st.al||"(sin nombre)")}</b><span class="spacer"></span><span class="big">${fmt(n.tot)} / 10</span></div><textarea rows="7" data-com="${i}" aria-label="Comentario para ${esc(x.st.al)}">${esc(comDe(x))}</textarea><div class="btns"><button type="button" class="btn ghost sm" data-cp="${i}">Copiar comentario</button><button type="button" class="btn ghost sm" data-cpn="${i}">Copiar nota</button>${x.com?`<button type="button" class="btn ghost sm" data-rs="${i}">Restablecer texto automático</button><span class="small muted">Editado a mano: no cambia si modificas los niveles.</span>`:""}</div></div>`}).join(""):'<p class="muted small">Aquí aparecerán la nota y el comentario de cada alumno al cargar sus entregas.</p>';
+ $("#comAll").disabled=!E.length;
+ $$("[data-com]").forEach(t=>{t.oninput=()=>{E[+t.dataset.com].com=t.value;svE()};t.onchange=()=>renderDoc()});
+ $$("[data-cp]").forEach(b=>b.onclick=()=>copiar(comDe(E[+b.dataset.cp])));
+ $$("[data-cpn]").forEach(b=>b.onclick=()=>{const x=E[+b.dataset.cpn];copiar(fmt(nota(correccion(x.st),x.ov).tot))});
+ $$("[data-rs]").forEach(b=>b.onclick=()=>{delete E[+b.dataset.rs].com;svE();renderDoc()});
  $$("[data-ver]").forEach(b=>b.onclick=()=>{DSEL=+b.dataset.ver;renderDoc();$("#det").scrollIntoView({behavior:"smooth"})});
- $$("[data-pdf]").forEach(b=>b.onclick=async()=>{const x=E[+b.dataset.pdf],r=await pdfInforme(x.st,true,x.ov);if(r)saveFile(r.fn,r.blob)});
+ $$("[data-pdf]").forEach(b=>b.onclick=async()=>{const x=E[+b.dataset.pdf],r=await pdfInforme(x.st,true,x.ov,comDe(x));if(r)saveFile(r.fn,r.blob)});
  $$("[data-del]").forEach(b=>b.onclick=()=>{E.splice(+b.dataset.del,1);DSEL=null;svE();renderDoc()});
  $("#zipAll").disabled=!E.length;
  const det=$("#det");if(DSEL==null||!E[DSEL]){det.hidden=true;return}det.hidden=false;const x=E[DSEL],c=correccion(x.st),n=nota(c,x.ov);x.ov=x.ov||[];
@@ -1228,15 +1273,17 @@ function renderDoc(){if(!esDoc()){$("#v-doc").innerHTML="<p>Entra con el código
    ${c.P.ev.map(e=>`<div class="obsv"><b>${esc(e.c.t)}</b><p class="small">Respuesta: adecuado <b>${esc(e.a.a||"—")}</b> · operativo <b>${esc(e.a.o||"—")}</b>. Correcto: adecuado ${e.c.ad} · operativo ${e.c.op}. ${esc(e.c.cl)}</p><p class="small">${esc(e.a.j||"(sin justificación)")}</p></div>`).join("")}</details>`})()}
   <div class="btns"><button type="button" class="btn" id="detPdf">Descargar su informe evaluado (PDF)</button></div>`;
  $$("[data-ov]").forEach(s=>s.onchange=()=>{x.ov[+s.dataset.ov]=s.value;svE();renderDoc()});
- $("#detPdf").onclick=async()=>{const r=await pdfInforme(x.st,true,x.ov);if(r)saveFile(r.fn,r.blob)}}
-$("#eIn").onchange=async e=>{const fs=[...e.target.files];e.target.value="";let ok=0,ko=0;
- for(const f of fs){try{let o;if(/\.pdf$/i.test(f.name)||f.type==="application/pdf"){const t=new TextDecoder("latin1").decode(await f.arrayBuffer()),m=t.match(/\/Subject\s*\(CHQ31:([A-Za-z0-9+\/=]+)\)/);if(!m)throw 0;o=JSON.parse(decodeURIComponent(escape(atob(m[1]))))}else o=JSON.parse(await f.text());if(o.app!=="chequeo-ge6-aev31"||!Array.isArray(o.partes))throw 0;const st=Object.assign(vacio(),o);st.al=o._alumno||o.al||f.name;
-  const k=kNom(st.al),i=E.findIndex(q=>kNom(q.st.al)===k);if(i>=0)E[i].st=st;else E.push({st,ov:[]});ok++}catch(x){ko++}}
+ $("#detPdf").onclick=async()=>{const r=await pdfInforme(x.st,true,x.ov,comDe(x));if(r)saveFile(r.fn,r.blob)}}
+$("#eIn").onchange=async e=>{const fs=[...e.target.files];e.target.value="";let ok=0,ko=0;const bad=[];
+ for(const f of fs){let why="no se puede leer";try{let o;if(/\.pdf$/i.test(f.name)||f.type==="application/pdf"){const t=new TextDecoder("latin1").decode(await f.arrayBuffer());if(!/^%PDF/.test(t))throw 0;const m=t.match(/\/Subject\s*\(CHQ31:([A-Za-z0-9+\/=]+)\)/);if(!m){why=/Informe_evaluado|Informe evaluado/.test(f.name)?"es un informe evaluado, no la entrega del alumno":"no es un informe del Chequeo diario (quizá es de otra actividad o se imprimió como PDF en lugar de descargarlo)";throw 0}o=JSON.parse(decodeURIComponent(escape(atob(m[1]))))}else o=JSON.parse(await f.text());if(o.app!=="chequeo-ge6-aev31"||!Array.isArray(o.partes)){why="es de otra actividad";throw 0}const st=Object.assign(vacio(),o);st.al=o._alumno||o.al||f.name;
+  const k=kNom(st.al),i=E.findIndex(q=>kNom(q.st.al)===k);if(i>=0)E[i].st=st;else E.push({st,ov:[]});ok++}catch(x){ko++;bad.push(f.name+": "+why)}}
+ $("#eMsg").innerHTML=bad.length?`<b>${bad.length} ${bad.length===1?"archivo no se ha cargado":"archivos no se han cargado"}:</b><ul>${bad.map(b=>`<li>${esc(b)}</li>`).join("")}</ul>`:"";
  E.sort((a,b)=>kNom(a.st.al).localeCompare(kNom(b.st.al)));svE();renderDoc();toast("Entregas cargadas: "+ok+(ko?" · "+ko+" archivos no válidos":""))};
 $("#docOut").onclick=salirDoc;
+$("#comAll").onclick=()=>copiar(E.map(x=>[x.st.al,fmt(nota(correccion(x.st),x.ov).tot),comDe(x).replace(/\s+/g," ")].join("\t")).join("\n"));
 $("#eClr").onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="¿Seguro?";setTimeout(()=>{delete b.dataset.sure;b.textContent="Vaciar la lista"},4000);return}E=[];DSEL=null;svE();renderDoc()};
 $("#zipAll").onclick=async()=>{if(!E.length)return;const b=$("#zipAll");b.disabled=true;b.textContent="Generando…";
- try{if(!window.JSZip)await cargaJS("../vendor/jszip.min.js");const z=new JSZip();for(const x of E){const r=await pdfInforme(x.st,true,x.ov);if(r)z.file(r.fn,r.blob)}
+ try{if(!window.JSZip)await cargaJS("../vendor/jszip.min.js");const z=new JSZip();for(const x of E){const r=await pdfInforme(x.st,true,x.ov,comDe(x));if(r)z.file(r.fn,r.blob)}
   const blob=await z.generateAsync({type:"blob"});await saveFile("Informes_chequeo_diario_GE6_AEV3.1.zip",blob)}catch(e){toast("No se pudo generar el ZIP.")}
  b.disabled=false;b.textContent="Descargar todos los informes (ZIP)"};
 
