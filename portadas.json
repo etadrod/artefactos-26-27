@@ -15,6 +15,9 @@
    },
    "ge6:AEV5.1-cuadrante": {
     "r": "AEV5.2"
+   },
+   "ge6:AEV6.1-gantt": {
+    "r": "AEV5.1"
    }
   }
  }
