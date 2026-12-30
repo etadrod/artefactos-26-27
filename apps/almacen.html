@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diseño y gestión de almacén</title>
+<meta name="claude:search" content="Herramienta de clase para diseñar el plano de un almacén de material de emergencias y protección civil: zonas, pasillos, extintores y salidas; ubicación del material con códigos; stock de seguridad, punto de pedido, clasificación ABC, FEFO y procedimientos. Informe PDF y vista docente con rúbrica. También: gestión de almacén, inventario, stocks.">
+<script>(function(){var K=["ge6:AEV6.2-almacen"],d=document.documentElement;(function(){var q0=new URLSearchParams(location.search).get("aev");if(q0&&K.indexOf(q0)>=0)K=[q0]})();d.style.visibility="hidden";function show(){d.style.visibility=""}setTimeout(show,3000);Promise.all([fetch("../visibilidad.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():{}}).catch(function(){return {}}),new Promise(function(r){document.readyState=="loading"?document.addEventListener("DOMContentLoaded",r):r()})]).then(function(a){var v=a[0];document.querySelectorAll("[data-k]").forEach(function(c){c.hidden=v[c.dataset.k]===false});var dok=false;try{dok=sessionStorage.getItem("doc_ok")=="1"}catch(e){}if(K.length&&!dok&&K.every(function(k){return v[k]===false})){document.body.innerHTML="<main style='padding:2rem 16px;font:16px system-ui'><h2>Herramienta no disponible</h2><p>Tu profesor la activará cuando toque usarla.</p><form id='gdF' style='display:flex;gap:.5rem;align-items:flex-end;flex-wrap:wrap;margin-top:1rem'><label>Código docente<br><input id='gdC' type='password' autocomplete='off' style='padding:.35rem'></label><button>Entrar</button><span id='gdM' style='color:#b3261e'></span></form><p><a href='../coordinacion/ge6/index.html'>Ir a la página principal</a></p></main>";document.getElementById("gdF").onsubmit=function(ev){ev.preventDefault();crypto.subtle.digest("SHA-256",new TextEncoder().encode("artefactos-26-27:"+document.getElementById("gdC").value.trim())).then(function(b){var h=Array.from(new Uint8Array(b)).map(function(z){return z.toString(16).padStart(2,"0")}).join("");if(h=="6c8f4c40e57cfdb9e934b46b9b1b54ec714fd36841e273e170f027766ccda77a"){try{sessionStorage.setItem("doc_ok","1")}catch(e){}location.reload()}else document.getElementById("gdM").textContent="Código incorrecto."})};}show()})})()</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap"><style>
+/* Layout: barra de mando superior con módulo y AEV; zona de trabajo en una columna ancha (máx. 1200px) con paneles por tarea. */
+:root{
+  --bg:#F2F4F7; --surface:#FFFFFF; --sunk:#E8ECF2; --ink:#142033; --muted:#556275; --line:#D3DAE4;
+  --navy:#1F3A68; --navy-ink:#FFFFFF; --signal:#C9561A; --signal-soft:#FBE7DA;
+  --ok:#2F7D4F; --warn:#B98A12; --ko:#B3261E; --on-l:#FFFFFF;
+  --r1:#C9561A; --r2:#1F5AAA; --r3:#2F7D4F; --r4:#7A3FA0;
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --radius:6px; --maxw:1200px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1520; --surface:#162030; --sunk:#1C283A; --ink:#E5EBF3; --muted:#9BA8BA; --line:#2B384C;
+  --navy:#8EAEE6; --navy-ink:#0E1520; --signal:#F0894A; --signal-soft:#3A2416;
+  --ok:#55B77D; --warn:#D9AE3A; --ko:#E5675E; --on-l:#0B0F16;
+  --r1:#F0894A; --r2:#7FB0F0; --r3:#55B77D; --r4:#C08BE0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1520; --surface:#162030; --sunk:#1C283A; --ink:#E5EBF3; --muted:#9BA8BA; --line:#2B384C;
+  --navy:#8EAEE6; --navy-ink:#0E1520; --signal:#F0894A; --signal-soft:#3A2416;
+  --ok:#55B77D; --warn:#D9AE3A; --ko:#E5675E; --on-l:#0B0F16;
+  --r1:#F0894A; --r2:#7FB0F0; --r3:#55B77D; --r4:#C08BE0; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:1rem;line-height:1.5;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--navy)}
+h1,h2,h3{font-family:var(--f-display);letter-spacing:.01em;text-wrap:balance;margin:0;line-height:1.1}
+h2{font-size:1.7rem;font-weight:700} h3{font-size:1.25rem;font-weight:600}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+:root{--lab:#D7DDE8}
+:root[data-theme="dark"]{--lab:#26334A}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--lab:#26334A}}
+h1{font-size:2.1rem}
+.muted{color:var(--muted)}
+.top{background:#1F3A68;color:#fff;position:sticky;top:0;z-index:9}
+.top-in,.tabs,main,#aviso>div{max-width:1280px;margin:0 auto;padding-inline:16px}
+.top-in{padding-block:.6rem;display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between}
+.top b{font-family:var(--f-display);font-size:1.45rem;display:block;line-height:1.1}.top span{font-size:.88rem;opacity:.9}
+.acc{display:flex;gap:.3rem;flex-wrap:wrap}.acc a{color:inherit;text-decoration:none;border:1px solid #ffffff80;border-radius:6px;padding:.25rem .6rem;font-size:.9rem;font-weight:600}.acc button{background:none;color:inherit;border:1px solid #ffffff80;border-radius:6px;padding:.25rem .6rem;font-size:.9rem;font-weight:600;cursor:pointer}
+.tabs{display:flex;gap:.2rem;overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;color:#fff;opacity:.8;padding:.5rem .8rem .55rem;font-family:var(--f-display);font-size:1.1rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{opacity:1;border-bottom-color:#F0894A}
+main{padding-block:1.2rem 3rem}main>section{display:grid;gap:1.2rem;min-width:0}main>section>*,#anioV,#anioV>*{min-width:0}#anioV{display:grid;gap:1.2rem}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem;display:grid;gap:.9rem}.panel>*{min-width:0}
+.panel>p,.enun ol{max-width:78ch}.enun ol{margin:0;padding-left:1.3rem;display:grid;gap:.25rem}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:.9rem;align-items:start}
+label.f{display:grid;gap:.25rem;font-weight:600}label.f small{font-weight:400;color:var(--muted);line-height:1.3}
+label.ch{display:flex;gap:.5rem;align-items:flex-start;font-weight:600}label.ch input{width:1.2rem;height:1.2rem;margin-top:.15rem;flex:none}
+input:not([type=checkbox]):not([type=file]),select,textarea{width:100%;min-height:2.6rem;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:.4rem .55rem}
+input.pend{border:1px dashed var(--signal)!important}
+label.f input,label.f select,label.f textarea{font-weight:400}
+textarea{min-height:5rem;resize:vertical}
+.btns{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.btns.end{justify-content:flex-end}.btns input:not([type=file]){width:auto;flex:0 1 14rem}
+.btn{border:1px solid var(--navy);background:var(--navy);color:var(--navy-ink);border-radius:4px;padding:.5rem .95rem;min-height:2.6rem;font-weight:600;cursor:pointer}
+.btn.ghost{background:none;color:var(--navy)}.btn.warn{background:none;border-color:var(--signal);color:var(--signal)}.btn.big{background:#C9561A;border-color:#C9561A;color:#fff;font-size:1.1rem;padding:.65rem 1.4rem}.btn.sm{padding:.2rem .65rem;min-height:2rem;font-size:.92rem}.btn:disabled{opacity:.45;cursor:not-allowed}
+.cab{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;justify-content:space-between;align-items:center}.inl{display:flex;gap:.5rem;align-items:center;font-weight:600}.inl select{width:auto}
+.tbl{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+.edt{width:100%}.edt th,.edt td{text-align:left;padding:.3rem .5rem .3rem 0;vertical-align:middle}.edt th{font-size:.9rem;color:var(--muted);font-weight:600}.edt input:not([type=checkbox]){min-width:6.5rem}.edt input.cort{min-width:4rem;width:4.5rem}
+.fest{display:flex;flex-wrap:wrap;gap:.4rem}.fest span{display:inline-flex;gap:.45rem;align-items:center;background:var(--sunk);border-radius:4px;padding:.2rem .3rem .2rem .6rem}.fest button,.x{border:0;background:none;cursor:pointer;font-size:1.15rem;line-height:1;padding:.3rem .45rem;color:var(--ko)}
+
+.nota{display:grid;gap:.5rem;background:var(--sunk);border-radius:4px;padding:.8rem 1rem}.nota ul{margin:0;padding-left:1.2rem}.nota .inl{flex-wrap:wrap}
+.res{width:100%}.res th,.res td{padding:.4rem .7rem .4rem 0;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.res th:first-child,.res td:first-child{text-align:left}.res th{font-size:.88rem;color:var(--muted)}
+.no{color:var(--ko)}.si{color:var(--ok)}
+#aviso{background:var(--signal-soft);color:var(--ink);border-bottom:1px solid var(--line)}#aviso>div{padding-block:.6rem;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between}
+dialog{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink);max-width:min(32rem,calc(100vw - 32px));padding:1.2rem}dialog form{display:grid;gap:1rem}dialog::backdrop{background:#0008}
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;max-width:34rem;background:var(--ink);color:var(--bg);padding:.7rem 1rem;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;text-align:center}#toast.on{opacity:1}
+.ay{display:inline-grid;place-items:center;width:1.75rem;height:1.75rem;margin-left:.55rem;border:2px solid var(--navy);border-radius:50%;background:none;color:var(--navy);font:700 1rem/1 Georgia,serif;font-style:italic;cursor:pointer;vertical-align:middle;position:relative}
+.ay::after{content:"";position:absolute;inset:-8px}.ay:hover{background:var(--navy);color:var(--navy-ink)}
+.ayu{display:grid;gap:.7rem;max-height:62vh;overflow:auto}.ayu dl{margin:0;display:grid;grid-template-columns:minmax(4.5rem,auto) minmax(0,1fr);gap:.4rem .9rem}.ayu dt{font-weight:700;max-width:10rem}.ayu dd{margin:0}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:1rem 2.4rem}.dos>div{display:grid;gap:.6rem;align-content:start}.dos ul,.dos ol{margin:0 0 .4rem;padding-left:1.3rem;display:grid;gap:.35rem}.nw{white-space:nowrap}
+
+.ley{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;font-size:.9rem;color:var(--muted)}.ley span{display:inline-flex;gap:.4rem;align-items:center}.ley i{display:inline-block;width:1.4rem;height:.8rem;border-radius:2px;background:var(--c)}
+.ers{margin:0;padding-left:1.2rem;display:grid;gap:.25rem}.ers li.e{color:var(--ko)}.ers li.a{color:var(--ink)}.ers li.a::marker{color:var(--warn)}
+.ers button{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;padding:0;text-align:left}
+.grid1{display:grid;gap:1rem}
+.dz{border:1px solid var(--line);border-left:6px solid var(--c,var(--navy));border-radius:var(--radius);padding:.8rem;display:grid;gap:.5rem}
+.res td.l{white-space:normal;text-align:left;max-width:26rem}
+.apto{font-family:var(--f-display);font-size:2rem;font-weight:700}
+.rf{width:100%}.rf th,.rf td{text-align:left;vertical-align:top;padding:.35rem .6rem .35rem 0;border-bottom:1px solid var(--line)}
+.ro input,.ro select,.ro textarea{pointer-events:none;opacity:.85}
+#entL{display:grid;gap:.8rem;margin-top:.8rem}#entL>*{min-width:0}.eva{border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);scroll-margin-top:8rem}.eva summary{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:center;padding:.7rem .9rem;cursor:pointer}.eva summary::before{content:"▸"}.eva[open] summary::before{content:"▾"}.eva summary>b{flex:1 1 12rem}.nota10{font:700 1.25rem var(--f-display)}.evc{display:grid;gap:.9rem;padding:.2rem .9rem .9rem}.evc>*{min-width:0}.evc select{width:12.5rem}.evc textarea{min-height:10rem}
+.chk1{display:flex;gap:.5rem;align-items:flex-start;margin-top:.4rem}.chk1 input{margin-top:.25rem;flex:none}
+.evc select{width:15rem}.evc td:nth-child(2){white-space:nowrap}
+/* Diseño de almacén GE6 */
+.plano-w{display:grid;grid-template-columns:minmax(0,1fr) 19rem;gap:1rem;align-items:start}@media(max-width:900px){.plano-w{grid-template-columns:minmax(0,1fr)}}
+.lienzo{border:1px solid var(--line);border-radius:4px;background:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+.lienzo svg{display:block;width:100%;height:auto}
+.herr{display:grid;gap:.6rem;align-content:start}
+.herr .modo{display:flex;flex-wrap:wrap;gap:.35rem}
+.herr .modo button,.pal button{border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:.35rem .55rem;cursor:pointer;font-weight:600;min-height:2.3rem;text-align:left}
+.herr .modo button[aria-pressed=true],.pal button[aria-pressed=true]{outline:3px solid var(--signal);outline-offset:-1px;background:var(--signal-soft)}
+.pal{display:grid;grid-template-columns:1fr 1fr;gap:.3rem}.pal button{display:flex;gap:.4rem;align-items:center;font-size:.9rem;line-height:1.15}.pal i{flex:none;width:.95rem;height:.95rem;border-radius:2px;background:var(--c);border:1px solid #0003}
+.pal button.ob::after{content:"*";color:var(--ko);font-weight:700;margin-left:auto}
+.sel{border:1px solid var(--line);border-radius:4px;padding:.7rem;display:grid;gap:.5rem;background:var(--bg)}
+.sel .g2{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.cel{display:inline-flex;gap:.35rem;align-items:center}.cel i{width:.85rem;height:.85rem;border-radius:2px;background:var(--c);display:inline-block}
+.artT td{vertical-align:top}.artT select{min-width:9rem}.artT input{min-width:6rem}.artT input.cod{min-width:8.5rem;text-transform:uppercase}.artT td.n{font-weight:600;min-width:13rem}
+.artT tr.err td.n{color:var(--ko)}.artT tr.err td.n::after{content:" !"}
+.datT td,.datT th{padding:.3rem .7rem .3rem 0;border-bottom:1px solid var(--line);text-align:left}.datT td.r{text-align:right;white-space:nowrap}
+.sig{display:flex;justify-content:flex-end}
+.var{font-weight:700;color:var(--navy)}
+.cnt{font-size:.88rem;color:var(--muted)}
+</style></head><body>
+<header class="top"><div class="top-in"><div><b>Diseño y gestión de almacén</b><span>GE6 · AEV6.2 · Almacén de material de emergencias y protección civil</span></div>
+<div class="acc" role="group" aria-label="Accesibilidad"><a href="../coordinacion/ge6/index.html">← GE6</a><button type="button" id="zm" aria-label="Reducir texto">A−</button><button type="button" id="zp" aria-label="Aumentar texto">A+</button><button type="button" id="tema"></button><button type="button" id="doc">Docente</button></div></div>
+<nav class="tabs" role="tablist" aria-label="Apartados">
+<button role="tab" data-tab="sup" id="tb-sup">1. Supuesto</button><button role="tab" data-tab="pla" id="tb-pla">2. Plano</button><button role="tab" data-tab="ubi" id="tb-ubi">3. Ubicación del material</button><button role="tab" data-tab="sto" id="tb-sto">4. Stocks y caducidades</button><button role="tab" data-tab="pro" id="tb-pro">5. Procedimientos</button><button role="tab" data-tab="inf" id="tb-inf">6. Comprobación e informe</button><button role="tab" data-tab="docente" id="tb-docente" hidden>Docente</button></nav></header>
+<div id="aviso" hidden></div>
+<main>
+<section id="p-sup" role="tabpanel" aria-labelledby="tb-sup">
+ <div class="panel enun"><h1>Diseña el almacén de material de emergencias<i data-i="act"></i></h1>
+ <div class="grid3"><label class="f"><span>Nombre y apellidos<i data-i="nom"></i></span><input type="text" id="alum" maxlength="120" autocomplete="name"></label></div>
+ <div class="btns"><button class="btn" id="json">Guardar trabajo (.json)</button><button class="btn ghost" id="abrir">Abrir trabajo guardado (.json)</button><button class="btn ghost" id="deshacer">Deshacer</button><button class="btn warn" id="vaciar">Empezar de cero</button><input type="file" id="fAbrir" accept=".json,application/json" hidden></div>
+ <div class="dos"><div>
+ <h3>Situación<i data-i="sit"></i></h3>
+ <div id="sitT"></div>
+ </div><div>
+ <h3>Qué tienes que hacer<i data-i="pasos"></i></h3>
+ <ol><li>En <b>Plano</b>, dibuja las zonas del almacén dentro de la nave, los pasillos, los extintores y las salidas de emergencia.</li>
+ <li>En <b>Ubicación del material</b>, asigna cada artículo a una zona, con su nivel y su código de ubicación.</li>
+ <li>En <b>Stocks y caducidades</b>, calcula el stock de seguridad y el punto de pedido de cada consumible, decide si hay que pedir, clasifícalo con el método ABC y fija cómo se controlan sus caducidades.</li>
+ <li>En <b>Procedimientos</b>, elige cómo se hace el inventario y explica cómo entra, cómo sale y cómo se controla el material.</li>
+ <li>En <b>Comprobación e informe</b>, revisa los errores que te señala la herramienta, corrígelos y guarda el informe en PDF. Ese PDF es lo que entregas en el Campus.</li></ol>
+ <p class="muted">La herramienta te señala los errores, pero no te dice la solución. Guarda el .json para seguir otro día o en otro ordenador.</p>
+ </div></div></div>
+ <div class="panel"><h2>Datos de la nave<i data-i="nave"></i></h2><div id="naveT"></div></div>
+ <div class="panel"><h2>Material que hay que almacenar<i data-i="mat"></i></h2><div class="tbl" id="matT"></div></div>
+ <div class="sig"><button class="btn" data-sig="pla">Siguiente apartado →</button></div>
+</section>
+<section id="p-pla" role="tabpanel" aria-labelledby="tb-pla" hidden>
+ <div class="panel"><div class="cab"><h2>Plano de la nave<i data-i="plano"></i></h2><span class="cnt" id="plaInfo"></span></div>
+ <div class="plano-w"><div><div class="lienzo" id="lienzo"></div><div class="ley" id="ley"></div></div>
+ <div class="herr">
+  <div><b>Herramienta<i data-i="herr"></i></b></div>
+  <div class="modo" id="modos"><button type="button" data-modo="sel">Seleccionar y mover</button><button type="button" data-modo="ext">Extintor</button><button type="button" data-modo="sal">Salida de emergencia</button><button type="button" data-modo="del">Borrar</button></div>
+  <div><b>Dibujar una zona<i data-i="zonas"></i></b><p class="muted cnt">Elige el tipo y arrastra sobre el plano. * = obligatoria.</p></div>
+  <div class="pal" id="pal"></div>
+  <label class="ch"><input type="checkbox" id="verCob"> <span>Marcar los puntos sin un extintor a menos de 15 m<i data-i="cob"></i></span></label>
+  <div class="sel" id="selP"></div>
+ </div></div></div>
+ <div class="panel"><h2>Zonas dibujadas</h2><div class="tbl" id="zonL"></div></div>
+ <div class="sig"><button class="btn" data-sig="ubi">Siguiente apartado →</button></div>
+</section>
+<section id="p-ubi" role="tabpanel" aria-labelledby="tb-ubi" hidden>
+ <div class="panel"><h2>Ubicación de cada artículo<i data-i="ubic"></i></h2>
+ <p>Elige la zona donde guardas cada artículo, el nivel de la estantería y su código de ubicación con el formato <b class="mono">ZONA-MÓDULO-NIVEL</b>, por ejemplo <span class="mono">EST1-03-M</span>.<i data-i="cod"></i></p>
+ <div class="tbl"><table class="edt artT"><thead><tr><th>Artículo</th><th>Zona</th><th>Nivel<i data-i="niv"></i></th><th>Código de ubicación</th></tr></thead><tbody id="ubiL"></tbody></table></div></div>
+ <div class="sig"><button class="btn" data-sig="sto">Siguiente apartado →</button></div>
+</section>
+<section id="p-sto" role="tabpanel" aria-labelledby="tb-sto" hidden>
+ <div class="panel"><h2>Stock de seguridad y punto de pedido<i data-i="ss"></i></h2><div id="polT"></div>
+ <div class="tbl"><table class="edt artT"><thead><tr><th>Consumible</th><th>Consumo<br>(ud/día)</th><th>Plazo de<br>entrega (días)</th><th>Stock<br>actual</th><th>Stock de<br>seguridad</th><th>Punto de<br>pedido<i data-i="pp"></i></th><th>¿Hay que<br>pedir?<i data-i="ped"></i></th></tr></thead><tbody id="stoL"></tbody></table></div></div>
+ <div class="panel"><h2>Clasificación ABC<i data-i="abc"></i></h2>
+ <div class="tbl"><table class="edt artT"><thead><tr><th>Consumible</th><th>Precio (€/ud)</th><th>Clase ABC</th></tr></thead><tbody id="abcL"></tbody></table></div></div>
+ <div class="panel"><h2>Rotación y control de caducidades<i data-i="rot"></i></h2>
+ <div class="tbl"><table class="edt artT"><thead><tr><th>Artículo</th><th>¿Caduca?</th><th>Método de salida</th><th>Revisión de caducidad<i data-i="rev"></i></th></tr></thead><tbody id="rotL"></tbody></table></div></div>
+ <div class="sig"><button class="btn" data-sig="pro">Siguiente apartado →</button></div>
+</section>
+<section id="p-pro" role="tabpanel" aria-labelledby="tb-pro" hidden>
+ <div class="panel"><h2>Inventario<i data-i="inv"></i></h2>
+ <div class="grid3"><label class="f"><span>Inventario general (recuento de todo)</span><select id="invG"><option value="">Elige…</option><option>Mensual</option><option>Trimestral</option><option>Semestral</option><option>Anual</option><option>Solo cuando falta algo</option></select></label>
+ <label class="f"><span>Inventario rotativo o cíclico</span><select id="invC"><option value="">Elige…</option><option>Clase A cada mes, B cada trimestre y C cada semestre</option><option>Una zona distinta cada semana</option><option>Después de cada emergencia o salida de material</option><option>No se hace</option></select></label></div></div>
+ <div class="panel"><h2>Procedimientos del almacén<i data-i="mem"></i></h2>
+ <label class="f"><span>Entrada de material: recepción, comprobación, registro y colocación</span><textarea id="mEnt" rows="6"></textarea><small id="mEntN"></small></label>
+ <label class="f"><span>Salida de material en una emergencia: petición, preparación, registro y devolución</span><textarea id="mSal" rows="6"></textarea><small id="mSalN"></small></label>
+ <label class="f"><span>Control de caducidades, material averiado y cuarentena</span><textarea id="mCad" rows="6"></textarea><small id="mCadN"></small></label></div>
+ <div class="sig"><button class="btn" data-sig="inf">Siguiente apartado →</button></div>
+</section>
+<section id="p-inf" role="tabpanel" aria-labelledby="tb-inf" hidden>
+ <div class="panel"><h2>Comprobación<i data-i="chk"></i></h2><div id="chk"></div>
+ <div class="btns"><button class="btn big" id="pdf">Guardar Informe (PDF)</button><button class="btn ghost" id="json2">Guardar trabajo (.json)</button></div></div>
+</section>
+<section id="p-docente" role="tabpanel" aria-labelledby="tb-docente" hidden>
+ <div class="panel"><div class="cab"><h2>Entregas del alumnado<i data-i="doc"></i></h2><button class="btn warn" id="salirDoc">Salir del perfil docente</button></div><p class="muted">Carga los PDF o los .json del alumnado. Puedes elegir varios a la vez.</p>
+ <div class="btns"><button class="btn" id="cargar">Cargar entregas</button><button class="btn ghost" id="cpT">Copiar notas y comentarios de todos</button><button class="btn ghost" id="zipE">Descargar todos los informes (ZIP)</button><button class="btn ghost" id="csvE">Listado (.csv)</button><button class="btn warn" id="quitarE">Vaciar la lista</button><input type="file" id="fDoc" accept=".json,.pdf,application/json,application/pdf" multiple hidden></div>
+ <div id="entL"></div></div>
+ <div class="panel"><h2>Variante de tu propio trabajo</h2><p class="muted">Cada alumno recibe al azar una de las tres naves la primera vez que abre la herramienta, y se queda fija. Solo tú puedes cambiarla aquí.</p><label class="f inl">Variante <select id="varSel"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label></div>
+ <div class="panel"><h2>Rúbrica que aplica la herramienta</h2><div id="rubT"></div></div>
+</section>
+</main>
+<dialog id="dlg"><form method="dialog"><h3 id="dT"></h3><div id="dB"></div><div class="btns end" id="dBt"></div></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const APP="almacen-ge6",KEY="almacen_ge6_v1",KENT="almacen_ge6_ent1",HASH="6c8f4c40e57cfdb9e934b46b9b1b54ec714fd36841e273e170f027766ccda77a";
+const store={get(k){try{const v=localStorage.getItem(k);return v==null?null:JSON.parse(v)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{if(v===""||v==null)return NaN;const n=+String(v).replace(",",".");return isFinite(n)?n:NaN};
+const fmt=(n,d=1)=>(Math.round(n*10**d)/10**d).toLocaleString("es-ES");
+const pal=(n,a,b)=>n+" "+(n===1?a:b);
+const words=s=>(String(s||"").trim().match(/\S+/g)||[]).length;
+const EPS=1e-6,EXT_R=15,MEMW=40,MEMT=80;
+
+/* ---------- datos del supuesto ---------- */
+/* Tipos de zona: código, nombre, color, obligatoria */
+const ZT=[["REC","Recepción y control de entrada","#1F5AAA",1],["EXP","Expedición y preparación de pedidos","#0E7490",1],["EST","Estanterías (rack)","#9A7410",1],["PAL","Almacenaje en bloque (palés en suelo)","#B07A3A",1],["ALI","Alimentación y agua","#2F7D4F",1],["SAN","Material sanitario","#C2185B",1],["MAQ","Maquinaria y equipos","#5B6577",1],["INF","Inflamables (combustible)","#B3261E",1],["CUA","Cuarentena (averiado o caducado)","#7A3FA0",1],["OFI","Oficina de control","#1F3A68",1],["PAS","Pasillo","#8A96A8",1],["TAL","Taller de mantenimiento y limpieza","#6D4C41",0],["ASE","Aseos y vestuario","#607D8B",0]];
+const zt=t=>ZT.find(z=>z[0]===t)||ZT[0];
+const ALMAC=["EST","PAL","ALI","SAN","MAQ","INF","CUA"];
+const NIVS=[["S","Suelo"],["B","Bajo"],["M","Medio"],["A","Alto"]];
+/* Artículos: id, nombre, unidad, caduca, pesado, zonas válidas, consumible, precio €/ud, rango de consumo diario */
+const ART=[["agua","Agua embotellada (pack 6 × 1,5 L)","pack",1,1,["ALI","PAL"],1,3,[10,30]],["racion","Raciones de comida no perecedera","caja",1,0,["ALI"],1,25,[4,12]],["manta","Mantas","ud",0,0,["EST","PAL"],1,12,[2,6]],["higiene","Kits de higiene personal","kit",1,0,["EST","SAN"],1,8,[3,9]],["botiq","Botiquines y material de curas","ud",1,0,["SAN"],1,35,[1,4]],["epi","Equipos de protección individual (casco, guantes, chaleco)","juego",0,0,["EST"],1,40,[1,3]],["sacos","Sacos terreros","saco",0,1,["PAL"],1,0.8,[10,40]],["comb","Combustible en bidones homologados de 20 L","bidón",1,1,["INF"],1,30,[1,4]],["pilas","Linternas y pilas","lote",1,0,["EST"],1,15,[2,6]],["catre","Catres plegables","ud",0,0,["EST","PAL"],0,45],["gen","Generadores eléctricos portátiles","ud",0,1,["MAQ"],0,900],["bomba","Bombas de achique","ud",0,1,["MAQ"],0,650],["carpa","Carpas de intervención","ud",0,1,["PAL","EST"],0,1200],["vallas","Vallas y conos de balizamiento","lote",0,1,["PAL"],0,60]];
+const AR=id=>ART.find(a=>a[0]===id);
+/* Variantes: nave (m), muelle y puerta peatonal (pared y tramo en m), días de stock de seguridad, semilla */
+const VARS={1:{W:30,H:20,mu:{w:"S",a:4,b:8},pe:{w:"O",a:14,b:15},ds:5,seed:11,loc:"un polígono industrial del sureste de Gran Canaria"},
+ 2:{W:36,H:16,mu:{w:"E",a:2,b:6},pe:{w:"N",a:30,b:31},ds:7,seed:23,loc:"una zona industrial del norte de Gran Canaria"},
+ 3:{W:24,H:24,mu:{w:"N",a:14,b:18},pe:{w:"S",a:2,b:3},ds:4,seed:37,loc:"un polígono industrial del oeste de Gran Canaria"}};
+const PARED={N:"norte",S:"sur",E:"este",O:"oeste"};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const DAT={};function datos(v){if(DAT[v])return DAT[v];const V=VARS[v],r=rng(V.seed),o={};
+ ART.filter(a=>a[6]).forEach(a=>{const[lo,hi]=a[8],d=lo+Math.floor(r()*(hi-lo+1)),p=2+Math.floor(r()*14),ss=d*V.ds,pp=d*p+ss;let f=.55+r()*1.05;if(Math.abs(f-1)<.08)f+=.15;o[a[0]]={d,p,ss,pp,st:Math.max(1,Math.round(pp*f)),val:d*365*a[7]}});
+ const L=Object.keys(o).sort((x,y)=>o[y].val-o[x].val),tot=L.reduce((s,k)=>s+o[k].val,0);let ac=0;L.forEach(k=>{const prev=ac/tot;o[k].abc=prev<.8?"A":prev<.95?"B":"C";ac+=o[k].val});
+ return DAT[v]=o}
+const ROT=["FIFO","FEFO","LIFO"],REV=["Semanal","Mensual","Trimestral","Semestral","Anual"];
+
+/* ---------- estado ---------- */
+const nuevo=()=>({app:APP,v:1,alum:"",var:1+Math.floor(Math.random()*3),nz:0,np:0,z:[],p:[],a:Object.fromEntries(ART.map(r=>[r[0],nA()])),invG:"",invC:"",mEnt:"",mSal:"",mCad:"",fin:""});
+const nA=()=>({z:"",niv:"",cod:"",ss:"",pp:"",ped:"",abc:"",rot:"",rev:""});
+let S=nuevo(),tab="sup",doc=esDoc(),vista="",mio=null,hist=[],entregas=[],tk,modo="sel",tt="REC",selId="",cob=false,drag=null;
+function sanear(o){if(!o||o.app!==APP||!Array.isArray(o.z)||!Array.isArray(o.p))throw Error("El archivo no es de esta actividad.");
+ const n=nuevo(),s={...n,...o};s.var=[1,2,3].includes(+o.var)?+o.var:n.var;
+ s.z=o.z.filter(z=>z&&ZT.some(t=>t[0]===z.t)).map(z=>({id:String(z.id),t:z.t,x:+z.x||0,y:+z.y||0,w:Math.max(.5,+z.w||.5),h:Math.max(.5,+z.h||.5)}));
+ s.p=o.p.filter(p=>p&&(p.t==="ext"||p.t==="sal")).map(p=>p.t==="ext"?{id:String(p.id),t:"ext",x:+p.x||0,y:+p.y||0}:{id:String(p.id),t:"sal",w:PARED[p.w]?p.w:"N",a:+p.a||0});
+ const a={};ART.forEach(r=>{a[r[0]]={...nA(),...(o.a&&o.a[r[0]]||{})};Object.keys(a[r[0]]).forEach(k=>a[r[0]][k]=String(a[r[0]][k]??""))});s.a=a;
+ ["alum","invG","invC","mEnt","mSal","mCad","fin"].forEach(k=>s[k]=String(s[k]??""));s.nz=+o.nz||s.z.length;s.np=+o.np||s.p.length;return s}
+function guardar(){if(!vista)store.set(KEY,S)}
+function snap(){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()}
+function esDoc(){try{return sessionStorage.getItem("doc_ok")==="1"}catch(e){return false}}
+function ponDoc(v){doc=v;try{v?sessionStorage.setItem("doc_ok","1"):sessionStorage.removeItem("doc_ok")}catch(e){}window.VH?.show?.(v)}
+const ro=()=>!!vista;
+const V=()=>VARS[S.var];
+
+/* ---------- geometría ---------- */
+function etq(s){const c={};const m={};s.z.forEach(z=>{c[z.t]=(c[z.t]||0)+1;m[z.id]=z.t+c[z.t]});return m}
+const solapa=(a,b)=>a.x<b.x+b.w-EPS&&b.x<a.x+a.w-EPS&&a.y<b.y+b.h-EPS&&b.y<a.y+a.h-EPS;
+const seg=(a1,a2,b1,b2)=>Math.min(a2,b2)-Math.max(a1,b1);
+function toca(a,b){if(solapa(a,b))return false;const vx=(Math.abs(a.x+a.w-b.x)<EPS||Math.abs(b.x+b.w-a.x)<EPS)&&seg(a.y,a.y+a.h,b.y,b.y+b.h)>EPS,vy=(Math.abs(a.y+a.h-b.y)<EPS||Math.abs(b.y+b.h-a.y)<EPS)&&seg(a.x,a.x+a.w,b.x,b.x+b.w)>EPS;return vx||vy}
+function enPared(z,w,v){return w==="N"?z.y<EPS:w==="S"?Math.abs(z.y+z.h-v.H)<EPS:w==="O"?z.x<EPS:Math.abs(z.x+z.w-v.W)<EPS}
+function tramo(z,w){return w==="N"||w==="S"?[z.x,z.x+z.w]:[z.y,z.y+z.h]}
+const tocaHueco=(z,h,v)=>enPared(z,h.w,v)&&seg(...tramo(z,h.w),h.a,h.b)>EPS;
+const fuera=(z,v)=>z.x<-EPS||z.y<-EPS||z.x+z.w>v.W+EPS||z.y+z.h>v.H+EPS;
+function ptoHueco(h,v){const m=(h.a+h.b)/2;return h.w==="N"?[m,0]:h.w==="S"?[m,v.H]:h.w==="O"?[0,m]:[v.W,m]}
+const salSeg=p=>({w:p.w,a:p.a,b:p.a+1});
+function sinCob(s){const v=VARS[s.var],E=s.p.filter(p=>p.t==="ext"),L=[];for(let x=.25;x<v.W;x+=.5)for(let y=.25;y<v.H;y+=.5){if(!E.some(e=>Math.hypot(e.x-x,e.y-y)<=EXT_R))L.push([x,y])}return {L,tot:(v.W*2)*(v.H*2)}}
+
+/* ---------- comprobación ---------- */
+function revisar(s=S){const v=VARS[s.var],D=datos(s.var),E=etq(s),L=[],add=(k,c,m,ir="")=>L.push({k,c,m,ir}),Z=s.z,byT=t=>Z.filter(z=>z.t===t),nm=z=>E[z.id]+" ("+zt(z.t)[1].toLowerCase()+")",x={},fc=[],f1=[],f2=[],f3=[],f4=[],f5=[],falta=(c,q,A,pre)=>{if(A.length)add("a",c,A.length===1?`${A[0][1]}: falta ${q}.`:`Falta ${q} en ${A.length} artículos (${A.slice(0,3).map(a=>a[1].split(" (")[0].toLowerCase()).join(", ")}${A.length>3?"…":""}).`,pre+A[0][0])};
+ /* 0 distribución */
+ const ob=ZT.filter(t=>t[3]),falt=ob.filter(t=>!byT(t[0]).length);falt.forEach(t=>add("e",0,`Falta la zona obligatoria «${t[1]}».`,"pla"));x.req=(ob.length-falt.length)/ob.length;
+ let sol=0;for(let i=0;i<Z.length;i++)for(let j=i+1;j<Z.length;j++)if(solapa(Z[i],Z[j])){sol++;add("e",0,`${E[Z[i].id]} y ${E[Z[j].id]} se solapan.`,"z"+Z[i].id)}x.sol=sol;
+ const fu=Z.filter(z=>fuera(z,v));fu.forEach(z=>add("e",0,`${nm(z)} se sale de la nave.`,"z"+z.id));x.fu=fu.length;
+ const rec=byT("REC");x.rec=rec.some(z=>tocaHueco(z,v.mu,v));if(rec.length&&!x.rec)add("e",0,"La recepción no está junto al muelle de carga.","z"+rec[0].id);
+ const exp=byT("EXP");x.exp=exp.some(z=>tocaHueco(z,v.mu,v)||rec.some(r=>toca(z,r)));if(exp.length&&!x.exp)add("e",0,"La expedición no está junto al muelle ni al lado de la recepción.","z"+exp[0].id);
+ const alm=Z.filter(z=>ALMAC.includes(z.t)),acc=alm.filter(z=>Z.some(o=>o!==z&&["PAS","REC","EXP"].includes(o.t)&&toca(z,o)));alm.filter(z=>!acc.includes(z)).forEach(z=>add("e",0,`${nm(z)} no tiene acceso desde un pasillo, la recepción o la expedición.`,"z"+z.id));x.acc=alm.length?acc.length/alm.length:0;
+ const area=Z.reduce((a,z)=>a+z.w*z.h,0)/(v.W*v.H);x.area=area;if(Z.length&&area<.5)add("a",0,`Las zonas solo ocupan el ${fmt(area*100,0)} % de la nave. Aprovecha mejor el espacio.`,"pla");
+ Z.filter(z=>z.w*z.h<1).forEach(z=>add("a",0,`${nm(z)} mide menos de 1 m².`,"z"+z.id));
+ /* 1 ubicación */
+ const zid=id=>Z.find(z=>z.id===id),asig=ART.filter(a=>zid(s.a[a[0]].z));x.asig=asig.length/ART.length;ART.filter(a=>!zid(s.a[a[0]].z)).forEach(a=>add("e",1,`${a[1]}: no tiene zona asignada.`,"a"+a[0]));
+ const okZ=asig.filter(a=>a[5].includes(zid(s.a[a[0]].z).t));asig.filter(a=>!okZ.includes(a)).forEach(a=>add("e",1,`${a[1]}: la zona elegida no es la adecuada para este material.`,"a"+a[0]));x.zona=okZ.length/ART.length;
+ const pes=ART.filter(a=>a[4]),pesOk=pes.filter(a=>["S","B"].includes(s.a[a[0]].niv));pes.filter(a=>s.a[a[0]].niv&&!pesOk.includes(a)).forEach(a=>add("e",1,`${a[1]}: es pesado y está en un nivel alto.`,"a"+a[0]));falta(1,"el nivel",ART.filter(a=>!s.a[a[0]].niv),"a");x.pes=pesOk.length/pes.length;
+ let cOk=0;const cods={};ART.forEach(a=>{const r=s.a[a[0]],c=r.cod.trim().toUpperCase(),m=/^([A-Z]{3}\d+)-(\d{2})-([SBMA])$/.exec(c);if(!c){fc.push(a);return}cods[c]=(cods[c]||0)+1;
+  if(!m)add("e",1,`${a[1]}: el código «${c}» no sigue el formato ZONA-MÓDULO-NIVEL.`,"a"+a[0]);else if(!zid(r.z)||m[1]!==E[r.z])add("e",1,`${a[1]}: el código no coincide con la zona elegida.`,"a"+a[0]);else if(m[3]!==r.niv)add("e",1,`${a[1]}: la letra de nivel del código no coincide con el nivel elegido.`,"a"+a[0]);else cOk++});
+ falta(1,"el código de ubicación",fc,"a");Object.entries(cods).filter(([c,n])=>n>1&&!/-S$/.test(c)).forEach(([c])=>add("a",1,`El código ${c} se repite en varios artículos de una estantería.`,"ubi"));x.cod=cOk/ART.length;
+ const mu=ptoHueco(v.mu,v),dz=a=>{const z=zid(s.a[a[0]].z);return z?Math.hypot(z.x+z.w/2-mu[0],z.y+z.h/2-mu[1]):NaN},cons=ART.filter(a=>a[6]),dA=cons.filter(a=>D[a[0]].abc==="A").map(dz).filter(isFinite),dC=cons.filter(a=>D[a[0]].abc==="C").map(dz).filter(isFinite),avg=q=>q.reduce((p,c)=>p+c,0)/q.length;
+ x.abcN=dA.length&&dC.length?avg(dA)<=avg(dC):false;if(dA.length&&dC.length&&!x.abcN)add("a",1,"Los consumibles de clase A están, de media, más lejos del muelle que los de clase C. Acerca a la salida los que más pesan en el consumo.","ubi");
+ /* 2 seguridad */
+ const EX=s.p.filter(p=>p.t==="ext"),SA=s.p.filter(p=>p.t==="sal"),cv=sinCob(s);x.cob=EX.length?1-cv.L.length/cv.tot:0;if(!EX.length)add("e",2,"No has colocado ningún extintor.","pla");else if(cv.L.length)add("e",2,`Hay puntos de la nave a más de 15 m de un extintor (${fmt(cv.L.length/cv.tot*100,0)} % de la superficie).`,"pla");
+ const inf=byT("INF");x.extI=inf.length&&inf.some(z=>EX.some(e=>e.x>=z.x-2&&e.x<=z.x+z.w+2&&e.y>=z.y-2&&e.y<=z.y+z.h+2));if(inf.length&&!x.extI)add("e",2,"No hay un extintor dentro o al lado (a 2 m o menos) de la zona de inflamables.","z"+inf[0].id);
+ const sal=[{...v.pe,fija:1},...SA.map(salSeg)],paredes=new Set(sal.map(q=>q.w));x.sal=sal.length>=2&&paredes.size>=2;if(!x.sal)add("e",2,"Hacen falta al menos dos salidas para personas en paredes distintas (cuenta la puerta peatonal).","pla");
+ const bloq=sal.filter(q=>Z.some(z=>!["PAS","REC","EXP","OFI"].includes(z.t)&&tocaHueco(z,q,v)));bloq.forEach(q=>add("e",2,`${q.fija?"La puerta peatonal":"Una salida de emergencia de la pared "+PARED[q.w]} queda tapada por una zona de almacenaje.`,"pla"));x.bloq=!bloq.length;
+ const pas=byT("PAS"),pOk=pas.filter(z=>Math.min(z.w,z.h)>=1-EPS);pas.filter(z=>!pOk.includes(z)).forEach(z=>add("e",2,`${E[z.id]} mide menos de 1 m de ancho.`,"z"+z.id));x.pas=pas.length?pOk.length/pas.length:0;
+ const ext=["N","S","E","O"];x.infP=inf.length&&inf.every(z=>ext.some(w=>enPared(z,w,v)));if(inf.length&&!x.infP)add("e",2,"La zona de inflamables no está junto a una pared exterior.","z"+inf[0].id);
+ x.infS=inf.length&&inf.every(z=>!Z.some(o=>o!==z&&o.t!=="PAS"&&(toca(z,o)||solapa(z,o))));if(inf.length&&!x.infS)add("e",2,"La zona de inflamables está pegada a otras zonas. Sepárala con un pasillo o un espacio libre.","z"+inf[0].id);
+ if(inf.some(z=>tocaHueco(z,v.mu,v)||tocaHueco(z,v.pe,v)))add("a",2,"La zona de inflamables está junto a una puerta de paso.","z"+inf[0].id);
+ /* 3 stocks */
+ const ok1=(u,t)=>{const n=num(u);return isFinite(n)&&Math.abs(n-t)<=1};let ss=0,pp=0,pe=0,ab=0;cons.forEach(a=>{const r=s.a[a[0]],d=D[a[0]];
+  if(r.ss===""){f1.push(a)}else if(ok1(r.ss,d.ss))ss++;else add("e",3,`${a[1]}: el stock de seguridad no cuadra con la fórmula.`,"s"+a[0]);
+  if(r.pp===""){f2.push(a)}else if(ok1(r.pp,d.pp))pp++;else add("e",3,`${a[1]}: el punto de pedido no cuadra con la fórmula.`,"s"+a[0]);
+  if(r.ped){if((r.ped==="Sí")===(d.st<=d.pp))pe++;else add("e",3,`${a[1]}: revisa si hay que pedir con el stock actual.`,"s"+a[0])}
+  if(r.abc){if(r.abc===d.abc)ab++;else add("e",3,`${a[1]}: la clase ABC no es correcta.`,"b"+a[0])}else f3.push(a)});falta(3,"el stock de seguridad",f1,"s");falta(3,"el punto de pedido",f2,"s");falta(3,"la clase ABC",f3,"b");
+ x.ss=ss/cons.length;x.pp=pp/cons.length;x.ped=pe/cons.length;x.abc=ab/cons.length;
+ /* 4 caducidades e inventario */
+ let rt=0,rv=0;const cad=ART.filter(a=>a[3]);ART.forEach(a=>{const r=s.a[a[0]];if(!r.rot){f4.push(a);return}if(r.rot===(a[3]?"FEFO":"FIFO"))rt++;else add("e",4,`${a[1]}: el método de salida no es el adecuado.`,"r"+a[0])});
+ cad.forEach(a=>{const r=s.a[a[0]];if(!r.rev)f5.push(a);else if(["Semestral","Anual"].includes(r.rev)){rv+=.5;add("a",4,`${a[1]}: la revisión de caducidad está muy espaciada.`,"r"+a[0])}else rv++});
+ falta(4,"el método de salida",f4,"r");falta(4,"la revisión de caducidad",f5,"r");x.rot=rt/ART.length;x.rev=rv/cad.length;x.inv=(s.invG&&s.invG!=="Solo cuando falta algo"?.5:0)+(s.invC&&s.invC!=="No se hace"?.5:0);if(!s.invG||!s.invC)add("a",4,"Elige cómo haces el inventario general y el rotativo.","pro");else if(x.inv<1)add("e",4,"El inventario que has elegido no permite tener el catálogo de recursos actualizado.","pro");
+ const mw=[s.mEnt,s.mSal,s.mCad].map(words);x.mem=mw.reduce((p,w)=>p+Math.min(1,w/MEMW),0)/3;x.memT=mw.reduce((p,w)=>p+w,0);["entrada","salida","control de caducidades"].forEach((n,i)=>{if(mw[i]<MEMW)add("a",4,`El procedimiento de ${n} es muy breve (${pal(mw[i],"palabra","palabras")}; mínimo ${MEMW}).`,"pro")});
+ return {L,x,E}}
+const RUB=[["dist","Distribución en planta: zonas obligatorias, flujo recepción, almacenaje y expedición, y acceso por pasillos",2,"RA1 e"],["ubic","Ubicación del material según su tipo, peso, rotación y prioridad de salida, con código de ubicación",2,"RA1 b, e"],["seg","Seguridad del almacén: extintores, salidas, pasillos e inflamables aislados",2,"RA1 e"],["stock","Gestión de stocks: stock de seguridad, punto de pedido, decisión de pedido y clasificación ABC",2,"RA1 e · RA4 g"],["cad","Rotación, control de caducidades, inventario y procedimientos de entrada y salida",2,"RA4 f, g"]];
+const FR=[0,.5,.75,1],NIV=["No presenta (0)","Insuficiente (50 %)","Básico (75 %)","Completo (100 %)"];
+const lvl=f=>f<.1?0:f<.6?1:f<.85?2:3;
+function evaluar(s){const R=revisar(s),x=R.x,cl=v=>Math.max(0,Math.min(1,v)),hay=s.z.length>0;
+ const f=[hay?cl(.4*x.req+.15*x.rec+.15*x.exp+.3*x.acc-.1*(x.sol+x.fu)-(x.area<.5?.1:0)):0,
+  cl(.45*x.zona+.15*x.pes+.25*x.cod+.15*x.abcN),
+  hay?cl(.35*x.cob+.1*x.extI+.1*x.sal+.1*x.bloq+.15*x.pas+.1*x.infP+.1*x.infS):0,
+  cl(.25*x.ss+.35*x.pp+.15*x.ped+.25*x.abc),
+  cl(.3*x.rot+.15*x.rev+.15*x.inv+.4*x.mem)];
+ const C=RUB.map(([k,n,p,ra],i)=>({k,n,p,ra,f:f[i],l:lvl(f[i])}));const cond=[];
+ if(x.req<1)cond.push("Están todas las zonas obligatorias");if(x.asig<1)cond.push("Todos los artículos tienen zona asignada");if(x.sol||x.fu)cond.push("Ninguna zona se solapa ni se sale de la nave");if(x.memT<MEMT)cond.push(`Procedimientos escritos (${MEMT} palabras o más en total)`);
+ const suma=Math.round(C.reduce((a,c)=>a+c.p*FR[c.l],0)*100)/100,nota=cond.length?Math.min(suma,4.9):suma;return {R,C,cond,suma,nota,apto:nota>=5}}
+const FUE=["has organizado la nave con todas las zonas y un flujo claro desde el muelle","has ubicado el material en zonas adecuadas, con lo pesado abajo y códigos de ubicación correctos","has cuidado la seguridad del almacén con extintores, salidas libres y los inflamables aislados","has calculado bien el stock de seguridad, el punto de pedido y la clasificación ABC","has aplicado la rotación adecuada y has explicado con detalle cómo entra, sale y se controla el material"];
+const MEJ=["revisa que estén todas las zonas obligatorias, que la recepción y la expedición queden junto al muelle y que cada zona de almacenaje tenga acceso desde un pasillo","comprueba que cada artículo esté en la zona que le corresponde, que lo pesado vaya en el suelo o en el nivel bajo, que lo que más sale quede cerca del muelle y que el código siga el formato ZONA-MÓDULO-NIVEL","asegúrate de que todo el almacén tenga un extintor a menos de 15 m, de que haya dos salidas libres en paredes distintas, de que los pasillos midan al menos 1 m y de que los inflamables estén aislados junto a una pared exterior","repasa las fórmulas del stock de seguridad y del punto de pedido, compara el punto de pedido con el stock actual para decidir si pides y ordena los consumibles por su valor anual para la clasificación ABC","aplica FEFO a todo lo que caduca, fija revisiones de caducidad frecuentes, elige un inventario que mantenga el catálogo actualizado y desarrolla los procedimientos de entrada, salida y caducidades"];
+function comentario(E,s){const f=E.C.filter(c=>c.l===3).map(c=>FUE[RUB.findIndex(r=>r[0]===c.k)]),m=[...E.C].filter(c=>c.l<3).sort((a,b)=>a.l-b.l).map(c=>MEJ[RUB.findIndex(r=>r[0]===c.k)]);
+ let t=`${s.alum?s.alum.split(" ")[0]+", h":"H"}as diseñado tu almacén y tu sistema de gestión, y tu trabajo es ${E.apto?"APTO":"NO APTO"}. `;
+ if(f.length)t+=`Destaca que ${f.join("; ")}. `;if(m.length)t+=`Para dar el salto, ${m.join("; además, ")}. `;if(E.cond.length)t+=`Para el APTO te faltó cumplir esto: ${E.cond.map(c=>c.charAt(0).toLowerCase()+c.slice(1)).join("; ")}. `;
+ t+=E.apto?"Con estos ajustes tu almacén estaría listo para responder a una emergencia real.":"Tienes la base: aplica estas mejoras y lo dominarás.";return t}
+
+/* ---------- plano (SVG) ---------- */
+function planSVG(s,o={}){const v=VARS[s.var],E=etq(s),M=1.8,W=v.W+2*M,H=v.H+2*M,R=revisar(s),bad=new Set(R.L.filter(z=>z.k==="e"&&z.ir[0]==="z").map(z=>z.ir.slice(1)));
+ let g=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-M} ${-M} ${W} ${H}" ${o.px?`width="${W*o.px}" height="${H*o.px}"`:""} font-family="Arial, sans-serif"><rect x="${-M}" y="${-M}" width="${W}" height="${H}" fill="#fff"/>`;
+ g+=`<rect x="0" y="0" width="${v.W}" height="${v.H}" fill="#F7F8FA"/>`;
+ for(let i=0;i<=v.W;i++)g+=`<line x1="${i}" y1="0" x2="${i}" y2="${v.H}" stroke="${i%5?"#E3E7EE":"#C9D0DB"}" stroke-width="${i%5?.03:.05}"/>`;
+ for(let j=0;j<=v.H;j++)g+=`<line x1="0" y1="${j}" x2="${v.W}" y2="${j}" stroke="${j%5?"#E3E7EE":"#C9D0DB"}" stroke-width="${j%5?.03:.05}"/>`;
+ if(o.cob){sinCob(s).L.forEach(([x,y])=>g+=`<rect x="${x-.25}" y="${y-.25}" width=".5" height=".5" fill="#B3261E" fill-opacity=".28"/>`)}
+ s.z.forEach(z=>{const[t,n,c]=zt(z.t),sel=o.sel===z.id,fs=Math.max(.35,Math.min(.75,Math.min(z.w,z.h)/3.2));g+=`<g data-z="${z.id}"><rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" fill="${c}" fill-opacity="${z.t==="PAS"?.18:.32}" stroke="${bad.has(z.id)?"#B3261E":c}" stroke-width="${sel?.18:.08}" ${sel?'stroke-dasharray=".4 .25"':""}/><text x="${z.x+z.w/2}" y="${z.y+z.h/2}" font-size="${fs}" text-anchor="middle" dominant-baseline="middle" fill="#142033" font-weight="700">${E[z.id]}</text>${(()=>{const sub=n.split(" (")[0];return z.h>=2.2&&sub.length*fs*.62*.56<z.w-.4})()?`<text x="${z.x+z.w/2}" y="${z.y+z.h/2+fs*1.05}" font-size="${fs*.62}" text-anchor="middle" dominant-baseline="middle" fill="#142033">${esc(n.split(" (")[0])}</text>`:""}${fmt(z.w)!==""?`<text x="${z.x+.15}" y="${z.y+z.h-.18}" font-size=".32" fill="#33415A">${fmt(z.w)} × ${fmt(z.h)} m</text>`:""}${bad.has(z.id)?`<text x="${z.x+z.w-.2}" y="${z.y+.55}" font-size=".55" text-anchor="end" fill="#B3261E" font-weight="700">!</text>`:""}${sel?`<rect data-h="${z.id}" x="${z.x+z.w-.45}" y="${z.y+z.h-.45}" width=".7" height=".7" fill="#C9561A" stroke="#fff" stroke-width=".06"/>`:""}</g>`});
+ g+=`<rect x="0" y="0" width="${v.W}" height="${v.H}" fill="none" stroke="#142033" stroke-width=".25"/>`;
+ const hueco=(h,col,txt)=>{const[a,b]=[h.a,h.b];let r;if(h.w==="N")r=[a,-.2,b-a,.4];else if(h.w==="S")r=[a,v.H-.2,b-a,.4];else if(h.w==="O")r=[-.2,a,.4,b-a];else r=[v.W-.2,a,.4,b-a];const[tx,ty]=h.w==="N"?[(a+b)/2,-.75]:h.w==="S"?[(a+b)/2,v.H+1.05]:h.w==="O"?[-.6,(a+b)/2]:[v.W+.6,(a+b)/2],rot=h.w==="O"||h.w==="E"?` transform="rotate(-90 ${tx} ${ty})"`:"";return `<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" fill="${col}"/><text x="${tx}" y="${ty}" font-size=".5" text-anchor="middle" dominant-baseline="middle" fill="${col}" font-weight="700"${rot}>${txt}</text>`};
+ g+=hueco(v.mu,"#C9561A","Muelle de carga")+hueco(v.pe,"#2F7D4F","Puerta peatonal");
+ s.p.filter(p=>p.t==="sal").forEach(p=>{g+=`<g data-p="${p.id}">${hueco(salSeg(p),"#1B8A3A","SE")}</g>`});
+ s.p.filter(p=>p.t==="ext").forEach(p=>{g+=`<g data-p="${p.id}"><circle cx="${p.x}" cy="${p.y}" r=".42" fill="#B3261E" stroke="#fff" stroke-width=".07"/><text x="${p.x}" y="${p.y+.02}" font-size=".45" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-weight="700">E</text></g>`});
+ g+=`<text x="${v.W}" y="${v.H+1.3}" font-size=".42" text-anchor="end" fill="#556275">Nave de ${v.W} × ${v.H} m · cuadrícula de 1 m · N arriba</text>`;
+ return g+"</svg>"}
+
+/* ---------- vistas ---------- */
+const AYUDA={
+ act:["La actividad","<p>Vas a diseñar, como gestor de recursos, el almacén donde se guardará el material de emergencias y protección civil de un municipio, y el sistema para gestionarlo: dónde va cada cosa, cuánto hay que tener, cuándo pedir y cómo se controla lo que caduca.</p><p>Trabaja los criterios de evaluación <b>RA1 b y e</b> y <b>RA4 f y g</b> del módulo de Gestión de recursos.</p>"],
+ nom:["Nombre y apellidos","<p>Escríbelo completo. Sale en el informe y tu profesor lo usa para identificar tu entrega.</p>"],
+ sit:["Situación","<p>Lee bien los datos de tu nave. Cada alumno puede tener una nave distinta, con otras medidas, otras puertas y otros consumos.</p>"],
+ pasos:["Cómo hacerlo","<p>Sigue los apartados en orden. Puedes volver atrás cuando quieras: todo se guarda solo en este navegador. Para seguir en otro ordenador, guarda el .json.</p>"],
+ nave:["Datos de la nave","<p>La nave está vacía: no tiene tabiques. Tú decides dónde va cada zona. Las puertas no se pueden mover.</p>"],
+ mat:["Material","<p>Los <b>consumibles</b> se gastan y hay que reponerlos: para ellos calcularás el stock de seguridad y el punto de pedido. Los <b>equipos inventariables</b> no se gastan: se controlan con el inventario.</p>"],
+ plano:["El plano","<p>Cada cuadro de la cuadrícula es 1 m. Las zonas se ajustan cada 0,5 m.</p><p>Una zona con borde rojo y un signo <b>!</b> tiene algún error. Lo verás explicado en «Comprobación».</p>"],
+ herr:["Herramientas","<dl><dt>Seleccionar y mover</dt><dd>Pulsa una zona para elegirla y arrástrala. El cuadrado naranja de la esquina cambia su tamaño. También puedes escribir las medidas en el recuadro de la derecha.</dd><dt>Extintor</dt><dd>Pulsa donde quieras colocarlo.</dd><dt>Salida de emergencia</dt><dd>Pulsa cerca de una pared: se coloca una salida de 1 m en esa pared.</dd><dt>Borrar</dt><dd>Pulsa una zona, un extintor o una salida para quitarlo.</dd></dl><p>Con una zona elegida, las flechas del teclado la mueven y la tecla Supr la quita.</p>"],
+ zonas:["Zonas del almacén","<dl><dt>Recepción</dt><dd>Donde se descarga y se comprueba lo que llega.</dd><dt>Expedición</dt><dd>Donde se prepara el material que sale hacia una emergencia.</dd><dt>Estanterías</dt><dd>Material en cajas o piezas sueltas, por niveles.</dd><dt>Bloque</dt><dd>Palés apilados en el suelo.</dd><dt>Alimentación, sanitario, maquinaria, inflamables</dt><dd>Material que necesita su propio espacio.</dd><dt>Cuarentena</dt><dd>Lo averiado, caducado o pendiente de revisar, apartado del resto.</dd><dt>Pasillo</dt><dd>Para circular y llegar a cada zona.</dd></dl><p>Las marcadas con * son obligatorias.</p>"],
+ cob:["Alcance de los extintores","<p>Marca en rojo los puntos de la nave que quedan a más de 15 m en línea recta de un extintor. Úsalo para comprobar tu distribución.</p>"],
+ ubic:["Ubicación","<p>Piensa en qué necesita cada material: lo que caduca o es sanitario va en su zona, lo pesado abajo y lo que más sale, cerca del muelle.</p>"],
+ cod:["Código de ubicación","<p>Formato <b>ZONA-MÓDULO-NIVEL</b>:</p><dl><dt>ZONA</dt><dd>La etiqueta de la zona en el plano, por ejemplo EST1 o PAL2.</dd><dt>MÓDULO</dt><dd>Dos cifras: el número de estantería o de fila de palés (01, 02…).</dd><dt>NIVEL</dt><dd>S suelo, B bajo, M medio o A alto.</dd></dl><p>Ejemplo: <b>EST1-03-M</b> es la zona EST1, módulo 3, nivel medio.</p>"],
+ niv:["Nivel","<p>El suelo y el nivel bajo son para lo pesado o voluminoso. Lo ligero puede ir arriba.</p>"],
+ ss:["Stock de seguridad","<p>Es la cantidad mínima que guardas para cubrir retrasos o picos de consumo.</p><p><b>Stock de seguridad = consumo diario × días de seguridad</b></p><p>Los días de seguridad los fija el servicio y los tienes en el recuadro de arriba.</p>"],
+ pp:["Punto de pedido","<p>Es el nivel de stock en el que hay que hacer el pedido para que llegue antes de quedarte sin material.</p><p><b>Punto de pedido = consumo diario × plazo de entrega + stock de seguridad</b></p>"],
+ ped:["¿Hay que pedir?","<p>Compara el stock actual con el punto de pedido. Si el stock actual es igual o menor que el punto de pedido, hay que pedir ya.</p>"],
+ abc:["Clasificación ABC","<p>Ordena los consumibles por su <b>valor anual</b> = consumo diario × 365 × precio, de mayor a menor, y suma el porcentaje que representa cada uno.</p><dl><dt>A</dt><dd>Los primeros, hasta llegar al 80 % del valor total (si un artículo empieza por debajo del 80 %, es A).</dd><dt>B</dt><dd>Los siguientes, hasta el 95 %.</dd><dt>C</dt><dd>El resto.</dd></dl><p>Los de clase A se vigilan más y conviene tenerlos a mano.</p>"],
+ rot:["Método de salida","<dl><dt>FIFO</dt><dd>Primero en entrar, primero en salir.</dd><dt>FEFO</dt><dd>Primero en caducar, primero en salir.</dd><dt>LIFO</dt><dd>Último en entrar, primero en salir.</dd></dl><p>Elige el que evita que el material se quede viejo o caduque en el almacén.</p>"],
+ rev:["Revisión de caducidad","<p>Cada cuánto compruebas las fechas de lo que caduca para retirarlo a cuarentena y reponerlo a tiempo.</p>"],
+ inv:["Inventario","<p>El <b>general</b> cuenta todo el almacén. El <b>rotativo o cíclico</b> cuenta una parte cada vez, para que el catálogo de recursos esté siempre al día sin cerrar el almacén.</p>"],
+ mem:["Procedimientos","<p>Explica los pasos como si se los contaras a un voluntario nuevo: quién lo hace, qué comprueba, qué registra y dónde lo coloca. Escribe al menos 40 palabras en cada uno.</p>"],
+ chk:["Comprobación","<p>Ves si tu trabajo es APTO o NO APTO y qué apartados debes revisar. Pulsa un error para ir a él. Cuando lo tengas listo, guarda el informe en PDF y entrégalo en el Campus.</p>"],
+ doc:["Perfil docente","<p>Carga los PDF o .json del alumnado. La herramienta propone el nivel de cada criterio; puedes cambiarlo, desactivar las condiciones del APTO y editar el comentario. Todo se guarda en este navegador.</p><p>Referencias usadas en las comprobaciones: pasillos de 1 m como mínimo (RD 486/1997, anexo I); un extintor cada 15 m de recorrido (CTE DB-SI 4; contrástalo con el RSCIEI vigente, RD 164/2025). La distancia se mide en línea recta. Salidas en dos paredes, inflamables aislados junto a pared exterior y extintor junto a ellos: criterios de la actividad, no cálculo normativo (para combustibles, ver RD 656/2017, APQ).</p>"]};
+function ay(k){return `<button type="button" class="ay" data-ay="${k}" aria-label="Ayuda: ${esc(AYUDA[k][0])}">i</button>`}
+function vSup(){const v=V(),D=datos(S.var);$("#alum").value=S.alum;$("#alum").disabled=ro();
+ $("#sitT").innerHTML=`<p>El Ayuntamiento ha cedido a la Agrupación de Voluntarios de Protección Civil una <b>nave diáfana de ${v.W} × ${v.H} m</b> en ${v.loc}. Hoy el material de emergencias está repartido en varios locales y nadie sabe con certeza qué hay ni en qué estado.</p><p>Como Técnico Superior en Coordinación de Emergencias y Protección Civil, te encargan <b>diseñar el almacén y su sistema de gestión</b>, de forma que el material pueda salir rápido y en buen estado cuando haya una emergencia.</p><p class="muted">Tu nave es la <span class="var">variante ${S.var}</span>.</p>`;
+ $("#naveT").innerHTML=`<table class="datT"><tr><th>Medidas</th><td>${v.W} m × ${v.H} m (${v.W*v.H} m²), sin tabiques, altura suficiente para estanterías de 4 niveles</td></tr><tr><th>Muelle de carga</th><td>Pared ${PARED[v.mu.w]}, de ${v.mu.a} a ${v.mu.b} m (${v.mu.b-v.mu.a} m de ancho)</td></tr><tr><th>Puerta peatonal</th><td>Pared ${PARED[v.pe.w]}, de ${v.pe.a} a ${v.pe.b} m</td></tr><tr><th>Días de seguridad</th><td>${v.ds} días de consumo</td></tr></table><p class="muted cnt">Los tramos se miden desde la esquina noroeste: en las paredes norte y sur, de oeste a este; en las paredes este y oeste, de norte a sur.</p>`;
+ $("#matT").innerHTML=`<table class="datT"><tr><th>Artículo</th><th>Unidad</th><th>Tipo</th><th>¿Caduca?</th><th>¿Pesado o voluminoso?</th></tr>${ART.map(a=>`<tr><td>${esc(a[1])}</td><td>${a[2]}</td><td>${a[6]?"Consumible":"Equipo inventariable"}</td><td>${a[3]?"Sí":"No"}</td><td>${a[4]?"Sí":"No"}</td></tr>`).join("")}</table>`;
+ $("#varSel").value=S.var}
+function vPla(){$("#lienzo").innerHTML=planSVG(S,{sel:selId,cob});$("#verCob").checked=cob;
+ $$("#modos button").forEach(b=>b.setAttribute("aria-pressed",String(modo===b.dataset.modo)));
+ $("#pal").innerHTML=ZT.map(t=>`<button type="button" data-tt="${t[0]}" style="--c:${t[2]}" aria-pressed="${modo==="zona"&&tt===t[0]}" class="${t[3]?"ob":""}"><i></i>${esc(t[1].split(" (")[0])}</button>`).join("");
+ $("#ley").innerHTML=`<span><i style="--c:#C9561A"></i>Muelle de carga</span><span><i style="--c:#2F7D4F"></i>Puerta peatonal</span><span><i style="--c:#1B8A3A"></i>SE salida de emergencia</span><span><i style="--c:#B3261E"></i>E extintor</span>`;
+ const E=etq(S),z=S.z.find(q=>q.id===selId),dis=ro()?"disabled":"";
+ $("#selP").innerHTML=z?`<b>${E[z.id]} · ${esc(zt(z.t)[1])}</b><label class="f">Tipo<select data-zk="t" ${dis}>${ZT.map(t=>`<option value="${t[0]}" ${t[0]===z.t?"selected":""}>${esc(t[1])}</option>`).join("")}</select></label><div class="g2">${[["x","Desde el oeste (m)"],["y","Desde el norte (m)"],["w","Ancho este-oeste (m)"],["h","Largo norte-sur (m)"]].map(([k,n])=>`<label class="f"><span class="cnt">${n}</span><input type="number" step="0.5" min="${k==="w"||k==="h"?.5:0}" data-zk="${k}" value="${z[k]}" ${dis}></label>`).join("")}</div><p class="cnt">${fmt(z.w*z.h)} m²</p><button class="btn warn sm" data-delz="${z.id}" ${dis}>Quitar zona</button>`:`<p class="muted cnt">Elige una zona con «Seleccionar y mover» para ver y cambiar sus medidas.</p>`;
+ const v=V(),A=S.z.reduce((a,q)=>a+q.w*q.h,0);$("#plaInfo").textContent=`${pal(S.z.length,"zona","zonas")} · ${fmt(A)} m² de ${v.W*v.H} · ${pal(S.p.filter(p=>p.t==="ext").length,"extintor","extintores")} · ${pal(S.p.filter(p=>p.t==="sal").length,"salida de emergencia","salidas de emergencia")}`;
+ $("#zonL").innerHTML=S.z.length?`<table class="datT"><tr><th>Etiqueta</th><th>Tipo</th><th>Posición (m)</th><th>Medidas (m)</th><th>Superficie</th><th></th></tr>${S.z.map(q=>`<tr><td><span class="cel" style="--c:${zt(q.t)[2]}"><i></i><b>${E[q.id]}</b></span></td><td>${esc(zt(q.t)[1])}</td><td>${fmt(q.x)} · ${fmt(q.y)}</td><td>${fmt(q.w)} × ${fmt(q.h)}</td><td class="r">${fmt(q.w*q.h)} m²</td><td><button class="btn ghost sm" data-selz="${q.id}">Elegir</button></td></tr>`).join("")}</table>`:`<p class="muted">Todavía no has dibujado ninguna zona.</p>`}
+function vUbi(){const E=etq(S),dis=ro()?"disabled":"",R=revisar(),bad=new Set(R.L.filter(z=>z.k==="e"&&z.c===1).map(z=>z.ir));
+ $("#ubiL").innerHTML=ART.map(a=>{const r=S.a[a[0]];return `<tr id="a${a[0]}" class="${bad.has("a"+a[0])?"err":""}"><td class="n">${esc(a[1])}<br><small class="muted">${a[4]?"Pesado o voluminoso":"Ligero"}${a[3]?" · caduca":""}</small></td><td><select data-a="${a[0]}" data-k="z" ${dis}><option value="">Elige…</option>${S.z.filter(z=>z.t!=="PAS").map(z=>`<option value="${z.id}" ${z.id===r.z?"selected":""}>${E[z.id]} · ${esc(zt(z.t)[1].split(" (")[0])}</option>`).join("")}</select></td><td><select data-a="${a[0]}" data-k="niv" ${dis}><option value="">Elige…</option>${NIVS.map(([k,n])=>`<option value="${k}" ${k===r.niv?"selected":""}>${n}</option>`).join("")}</select></td><td><input class="cod mono" data-a="${a[0]}" data-k="cod" value="${esc(r.cod)}" placeholder="EST1-01-B" maxlength="14" ${dis}></td></tr>`}).join("")}
+function vSto(){const D=datos(S.var),dis=ro()?"disabled":"",R=revisar(),bad=new Set(R.L.filter(z=>z.k==="e").map(z=>z.ir));const cons=ART.filter(a=>a[6]);
+ $("#polT").innerHTML=`<p>Política del servicio: el stock de seguridad cubre <b>${V().ds} días</b> de consumo. Redondea hacia arriba si te sale con decimales.</p>`;
+ $("#stoL").innerHTML=cons.map(a=>{const r=S.a[a[0]],d=D[a[0]];return `<tr id="s${a[0]}" class="${bad.has("s"+a[0])?"err":""}"><td class="n">${esc(a[1])}</td><td class="mono">${d.d}</td><td class="mono">${d.p}</td><td class="mono">${d.st}</td><td><input type="number" min="0" data-a="${a[0]}" data-k="ss" value="${esc(r.ss)}" ${dis}></td><td><input type="number" min="0" data-a="${a[0]}" data-k="pp" value="${esc(r.pp)}" ${dis}></td><td><select data-a="${a[0]}" data-k="ped" ${dis}><option value="">Elige…</option>${["Sí","No"].map(x=>`<option ${x===r.ped?"selected":""}>${x}</option>`).join("")}</select></td></tr>`}).join("");
+ $("#abcL").innerHTML=cons.map(a=>{const r=S.a[a[0]];return `<tr id="b${a[0]}" class="${bad.has("b"+a[0])?"err":""}"><td class="n">${esc(a[1])}</td><td class="mono">${fmt(a[7],2)}</td><td><select data-a="${a[0]}" data-k="abc" ${dis}><option value="">Elige…</option>${["A","B","C"].map(x=>`<option ${x===r.abc?"selected":""}>${x}</option>`).join("")}</select></td></tr>`}).join("");
+ $("#rotL").innerHTML=ART.map(a=>{const r=S.a[a[0]];return `<tr id="r${a[0]}" class="${bad.has("r"+a[0])?"err":""}"><td class="n">${esc(a[1])}</td><td>${a[3]?"Sí":"No"}</td><td><select data-a="${a[0]}" data-k="rot" ${dis}><option value="">Elige…</option>${ROT.map(x=>`<option ${x===r.rot?"selected":""}>${x}</option>`).join("")}</select></td><td>${a[3]?`<select data-a="${a[0]}" data-k="rev" ${dis}><option value="">Elige…</option>${REV.map(x=>`<option ${x===r.rev?"selected":""}>${x}</option>`).join("")}</select>`:`<span class="muted">No caduca</span>`}</td></tr>`}).join("")}
+function vPro(){["invG","invC","mEnt","mSal","mCad"].forEach(k=>{$("#"+k).value=S[k];$("#"+k).disabled=ro()});["mEnt","mSal","mCad"].forEach(k=>$("#"+k+"N").textContent=pal(words(S[k]),"palabra","palabras")+` (mínimo ${MEMW})`)}
+function resumen(R){const e=R.L.filter(z=>z.k==="e"),a=R.L.filter(z=>z.k==="a");return `<p><b>${e.length?pal(e.length,"error","errores"):"Sin errores"}</b> y ${pal(a.length,"aviso","avisos")} para revisar.</p>`+(R.L.length?`<ul class="ers">${R.L.map(z=>`<li class="${z.k}">${z.ir?`<button data-ir="${z.ir}">${esc(z.m)}</button>`:esc(z.m)}</li>`).join("")}</ul>`:"")}
+function vInf(){const E=evaluar(S),rev=[...E.cond.map(c=>"Condición: "+c),...E.C.filter(c=>c.l<3).map(c=>c.n)];
+ $("#chk").innerHTML=`<div class="nota"><p class="apto ${E.apto?"si":"no"}">${E.apto?"APTO":"NO APTO"}</p>${rev.length?`<p><b>Apartados que debes revisar:</b></p><ul>${rev.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"<p>Has completado todos los apartados.</p>"}${doc?`<p><b>Solo docente:</b> nota ${fmt(E.nota,2)} sobre 10.</p>`:""}</div>`+resumen(E.R)}
+function vRub(){const M=["Zonas obligatorias (40 %), recepción junto al muelle (15 %), expedición junto al muelle o a la recepción (15 %) y zonas de almacenaje con acceso (30 %). Resta por solapes, zonas fuera de la nave y si se ocupa menos del 50 %.","Artículo en una zona adecuada (45 %), lo pesado en suelo o nivel bajo (15 %), código ZONA-MÓDULO-NIVEL coherente (25 %) y clase A más cerca del muelle que la C (15 %).","Superficie a 15 m o menos de un extintor (35 %), extintor junto a inflamables (10 %), dos salidas en paredes distintas (10 %) y libres (10 %), pasillos de 1 m o más (15 %), inflamables junto a pared exterior (10 %) y aislados (10 %).","Stock de seguridad (25 %) y punto de pedido (35 %) con margen de 1 unidad, decisión de pedir (15 %) y clase ABC (25 %).","FEFO en lo que caduca y FIFO en lo demás (30 %), revisión de caducidad trimestral o más frecuente (15 %), inventario general y rotativo (15 %) y extensión de los tres procedimientos, 40 palabras cada uno (40 %; no valora la calidad del contenido)."];
+ $("#rubT").innerHTML=`<p class="muted">Cinco criterios de 2 puntos y cuatro niveles (0, 1, 1,5 y 2 puntos). Nivel automático: 0 si no hay nada; Insuficiente por debajo del 60 % de lo que mide; Básico del 60 al 84 %; Completo desde el 85 %.</p><div class="tbl"><table class="rf"><tr><th>Criterio</th><th>RA y CE</th><th>Puntos</th><th>Cómo lo mide la herramienta</th></tr>${RUB.map((r,i)=>`<tr><td>${r[1]}</td><td>${r[3]}</td><td>${fmt(r[2])}</td><td>${M[i]}</td></tr>`).join("")}<tr><td><b>Total</b></td><td></td><td><b>10</b></td><td>Condiciones para el APTO: todas las zonas obligatorias, todos los artículos con zona, ninguna zona solapada ni fuera de la nave y ${MEMT} palabras o más en los procedimientos. Si falta una, nota máxima 4,9.</td></tr></table></div>`}
+const nivDe=e=>e.E.C.map((c,j)=>e.ov&&Number.isInteger(e.ov[j])?e.ov[j]:c.l);
+function evDe(e){const L=nivDe(e),C=e.E.C.map((c,j)=>({...c,l:L[j],pts:c.p*FR[L[j]]})),suma=Math.round(C.reduce((a,c)=>a+c.pts,0)*100)/100;let n=suma;if(e.E.cond.length&&!e.lib)n=Math.min(n,4.9);return {C,suma,nota:n,apto:n>=5,cond:e.lib?[]:e.E.cond}}
+const comDe=e=>e.c||comentario(evDe(e),e.s);
+const okH=v=>`<span class="${v.apto?"si":"no"}"><b>${v.apto?"APTO":"NO APTO"}</b></span>`;
+function vDocente(){vRub();$("#varSel").value=S.var;const ab=new Set($$("#entL details[open]").map(x=>x.id));$("#cpT").disabled=$("#zipE").disabled=$("#csvE").disabled=!entregas.length;
+ if(!entregas.length){$("#entL").innerHTML=`<p class="muted">Todavía no has cargado ninguna entrega.</p>`;return}
+ const Vv=entregas.map(evDe);
+ $("#entL").innerHTML=`<div class="tbl"><table class="rf"><tr><th>Alumno/a</th><th>Estado</th><th>Variante</th><th>Zonas</th><th>Errores</th><th>Avisos</th><th>Nota</th><th>Resultado</th><th></th></tr>${entregas.map((e,i)=>{const L=e.E.R.L;return `<tr><td><b>${esc(e.s.alum||"Sin nombre")}</b><br><small class="muted">${esc(e.f)}</small></td><td>${e.s.fin?"Finalizada":"Borrador"}</td><td>${e.s.var}</td><td>${e.s.z.length}</td><td>${L.filter(z=>z.k==="e").length}</td><td>${L.filter(z=>z.k==="a").length}</td><td><b>${fmt(Vv[i].nota,2)}</b></td><td>${okH(Vv[i])}</td><td><button class="btn sm" data-ve="${i}">Ver evaluación</button></td></tr>`}).join("")}</table></div>
+ <h3>Informes de evaluación</h3>${entregas.map((e,i)=>{const v=Vv[i],L=nivDe(e);return `<details class="eva" id="ev${i}" ${ab.has("ev"+i)?"open":""}><summary><b>${esc(e.s.alum||e.f)}</b><span>${e.s.fin?"Finalizada "+esc(e.s.fin):"Borrador"}</span><span class="nota10">${fmt(v.nota,2)} / 10</span>${okH(v)}</summary><div class="evc">
+  <div class="tbl"><table class="rf"><tr><th>Criterio</th><th>RA y CE</th><th>Nivel</th><th>Puntos</th></tr>${RUB.map(([k,c,p,ra],j)=>`<tr><td>${c}</td><td>${ra}</td><td><select data-nv="${i}.${j}" aria-label="Nivel de ${c}">${NIV.map((x,l)=>`<option value="${l}" ${l===L[j]?"selected":""}>${x}${l===e.E.C[j].l?" (automático)":""}</option>`).join("")}</select></td><td>${fmt(p*FR[L[j]],2)} de ${fmt(p)}</td></tr>`).join("")}</table></div>
+  <div><p><b>Condiciones para el APTO.</b> ${e.E.cond.length?`<span class="no">No se cumple: ${e.E.cond.map(c=>c.charAt(0).toLowerCase()+c.slice(1)).join("; ")}.</span>`:`<span class="si">Se cumplen todas.</span>`} La rúbrica suma ${fmt(v.suma,2)}.</p><label class="chk1"><input type="checkbox" data-lib="${i}" ${e.lib?"":"checked"}> Aplicar las condiciones a la nota (si falta una, máximo 4,9)</label></div>
+  <div><b>Avisos para revisar</b>${e.E.R.L.filter(z=>z.k==="a").length?`<ul class="ers">${e.E.R.L.filter(z=>z.k==="a").map(z=>`<li class="a">${esc(z.m)}</li>`).join("")}</ul>`:`<p class="muted">Nada que revisar.</p>`}</div>
+  <label class="f">Comentario para el alumno<textarea rows="7" data-co="${i}">${esc(comDe(e))}</textarea>${e.c?`<small>Editado a mano: no cambia si modificas los niveles.</small>`:""}</label>
+  <div class="btns"><button class="btn" data-cp="${i}">Copiar comentario</button><button class="btn ghost" data-cn="${i}">Copiar nota</button><button class="btn ghost" data-ep="${i}">Informe de evaluación (PDF)</button><button class="btn ghost" data-pe="${i}">Informe del alumno (PDF)</button><button class="btn ghost" data-ab="${i}">Ver trabajo</button>${e.c||e.ov||e.lib?`<button class="btn ghost" data-re="${i}">Restablecer</button>`:""}<button class="btn warn" data-qe="${i}">Quitar</button></div></div></details>`}).join("")}`}
+async function copia(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove()}toast("Copiado.")}
+const T=s=>String(s??"").replace(/[«»]/g,'"').replace(/[^\x00-\xff]/g,c=>({"–":"-","—":"-","“":'"',"”":'"',"’":"'","…":"...","·":"-","€":"EUR","→":"->","−":"-"}[c]||""));
+function pdfEval(e){const D=new window.jspdf.jsPDF({unit:"mm",format:"a4",compress:true}),W=210,mg=16;let y=0;const s=e.s,v=evDe(e);
+ const cab=()=>{D.setFillColor(31,58,104);D.rect(0,0,W,14,"F");D.setTextColor(255);D.setFont("helvetica","bold");D.setFontSize(12);D.text(T("Informe de evaluación - GE6 AEV6.2 Diseño y gestión de almacén"),mg,9);D.setTextColor(20,32,51);y=24},salto=h=>{if(y+h>282){D.addPage();cab()}},par=(x,b,z=10)=>{D.setFont("helvetica",b?"bold":"normal");D.setFontSize(z);for(const l of D.splitTextToSize(T(x),W-2*mg)){salto(6);D.text(l,mg,y);y+=z*.5}},tit=x=>{y+=4;salto(12);D.setTextColor(31,58,104);par(x,1,12);D.setTextColor(20,32,51);y+=1.5};
+ const tab=(cw,rows)=>rows.forEach((r,ri)=>{D.setFont("helvetica",ri?"normal":"bold");D.setFontSize(9);const ls=r.map((c,i)=>D.splitTextToSize(T(c),cw[i]-2)),h=Math.max(...ls.map(l=>l.length))*4+2;salto(h);let x=mg;ls.forEach((l,i)=>{D.text(l,x,y);x+=cw[i]});y+=h;D.setDrawColor(211,218,228);D.line(mg,y-4.2,W-mg,y-4.2)});
+ cab();par(s.alum||"Sin nombre",1,14);y+=1;par(`Variante ${s.var}. ${pal(s.z.length,"zona","zonas")}. ${s.fin?"Finalizada el "+s.fin:"Borrador"}.`);y+=3;par(`Nota: ${fmt(v.nota,2)} / 10   ${v.apto?"APTO":"NO APTO"}`,1,15);
+ tit("Rúbrica");tab([82,28,40,28],[["Criterio","RA y CE","Nivel","Puntos"],...RUB.map(([k,c,p,ra],i)=>[c,ra,NIV[v.C[i].l],`${fmt(v.C[i].pts,2)} de ${fmt(p)}`])]);y+=1;par(`Suma de la rúbrica: ${fmt(v.suma,2)}. ${e.E.cond.length?"Condiciones para el APTO que no se cumplen: "+e.E.cond.map(c=>c.charAt(0).toLowerCase()+c.slice(1)).join("; ")+(e.lib?" (no aplicadas a la nota)":""):"Se cumplen todas las condiciones para el APTO"}.`,0,9);
+ tit("Comentario");par(comDe(e));
+ const L=e.E.R.L;tit("Comprobación de la herramienta");if(L.length)tab([26,152],[["Tipo","Detalle"],...L.map(z=>[z.k==="e"?"Error":"Aviso",z.m])]);else par("Sin errores ni avisos.");
+ return D.output("blob")}
+const limpio=s=>(s||"sin_nombre").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w]+/g,"_").replace(/^_|_$/g,"")||"sin_nombre";
+const nomE=e=>`evaluacion_GE6_AEV6.2_Almacen_${limpio(e.s.alum||e.f.replace(/\.\w+$/,""))}.pdf`;
+const nomF=e=>`Almacen_GE6_AEV6.2_${limpio(S.alum)}.${e}`;
+let pz=null;const cargaZip=()=>window.JSZip?Promise.resolve():pz||(pz=new Promise((ok,no)=>{const s=document.createElement("script");s.src="../vendor/jszip.min.js";s.onload=ok;s.onerror=()=>{pz=null;no()};document.head.append(s)}));
+async function zipEval(){try{await Promise.all([cargaPdf(),cargaZip()])}catch(x){toast("No se ha podido preparar el ZIP. Comprueba la conexión.");return}const z=new JSZip(),u={};for(const e of entregas){let n=nomE(e);u[n]=(u[n]||0)+1;if(u[n]>1)n=n.replace(".pdf",`_${u[n]}.pdf`);z.file(n,pdfEval(e))}await baja("evaluaciones_GE6_AEV6.2_Almacen.zip",await z.generateAsync({type:"blob"}))}
+function aviso(){const a=$("#aviso");a.hidden=!vista;if(vista)a.innerHTML=`<div><span><b>Trabajo de ${esc(S.alum||"alumno sin nombre")}</b>, en solo lectura.</span><span class="btns"><button class="btn" id="volver">Volver a la lista de entregas</button></span></div>`}
+function pintar(){aviso();document.body.classList.toggle("ro",ro());$("#doc").textContent=doc?"Entregas":"Docente";$("#tb-docente").hidden=!doc;$$(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));$$("main>section").forEach(s=>s.hidden=s.id!=="p-"+tab);
+ ["deshacer","vaciar","abrir"].forEach(id=>{const b=$("#"+id);if(b)b.hidden=ro()});$("#herrW")&&0;({sup:vSup,pla:vPla,ubi:vUbi,sto:vSto,pro:vPro,inf:vInf,docente:vDocente})[tab]()}
+function ir(t){tab=t;pintar();scrollTo(0,0)}
+
+/* ---------- archivos ---------- */
+function toast(m,ms=4200){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tk);tk=setTimeout(()=>t.classList.remove("on"),ms)}
+function dialogo(t,html,bts){return new Promise(r=>{$("#dT").textContent=t;$("#dB").innerHTML=html;$("#dBt").innerHTML=bts.map((b,i)=>`<button class="btn ${b.c||""}" value="${i}">${b.n}</button>`).join("");const d=$("#dlg");d.onclose=()=>r(d.returnValue===""?-1:+d.returnValue);d.returnValue="";d.showModal()})}
+async function baja(nombre,blob){const cl=window.claude;if(cl&&cl.use){const d=await cl.use("downloads");if(!d){toast("Aquí no se pueden guardar archivos. Abre el artefacto en el navegador.");return false}try{await d.save({filename:nombre,data:blob});return true}catch(e){toast(e.code==="declined"?"No se ha guardado el archivo.":"No se ha podido guardar el archivo. Inténtalo de nuevo.");return false}}
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nombre;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);return true}
+const b64=s=>{const u=new TextEncoder().encode(s);let r="";for(let i=0;i<u.length;i+=8192)r+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(r)},de64=s=>new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));
+function lienzo(s,px=24){return new Promise((ok,no)=>{const svg=planSVG(s,{px}),img=new Image(),u=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));img.onload=()=>{const c=document.createElement("canvas");c.width=img.width;c.height=img.height;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0);URL.revokeObjectURL(u);ok(c)};img.onerror=()=>{URL.revokeObjectURL(u);no(Error("img"))};img.src=u})}
+let pjs=null;const carga=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
+const cargaPdf=()=>window.jspdf&&window.jspdf.jsPDF.API.autoTable?Promise.resolve():pjs||(pjs=(window.jspdf?Promise.resolve():carga("../vendor/jspdf.umd.min.js")).then(()=>carga("../vendor/jspdf.plugin.autotable.min.js")).catch(e=>{pjs=null;throw e}));
+async function informe(){if(!S.z.length){toast("Primero dibuja el plano.");return}if(!S.alum.trim()&&!ro()){ir("sup");$("#alum").focus();toast("Escribe tu nombre y apellidos.");return}
+ let f=S.fin;if(!ro()){const r=await dialogo("Guardar el informe","<p>Si das la actividad por finalizada, el informe llevará la fecha y la hora de entrega. Podrás seguir editando y guardar otro.</p>",[{n:"Finalizar y guardar"},{n:"Guardar como borrador",c:"ghost"}]);if(r<0)return;if(r===0){const d=new Date();f=d.toLocaleDateString("es-ES")+" a las "+d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})}else f=""}
+ try{await cargaPdf()}catch(e){toast("No se ha podido preparar el PDF. Comprueba la conexión.");return}
+ const ant=S.fin;S.fin=f;let ok=false;try{ok=await baja(nomF("pdf"),await hazPdf(S))}catch(e){console.error(e);toast("No se ha podido crear el PDF.")}if(!ok)S.fin=ant;else if(!ro()&&f)toast("Actividad finalizada. Entrega el PDF en el Campus.",7000);guardar();if(tab==="inf")vInf()}
+async function hazPdf(s){const D=new window.jspdf.jsPDF({orientation:"landscape",unit:"mm",format:"a4",compress:true}),W=297,H=210,mg=12,E=etq(s),Dt=datos(s.var),v=VARS[s.var];
+ D.setProperties({title:"Diseño de almacén GE6 AEV6.2",author:T(s.alum),subject:"ALMGE6:"+b64(JSON.stringify(s))+":FIN"});
+ const cab=()=>{D.setFillColor(31,58,104);D.rect(0,0,W,18,"F");D.setTextColor(255);D.setFont("helvetica","bold");D.setFontSize(13);D.text(T("Diseño y gestión de almacén de material de emergencias"),mg,8);D.setFont("helvetica","normal");D.setFontSize(9.5);D.text(T(`GE6 · AEV6.2 · ${s.alum||"Sin nombre"} · Variante ${s.var} · ${s.fin?"Entregado el "+s.fin:"Borrador "+new Date().toLocaleDateString("es-ES")}`),mg,14);D.setTextColor(20)};
+ cab();const c=await lienzo(s,22),mw=W-2*mg,mh=H-30,sc=Math.min(mw/c.width,mh/c.height);D.addImage(c.toDataURL("image/jpeg",.92),"JPEG",mg+(mw-c.width*sc)/2,22,c.width*sc,c.height*sc);
+ const st={styles:{fontSize:8.5,cellPadding:1.6,overflow:"linebreak"},headStyles:{fillColor:[31,58,104]},margin:{left:mg,right:mg,top:22}};
+ const tabla=(tit,head,body)=>{D.addPage();cab();D.setFont("helvetica","bold");D.setFontSize(12);D.text(T(tit),mg,27);D.autoTable({...st,startY:30,head:[head.map(T)],body:body.length?body.map(r=>r.map(T)):[["(sin responder)",...head.slice(1).map(()=>"")]]})};
+ const z=id=>s.z.find(q=>q.id===id),sr=x=>x===""?"(sin responder)":x;
+ tabla("Zonas del almacén",["Etiqueta","Tipo","Posición (m desde O y N)","Medidas (m)","Superficie (m²)"],s.z.map(q=>[E[q.id],zt(q.t)[1],`${fmt(q.x)} · ${fmt(q.y)}`,`${fmt(q.w)} × ${fmt(q.h)}`,fmt(q.w*q.h)]).concat([["Extintores",String(s.p.filter(p=>p.t==="ext").length),"","",""],["Salidas de emergencia",s.p.filter(p=>p.t==="sal").map(p=>`pared ${PARED[p.w]} (${fmt(p.a)}-${fmt(p.a+1)} m)`).join("; ")||"ninguna","","",""]]));
+ tabla("Ubicación del material",["Artículo","Zona","Nivel","Código de ubicación"],ART.map(a=>{const r=s.a[a[0]],q=z(r.z);return [a[1],q?E[q.id]+" "+zt(q.t)[1]:"(sin responder)",(NIVS.find(n=>n[0]===r.niv)||["","(sin responder)"])[1],sr(r.cod.toUpperCase())]}));
+ tabla("Stocks, clasificación ABC y caducidades",["Artículo","Consumo/día","Plazo (días)","Stock actual","Stock de seguridad","Punto de pedido","¿Pedir?","ABC","Salida","Revisión de caducidad"],ART.map(a=>{const r=s.a[a[0]],d=Dt[a[0]];return d?[a[1],String(d.d),String(d.p),String(d.st),sr(r.ss),sr(r.pp),sr(r.ped),sr(r.abc),sr(r.rot),a[3]?sr(r.rev):"No caduca"]:[a[1],"-","-","-","-","-","-","-",sr(r.rot),"No caduca"]}));
+ const R=revisar(s);tabla("Inventario, procedimientos y comprobación",["Apartado","Contenido"],[["Inventario general",sr(s.invG)],["Inventario rotativo o cíclico",sr(s.invC)],["Entrada de material",s.mEnt.trim()||"(sin responder)"],["Salida de material",s.mSal.trim()||"(sin responder)"],["Control de caducidades y cuarentena",s.mCad.trim()||"(sin responder)"],...R.L.map(q=>[q.k==="e"?"Error":"Aviso",q.m])]);
+ const n=D.getNumberOfPages();for(let i=1;i<=n;i++){D.setPage(i);D.setFontSize(8);D.setTextColor(110);D.text(`${i} / ${n}`,W-mg,H-5,{align:"right"})}
+ return D.output("blob")}
+async function leer(f){if(/\.pdf$/i.test(f.name)||f.type==="application/pdf"){const t=new TextDecoder("latin1").decode(await f.arrayBuffer()),m=/ALMGE6:([A-Za-z0-9+/=]+):FIN/.exec(t);if(!m)throw Error("El PDF no lo ha generado esta herramienta.");return sanear(JSON.parse(de64(m[1])))}
+ let o;try{o=JSON.parse(await f.text())}catch(e){throw Error("El archivo no se puede leer.")}return sanear(o)}
+function gEnt(){store.set(KENT,entregas.map(e=>({f:e.f,s:e.s,c:e.c||"",ov:e.ov||null,lib:!!e.lib})))}
+function lEnt(){entregas=(store.get(KENT)||[]).map(e=>{try{const s=sanear(e.s);return {f:e.f,s,c:typeof e.c==="string"?e.c:"",ov:Array.isArray(e.ov)&&e.ov.length===RUB.length?e.ov.map(z=>Number.isInteger(z)&&z>=0&&z<4?z:null):null,lib:!!e.lib,E:evaluar(s)}}catch(x){return null}}).filter(Boolean)}
+async function entrarDoc(){if(doc){ir("docente");return}const r=await dialogo("Perfil docente",`<label class="f">Código<input type="password" id="pin" autocomplete="off" inputmode="numeric"></label>`,[{n:"Entrar"},{n:"Cancelar",c:"ghost"}]);if(r!==0)return;const h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("artefactos-26-27:"+$("#pin").value.trim())))].map(z=>z.toString(16).padStart(2,"0")).join("");if(h!==HASH){toast("Código incorrecto.");return}ponDoc(true);lEnt();ir("docente")}
+function verOtro(s){if(!vista)mio=S;S=s;vista="entrega";hist=[];selId=""}
+function volver(){if(!vista)return;S=mio||nuevo();mio=null;vista="";hist=[];selId=""}
+
+/* ---------- edición del plano ---------- */
+const sn=v=>Math.round(v*2)/2;
+function pt(ev){const svg=$("#lienzo svg"),p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return [q.x,q.y]}
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+function hit(x,y){const P=[...S.p].reverse().find(p=>p.t==="ext"?Math.hypot(p.x-x,p.y-y)<.6:(()=>{const v=V(),sg=salSeg(p),[px,py]=ptoHueco(sg,v);return Math.hypot(px-x,py-y)<1})());if(P)return {p:P};const Z=[...S.z].reverse().find(z=>x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h);return Z?{z:Z}:null}
+function nuevoId(k){S[k]++;return (k==="nz"?"z":"p")+S[k]}
+function abajo(ev){if(ro()||tab!=="pla")return;const svg=$("#lienzo svg");if(!svg||!svg.contains(ev.target))return;ev.preventDefault();const[x,y]=pt(ev),v=V();
+ if(modo==="zona"){snap();const x0=cl(sn(x),0,v.W),y0=cl(sn(y),0,v.H),z={id:nuevoId("nz"),t:tt,x:x0,y:y0,w:.5,h:.5};S.z.push(z);selId=z.id;drag={k:"new",z,x0,y0};vPla();return}
+ if(modo==="ext"){if(x<0||y<0||x>v.W||y>v.H)return;snap();const p={id:nuevoId("np"),t:"ext",x:cl(sn(x),.5,v.W-.5),y:cl(sn(y),.5,v.H-.5)};S.p.push(p);guardar();vPla();return}
+ if(modo==="sal"){snap();const d=[["N",Math.abs(y)],["S",Math.abs(y-v.H)],["O",Math.abs(x)],["E",Math.abs(x-v.W)]].sort((a,b)=>a[1]-b[1])[0][0],L=d==="N"||d==="S"?v.W:v.H,along=d==="N"||d==="S"?x:y;S.p.push({id:nuevoId("np"),t:"sal",w:d,a:cl(sn(along-.5),0,L-1)});guardar();vPla();return}
+ const h=ev.target.closest("[data-h]");if(modo==="sel"&&h){const z=S.z.find(q=>q.id===h.dataset.h);snap();drag={k:"res",z};return}
+ const o=hit(x,y);if(modo==="del"){if(!o)return;snap();if(o.p)S.p=S.p.filter(p=>p!==o.p);else{S.z=S.z.filter(z=>z!==o.z);Object.values(S.a).forEach(r=>{if(r.z===o.z.id)r.z=""});if(selId===o.z.id)selId=""}guardar();vPla();return}
+ if(!o){selId="";vPla();return}snap();if(o.z){selId=o.z.id;drag={k:"mov",z:o.z,dx:x-o.z.x,dy:y-o.z.y}}else drag={k:"pt",p:o.p};vPla()}
+function mover(ev){if(!drag)return;ev.preventDefault();const[x,y]=pt(ev),v=V(),d=drag;
+ if(d.k==="new"){const x1=cl(sn(x),0,v.W),y1=cl(sn(y),0,v.H);d.z.x=Math.min(d.x0,x1);d.z.y=Math.min(d.y0,y1);d.z.w=Math.max(.5,Math.abs(x1-d.x0));d.z.h=Math.max(.5,Math.abs(y1-d.y0))}
+ else if(d.k==="mov"){d.z.x=cl(sn(x-d.dx),0,v.W-d.z.w);d.z.y=cl(sn(y-d.dy),0,v.H-d.z.h)}
+ else if(d.k==="res"){d.z.w=Math.max(.5,cl(sn(x)-d.z.x,.5,v.W-d.z.x));d.z.h=Math.max(.5,cl(sn(y)-d.z.y,.5,v.H-d.z.y))}
+ else if(d.k==="pt"){const p=d.p;if(p.t==="ext"){p.x=cl(sn(x),.5,v.W-.5);p.y=cl(sn(y),.5,v.H-.5)}else{const L=p.w==="N"||p.w==="S"?v.W:v.H;p.a=cl(sn((p.w==="N"||p.w==="S"?x:y)-.5),0,L-1)}}
+ $("#lienzo").innerHTML=planSVG(S,{sel:selId,cob})}
+function arriba(){if(!drag)return;const d=drag;drag=null;if(d.k==="new"&&d.z.w*d.z.h<.5+EPS&&d.z.w<=.5&&d.z.h<=.5){S.z=S.z.filter(z=>z!==d.z);S.nz--;hist.pop();selId="";toast("Arrastra sobre el plano para dibujar la zona.")}if(d.k==="new"){modo="sel"}guardar();vPla()}
+document.addEventListener("pointerdown",abajo);document.addEventListener("pointermove",mover);document.addEventListener("pointerup",arriba);document.addEventListener("pointercancel",arriba);
+document.addEventListener("keydown",e=>{if(tab!=="pla"||ro()||!selId||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName))return;const z=S.z.find(q=>q.id===selId),v=V();if(!z)return;const mv={ArrowLeft:[-.5,0],ArrowRight:[.5,0],ArrowUp:[0,-.5],ArrowDown:[0,.5]}[e.key];
+ if(mv){e.preventDefault();snap();z.x=cl(z.x+mv[0],0,v.W-z.w);z.y=cl(z.y+mv[1],0,v.H-z.h);guardar();vPla()}else if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();snap();S.z=S.z.filter(q=>q!==z);Object.values(S.a).forEach(r=>{if(r.z===z.id)r.z=""});selId="";guardar();vPla()}});
+
+/* ---------- eventos ---------- */
+let svT;const save=()=>{clearTimeout(svT);svT=setTimeout(guardar,250)};
+document.addEventListener("input",e=>{const el=e.target;if(ro()&&!el.dataset.co)return;
+ if(el.id==="alum"){S.alum=el.value;save();return}
+ if(["mEnt","mSal","mCad"].includes(el.id)){S[el.id]=el.value;$("#"+el.id+"N").textContent=pal(words(el.value),"palabra","palabras")+` (mínimo ${MEMW})`;save();return}
+ if(el.dataset.co!==undefined){const x=entregas[+el.dataset.co],v=el.value.trim();x.c=v===comentario(evDe({...x,c:""}),x.s).trim()?"":el.value;gEnt();return}
+ if(el.dataset.a&&el.tagName==="INPUT"){S.a[el.dataset.a][el.dataset.k]=el.dataset.k==="cod"?el.value.toUpperCase():el.value;save()}});
+document.addEventListener("focusin",e=>{if(e.target.matches("[data-a],[data-zk],#alum,textarea,#invG,#invC"))e.target._v=JSON.stringify(S)});
+document.addEventListener("change",e=>{const el=e.target;
+ if(doc&&el.dataset.nv){const[i,j]=el.dataset.nv.split(".").map(Number),x=entregas[i],a=x.E.C.map(c=>c.l);x.ov=nivDe(x);x.ov[j]=+el.value;x.ov=x.ov.map((l,q)=>l===a[q]?null:l);if(x.ov.every(l=>l===null))x.ov=null;gEnt();vDocente();$(`[data-nv="${i}.${j}"]`)?.focus();return}
+ if(doc&&el.dataset.lib!==undefined){const i=el.dataset.lib;entregas[i].lib=!el.checked;gEnt();vDocente();$(`[data-lib="${i}"]`)?.focus();return}
+ if(el.id==="varSel"){if(!doc||ro())return;snap();S.var=+el.value;guardar();toast(`Variante ${S.var} aplicada a este navegador.`);return}
+ if(el.id==="verCob"){cob=el.checked;vPla();return}
+ if(el.id==="fAbrir"&&el.files[0]){leer(el.files[0]).then(s=>{snap();S=s;selId="";guardar();toast("Trabajo abierto.");pintar()}).catch(x=>toast(x.message));el.value="";return}
+ if(el.id==="fDoc"&&el.files.length){(async()=>{let ok=0,ko=[];for(const f of el.files){try{const s=await leer(f),E=evaluar(s);const i=entregas.findIndex(z=>z.s.alum&&z.s.alum===s.alum);const e={f:f.name,s,E,c:"",ov:null,lib:false};if(i>=0)entregas[i]=e;else entregas.push(e);ok++}catch(x){ko.push(f.name)}}entregas.sort((a,b)=>(a.s.alum||"").localeCompare(b.s.alum||"","es"));gEnt();vDocente();toast(`${pal(ok,"entrega cargada","entregas cargadas")}${ko.length?". No se han podido leer: "+ko.join(", "):""}.`,7000);el.value=""})();return}
+ if(ro())return;if(el._v&&el._v!==JSON.stringify(S)){hist.push(el._v);if(hist.length>60)hist.shift()}
+ if(el.id==="invG"||el.id==="invC"){S[el.id]=el.value;guardar();return}
+ if(el.dataset.zk){const z=S.z.find(q=>q.id===selId);if(!z)return;const k=el.dataset.zk,v=V();if(k==="t")z.t=el.value;else{let n=num(el.value);if(!isFinite(n))n=z[k];n=sn(n);if(k==="w")n=cl(n,.5,v.W-z.x);if(k==="h")n=cl(n,.5,v.H-z.y);if(k==="x")n=cl(n,0,v.W-z.w);if(k==="y")n=cl(n,0,v.H-z.h);z[k]=n}guardar();vPla();return}
+ if(el.dataset.a){S.a[el.dataset.a][el.dataset.k]=el.dataset.k==="cod"?el.value.trim().toUpperCase():el.value;guardar();const t=tab;if(t==="ubi"||t==="sto"){const R=revisar(),bad=new Set(R.L.filter(z=>z.k==="e").map(z=>z.ir));$$(".artT tr[id]").forEach(tr=>tr.classList.toggle("err",bad.has(tr.id)))}}});
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.tab){ir(d.tab);return}if(d.sig){ir(d.sig);return}
+ if(d.ay){await dialogo(AYUDA[d.ay][0],`<div class="ayu">${AYUDA[d.ay][1]}</div>`,[{n:"Entendido"}]);return}
+ if(d.modo){modo=d.modo;vPla();return}if(d.tt){if(ro())return;modo="zona";tt=d.tt;vPla();toast("Arrastra sobre el plano para dibujar la zona.",2500);return}
+ if(d.selz){modo="sel";selId=d.selz;vPla();$("#lienzo").scrollIntoView({block:"center"});return}
+ if(d.delz){snap();S.z=S.z.filter(z=>z.id!==d.delz);Object.values(S.a).forEach(r=>{if(r.z===d.delz)r.z=""});selId="";guardar();vPla();return}
+ if(b.id==="deshacer"){if(!hist.length){toast("No hay nada que deshacer.");return}S=sanear(JSON.parse(hist.pop()));selId="";guardar();pintar();return}
+ if(d.ir){const k=d.ir;if(["pla","ubi","pro"].includes(k)){ir(k);return}if(k[0]==="z"){ir("pla");selId=k.slice(1);modo="sel";vPla();$("#lienzo").scrollIntoView({block:"center"});return}const t={a:"ubi",s:"sto",b:"sto",r:"sto"}[k[0]];ir(t);const tr=$("#"+CSS.escape(k));if(tr){tr.scrollIntoView({block:"center"});tr.classList.add("hi");tr.style.outline="3px solid var(--ko)";setTimeout(()=>tr.style.outline="",2500)}return}
+ if(b.id==="pdf"){informe();return}
+ if(b.id==="json"||b.id==="json2"){if(!S.alum.trim()){ir("sup");$("#alum").focus();toast("Escribe tu nombre y apellidos.");return}baja(nomF("json"),new Blob([JSON.stringify(S)],{type:"application/json"}));return}
+ if(b.id==="abrir"){$("#fAbrir").click();return}
+ if(b.id==="vaciar"){if(await dialogo("¿Empezar de cero?","<p>Se borrará el trabajo de este navegador. Si no has guardado el .json, no podrás recuperarlo (salvo con Deshacer en esta sesión). Tu variante de nave no cambia.</p>",[{n:"Borrar y empezar",c:"warn"},{n:"Cancelar",c:"ghost"}])!==0)return;snap();const a=S.alum,vr=S.var;S=nuevo();S.alum=a;S.var=vr;selId="";guardar();pintar();return}
+ if(b.id==="doc"){entrarDoc();return}
+ if(b.id==="salirDoc"){ponDoc(false);volver();ir("sup");toast("Has salido del perfil docente.");return}
+ if(b.id==="volver"){volver();ir("docente");return}
+ if(b.id==="cargar"){$("#fDoc").click();return}
+ if(b.id==="quitarE"){if(entregas.length&&await dialogo("¿Vaciar la lista?","<p>Se quitarán todas las entregas, con sus comentarios. Los archivos del alumnado no se borran.</p>",[{n:"Vaciar",c:"warn"},{n:"Cancelar",c:"ghost"}])===0){entregas=[];gEnt();vDocente()}return}
+ if(d.qe!==undefined){const x=entregas[+d.qe];if(await dialogo("¿Quitar este trabajo de la lista?",`<p>Se quitará la entrega de ${esc(x.s.alum||x.f)}, con su nota y su comentario. El archivo del alumno no se borra.</p>`,[{n:"Quitar",c:"warn"},{n:"Cancelar",c:"ghost"}])===0){entregas.splice(+d.qe,1);gEnt();$$("#entL details").forEach(z=>z.open=false);vDocente()}return}
+ if(d.ve!==undefined){const q=$("#ev"+d.ve);q.open=true;q.scrollIntoView({block:"start",behavior:"smooth"});q.querySelector("summary").focus({preventScroll:true});return}
+ if(d.cn!==undefined){copia(fmt(evDe(entregas[+d.cn]).nota,2));return}
+ if(d.re!==undefined){const x=entregas[+d.re];x.ov=null;x.lib=false;x.c="";gEnt();vDocente();return}
+ if(d.ep!==undefined){const x=entregas[+d.ep];try{await cargaPdf();await baja(nomE(x),pdfEval(x))}catch(z){toast("No se ha podido crear el PDF.")}return}
+ if(b.id==="zipE"){zipEval();return}
+ if(b.id==="cpT"){copia(entregas.map(z=>[z.s.alum||z.f,fmt(evDe(z).nota,2),comDe(z).replace(/\s+/g," ")].join("\t")).join("\n"));return}
+ if(d.cp!==undefined){copia(comDe(entregas[+d.cp]));return}
+ if(d.ab!==undefined){verOtro(sanear(JSON.parse(JSON.stringify(entregas[+d.ab].s))));ir("pla");return}
+ if(d.pe!==undefined){const s=entregas[+d.pe].s;try{await cargaPdf();await baja(`Almacen_GE6_AEV6.2_${limpio(s.alum)}.pdf`,await hazPdf(s))}catch(x){toast("No se ha podido crear el PDF.")}return}
+ if(b.id==="csvE"){const q=s=>{s=String(s??"");if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};const L=[["Alumno","Variante","Resultado","Nota",...RUB.map(r=>r[1]),"Comentario"].map(q).join(";"),...entregas.map(e=>{const v=evDe(e);return [e.s.alum,e.s.var,v.apto?"APTO":"NO APTO",fmt(v.nota,2),...v.C.map(c=>fmt(c.pts,2)),comDe(e)].map(q).join(";")})];baja("Almacen_GE6_AEV6.2_entregas.csv",new Blob(["\ufeff"+L.join("\r\n")],{type:"text/csv"}));return}
+ if(b.id==="tema"){tema=oscuro()?"light":"dark";store.set("evb_theme",tema);apa();return}
+ if(b.id==="zm"||b.id==="zp"){zoom=Math.min(1.4,Math.max(.9,+(zoom+(b.id==="zp"?.1:-.1)).toFixed(1)));store.set("evb_scale",zoom);apa();return}});
+let tema=store.get("evb_theme"),zoom=+store.get("evb_scale")||1;const oscuro=()=>{const a=document.documentElement.dataset.theme;return a?a==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
+function apa(){if(tema)document.documentElement.dataset.theme=tema;document.documentElement.style.fontSize=16*zoom+"px";$("#tema").textContent=oscuro()?"Claro":"Oscuro"}
+window.__ALM={evaluar,sanear,datos,revisar,get S(){return S}};
+function start(d){apa();if(doc)lEnt();$$("[data-i]").forEach(e=>e.outerHTML=ay(e.dataset.i));const g=d&&d.S||store.get(KEY);if(g){try{S=sanear(g)}catch(e){}}else guardar();if(d&&d.tab&&d.tab!=="docente")tab=d.tab;pintar()}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S:vista?mio:S,tab}));if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script><script src="entregas.js"></script><script>window.VH=visHeader(["ge6:AEV6.2-almacen"],"GE6 AEV6.2 Diseño y gestión de almacén")</script></body></html>

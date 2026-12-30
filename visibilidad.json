@@ -23,5 +23,6 @@
  "evb:AEV6.1-plan": true,
  "evb:AEV8.1-lab": true,
  "ge6:AEV5.1-cuadrante": true,
- "ge6:AEV6.1-gantt": true
+ "ge6:AEV6.1-gantt": true,
+ "ge6:AEV6.2-almacen": true
 }
