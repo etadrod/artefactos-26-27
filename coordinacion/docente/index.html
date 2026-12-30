@@ -98,71 +98,29 @@ th.num{text-align:right}
 .ayuda .tip{position:absolute;left:0;top:calc(100% + .35rem);z-index:40;width:min(20rem,calc(100vw - 48px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:var(--radius);padding:.6rem .75rem;box-shadow:0 6px 18px rgba(0,0,0,.18);font-size:.88rem;line-height:1.4;text-transform:none;letter-spacing:0;white-space:normal;text-align:left}
 th .ayuda .tip{font-weight:400}
 .ayuda-row{display:inline-flex;align-items:center;gap:0;position:relative}
-[hidden]{display:none!important}.top{position:relative}.doc{position:absolute;top:.75rem;right:max(16px,env(safe-area-inset-right,0px));border:1px solid currentColor;border-radius:4px;padding:.35rem .8rem;color:inherit;font-weight:600;text-decoration:none}.top:has(.doc) .top-in>div:first-child{padding-right:6.5rem}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:1rem}.card{display:grid;gap:.35rem;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--navy);border-radius:var(--radius);padding:1rem;color:inherit;text-decoration:none}.card:hover{border-color:var(--navy)}.card b{font:600 1.25rem var(--f-display)}.card.off{opacity:.6;border-left-color:var(--line)}.vis{display:grid;gap:.4rem;margin:0 0 1.5rem}.vis label{display:flex;gap:.6rem;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:.6rem .8rem}.vis input{width:1.3rem;height:1.3rem}.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}#tok,#cod{flex:1;min-width:0;padding:.45rem;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink)}</style><header class="top"><div class="top-in"><div><b>Acceso docente</b><span>Elige qué herramientas ve el alumnado</span></div><div class="chips"><a href="../index.html" style="color:inherit">← Inicio</a></div></div></header>
+[hidden]{display:none!important}.top{position:relative}.doc{position:absolute;top:.75rem;right:max(16px,env(safe-area-inset-right,0px));border:1px solid currentColor;border-radius:4px;padding:.35rem .8rem;color:inherit;font-weight:600;text-decoration:none}.top:has(.doc) .top-in>div:first-child{padding-right:6.5rem}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:1rem}.card{display:grid;gap:.35rem;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--navy);border-radius:var(--radius);padding:1rem;color:inherit;text-decoration:none}.card:hover{border-color:var(--navy)}.card b{font:600 1.25rem var(--f-display)}.card.off{opacity:.6;border-left-color:var(--line)}.vis{display:grid;gap:.4rem;margin:0 0 1.5rem}.vis label{display:flex;gap:.6rem;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:.6rem .8rem}.vis input{width:1.3rem;height:1.3rem}.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}#tok,#cod{flex:1;min-width:0;padding:.45rem;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink)}</style><header class="top"><div class="top-in"><div><b>Acceso docente</b><span>Orden, visibilidad y textos de las actividades</span></div><div class="chips"><a href="../index.html" style="color:inherit">← Inicio</a></div></div></header>
 <main>
 <section id="pin" class="intro">
  <p class="muted">Introduce el código docente.</p>
  <div class="row"><input id="cod" type="password" inputmode="numeric" autocomplete="off" placeholder="Código"><button class="btn" id="bCod">Entrar</button></div>
 </section>
-<section id="login" class="intro" hidden>
- <p class="muted">Solo la primera vez en este dispositivo: pega tu clave de GitHub (empieza por github_pat_). Se guarda solo en este navegador.</p>
- <div class="row"><input id="tok" type="password" autocomplete="off" placeholder="github_pat_…"><button class="btn" id="bTok">Entrar</button></div>
-</section>
 <section id="panel" hidden>
  <div id="lista"></div>
- <div class="row"><button class="btn" id="bPub">Publicar cambios</button><button class="btn" id="bOut" style="background:transparent;color:var(--ink);border-color:var(--line)">Salir</button></div>
- <p class="small muted">La clave de GitHub queda guardada en este navegador para no tener que volver a pegarla. <button class="btn" id="bOlv" style="background:transparent;color:var(--ink);border-color:var(--line);padding:.2rem .6rem">Olvidar la clave en este dispositivo</button></p>
+ <div class="row" style="margin-top:1rem"><button class="btn" id="bOut" style="background:transparent;color:var(--ink);border-color:var(--line)">Salir</button><button class="btn" id="bOlv" style="background:transparent;color:var(--ink);border-color:var(--line)">Olvidar la clave de GitHub en este dispositivo</button></div>
 </section>
 <p id="msg" class="small muted" style="margin-top:1rem" aria-live="polite"></p>
 </main>
+<script src="../portada.js?v=1"></script>
 <script>
-const ITEMS=[["evb:AEV1.1", "EVB 1502", "AEV2.1", "Ficha de riesgos del barrio"], ["evb:AEV6.1-plan", "EVB 1502", "AEV6.1", "Mesa de planificación preventiva"], ["evb:AEV8.1-lab", "EVB 1502", "AEV8.1", "Laboratorio de análisis de riesgos"], ["evb:AEV3.1 · 5.1", "EVB 1502", "AEV8.1", "Taller de Análisis de Riesgos"], ["evb:AEV3.3", "EVB 1502", "AEV3.3", "Sala 1-1-2"], ["evb:AEV4.1", "EVB 1502", "AEV4.1", "Inspección digital"], ["evb:AEV6.1", "EVB 1502", "AEV7.1", "Generador de Pliego Técnico"], ["ge6:AEV1.1 · 1.1.1", "GE6 1510", "AEV1.1 · 1.1.1", "Evaluador de mapas KMZ"], ["ge6:AEV4.1", "GE6 1510", "AEV4.1", "Planificador de turnos"], ["ge6:AEV5.1", "GE6 1510", "AEV5.1", "Panel de indicadores"], ["ge6:AEV5.1-cuadrante", "GE6 1510", "AEV5.1", "Cuadrante de Turnos"], ["ge6:AEV3.1", "GE6 1510", "AEV6.1", "Chequeo diario del vehículo"], ["ge6:AEV6.1", "GE6 1510", "AEV", "Inspección digital"]], API='https://api.github.com/repos/etadrod/artefactos-26-27/contents/visibilidad.json';
-const $=id=>document.getElementById(id), msg=t=>$('msg').textContent=t;
-let tok='', sha=null, vis={};
-try{tok=localStorage.getItem('gh_tok')||''}catch(e){}
-const H=()=>({Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'});
-async function cargar(){
-  msg('Cargando…');
-  const r=await fetch(API+'?t='+Date.now(),{headers:H()});
-  if(r.status==401||r.status==403){msg('La clave no es válida o no tiene permiso de escritura en el repositorio.');tok='';try{localStorage.removeItem('gh_tok')}catch(e){};$('panel').hidden=true;$('login').hidden=false;return}
-  if(r.ok){const j=await r.json();sha=j.sha;vis=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))))}
-  else if(r.status!=404){msg('Error al leer la configuración ('+r.status+').');return}
-  $('login').hidden=true;$('panel').hidden=false;pintar();msg('');
-}
-function pintar(){
-  let h='',mod='';
-  for(const [k,m,ref,n] of ITEMS){
-    if(m!=mod){if(mod)h+='</div>';h+='<h3>'+m+'</h3><div class="vis">';mod=m}
-    h+='<label><input type="checkbox" data-k="'+k+'"'+(vis[k]===false?'':' checked')+'><span><b>'+ref+'</b> · '+n+'</span></label>';
-  }
-  $('lista').innerHTML=h+'</div>';
-}
-async function publicar(){
-  document.querySelectorAll('#lista input').forEach(c=>vis[c.dataset.k]=c.checked);
-  $('bPub').disabled=true;msg('Publicando…');
-  try{
-    const body={message:'Visibilidad de herramientas (panel docente)',content:btoa(unescape(encodeURIComponent(JSON.stringify(vis,null,1)))),...(sha?{sha}:{})};
-    const r=await fetch(API,{method:'PUT',headers:H(),body:JSON.stringify(body)});
-    if(r.status==401||r.status==403){msg('GitHub rechaza la clave ('+r.status+'): está caducada o no tiene permiso de escritura (Contents: Read and write) en artefactos-26-27. Introduce una clave nueva.');tok='';try{localStorage.removeItem('gh_tok')}catch(e){};$('panel').hidden=true;$('login').hidden=false;return}
-    if(!r.ok){msg(r.status==409?'Otra edición se cruzó: recarga la página y repite.':'No se pudo publicar ('+r.status+').');return}
-    sha=(await r.json()).content.sha;
-    msg('Publicado. El alumnado lo verá en 1 a 10 minutos (lo que tarde GitHub en actualizar).');
-  }catch(e){msg('Sin conexión: no se ha publicado nada.')}finally{$('bPub').disabled=false}
-}
-// Salir cierra la sesión del panel pero conserva la clave de GitHub guardada en este navegador
-function salir(){try{sessionStorage.removeItem('doc_ok')}catch(e){};$('panel').hidden=true;$('login').hidden=true;$('pin').hidden=false;$('cod').value=''}
-$('bTok').onclick=()=>{tok=$('tok').value.trim();if(!tok)return;try{localStorage.setItem('gh_tok',tok)}catch(e){};cargar()};
-$('bPub').onclick=publicar;$('bOut').onclick=()=>{salir();msg('Sesión cerrada. La próxima vez solo te pedirá el código.')};
-$('bOlv').onclick=()=>{tok='';try{localStorage.removeItem('gh_tok')}catch(e){};salir();msg('Clave de GitHub borrada de este navegador.')};
-// shortcut: el código solo oculta el panel (la web es pública); lo que protege la publicación es la clave de GitHub.
-const PIN='6c8f4c40e57cfdb9e934b46b9b1b54ec714fd36841e273e170f027766ccda77a';
-async function h(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('artefactos-26-27:'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-async function entrar(){if(await h($('cod').value.trim())!==PIN){msg('Código incorrecto.');return}
-  msg('');$('pin').hidden=true;try{sessionStorage.setItem('doc_ok','1')}catch(e){}
-  if(tok)cargar();else $('login').hidden=false}
+// El código solo oculta el panel (la web es pública); lo que protege la publicación es la clave de GitHub.
+const $=id=>document.getElementById(id),msg=t=>$('msg').textContent=t;let E=null;
+async function ver(){$('pin').hidden=true;$('panel').hidden=false;msg('');E=await PORTADA.panel($('lista'))}
+async function salir(t){if(E&&E.sucio()&&!await PORTADA.descartar())return false;if(E)E.cierra();E=null;PORTADA.ponDoc(false);$('panel').hidden=true;$('pin').hidden=false;$('cod').value='';msg(t);return true}
+async function entrar(){if(!await PORTADA.okCod($('cod').value.trim())){msg('Código incorrecto.');return}PORTADA.ponDoc(true);ver()}
 $('bCod').onclick=entrar;$('cod').onkeydown=e=>{if(e.key=='Enter')entrar()};
-let ok=false;try{ok=sessionStorage.getItem('doc_ok')=='1'}catch(e){}
-if(ok){$('pin').hidden=true;if(tok)cargar();else $('login').hidden=false}
+$('bOut').onclick=()=>salir('Sesión cerrada.');
+$('bOlv').onclick=()=>{PORTADA.olvida();msg('Clave de GitHub borrada de este navegador. Se pedirá al publicar.')};
+if(PORTADA.esDoc())ver();
 </script>
 
 </body></html>
