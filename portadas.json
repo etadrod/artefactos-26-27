@@ -9,6 +9,9 @@
    "ge6:AEV6.1"
   ],
   "txt": {
+   "ge6:AEV5.1": {
+    "r": "AEV5.X"
+   },
    "ge6:AEV5.1-cuadrante": {
     "r": "AEV5.2"
    }
