@@ -196,6 +196,7 @@ table.pl .x.sm{font-size:1.3rem;padding:0 .3rem}
 .cab{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}.alumbar{border:1px solid var(--line);border-radius:6px;padding:.6rem .8rem;margin-bottom:.9rem;background:var(--sunk);display:grid;gap:.4rem}
 details.eva{border:1px solid var(--line);border-radius:6px;margin:.5rem 0;background:var(--surface)}details.eva>summary{display:flex;align-items:center;gap:.7rem;padding:.6rem .8rem;cursor:pointer;flex-wrap:wrap}details.eva .evc{padding:.2rem .8rem .8rem;display:grid;gap:.6rem}details.eva textarea{width:100%;font:inherit;font-size:.92rem;padding:.4rem .5rem;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink)}.ko-t{color:var(--ko,#b3261e);font-weight:600}.ok-t{color:var(--ok,#1e7b3a);font-weight:600}.chk1{display:flex;gap:.4rem;align-items:center}.trab{border-top:1px solid var(--line);padding-top:.6rem}
 details.eva select{min-width:12.5rem;font:inherit;padding:.3rem .4rem;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink)}
+.enun{border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:6px;padding:.55rem .9rem;background:var(--surface);margin-bottom:.9rem}.enun summary{cursor:pointer}.enun ol{padding-left:1.3rem;display:grid;gap:.35rem}.enun p{margin:.45rem 0}
 </style></head><body>
 <header class="top">
   <div class="top-in">
@@ -213,8 +214,19 @@ details.eva select{min-width:12.5rem;font:inherit;padding:.3rem .4rem;border:1px
 
 <main>
   <section id="v-parte" role="tabpanel" aria-labelledby="tab-parte" class="panel">
-    <div class="intro"><p class="eyebrow">Relevo de turno</p><h2>Comprobación de operatividad</h2>
-      <p class="muted">Cada alumno recibe su propio camión con incidencias distintas. Haz <b>5 partes</b> en fechas diferentes: abre cada zona del camión, comprueba cada elemento y marca si está correcto o tiene una incidencia. Al cerrar el parte pasa al <b>Historial</b>.</p></div>
+    <div class="intro"><p class="eyebrow">Relevo de turno</p><h2>Chequeo diario del vehículo</h2></div>
+    <details class="enun" id="enun"><summary><b>Enunciado de la actividad</b> <span class="small muted">(pulsa para abrirlo o cerrarlo)</span></summary>
+      <p><b>Situación.</b> Eres el jefe o la jefa de dotación que entra de guardia en un parque de bomberos. En cada relevo de turno tienes que comprobar que la bomba urbana ligera de tu unidad, su material y los EPI de la dotación están operativos, y dejarlo anotado en el parte diario. Con los partes de los últimos días sacarás conclusiones sobre el estado del vehículo y propondrás su mantenimiento. Cada alumno recibe su propio camión, con averías distintas.</p>
+      <p><b>Qué tienes que hacer</b></p>
+      <ol>
+        <li><b>Parte de hoy.</b> Haz 5 partes, cada uno con una fecha distinta. Anota la fecha, el turno, los kilómetros y el combustible tal como los marca el cuadro. Abre cada zona del camión y, antes de marcar cada punto, haz las comprobaciones que pide (dar el contacto, arrancar, encender los equipos, probar la bomba con el cebador…): si lo marcas sin hacerlas, cuenta como incidencia de la revisión. Marca correcto, incidencia o no aplica; en cada incidencia describe lo que observas con su valor y la actuación que propones. Después cierra el parte.</li>
+        <li><b>Historial.</b> Analiza los 15 partes (10 de la dotación y tus 5): qué se repite o va a peor, qué hay que hacer con el vehículo, el material y los EPI, si el camión puede seguir operativo y qué tipo de mantenimiento corresponde (preventivo, correctivo o predictivo).</li>
+        <li><b>Plan de mantenimiento.</b> Define los parámetros de mantenimiento preventivo (al menos tres equipos electrónicos y tres electromecánicos, con valor o límite, periodicidad y fuente), elabora el programa (cuándo, duración, tipo, operaciones y grupo de trabajo, incluidas las averías de tus partes) y evalúa las dos fichas del taller.</li>
+        <li><b>Informe general.</b> Revisa el resumen y pulsa «Guardar Informe (PDF)»: la actividad queda finalizada. <b>Sube ese PDF a la tarea del Campus.</b></li>
+      </ol>
+      <p><b>Condiciones para el APTO:</b> los 5 partes cerrados, el análisis del historial escrito y el plan de mantenimiento completo. Si falta alguna, la nota máxima es 4,9.</p>
+      <p class="small muted">Tu trabajo se guarda solo en este navegador: al terminar cada sesión pulsa «Guardar mi trabajo (.json)». Para seguir otro día o en otro ordenador, ábrelo desde la pantalla inicial.</p>
+    </details>
     <div id="sinNombre" class="note" hidden>
       <p><b>Antes de empezar, escribe tu nombre y apellidos.</b> Con él se prepara tu camión: si ya empezaste otro día o en otro ordenador, pulsa «Abrir mi trabajo (.json)».</p>
       <div class="btns" style="margin-top:.6rem"><input type="text" id="nomIni" autocomplete="name" placeholder="Ej.: Nayra Santana Déniz" style="max-width:24rem"><button class="btn" type="button" id="nomGo">Recibir mi camión</button><button class="btn ghost" type="button" data-open-json>Abrir mi trabajo (.json)</button></div>
@@ -1041,7 +1053,7 @@ document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const t=documen
 
 /* ===== Parte de hoy ===== */
 function renderParte(){
- $("#iAl").value=S.al;$("#iGr").value=S.gr;$("#sinNombre").hidden=!!S.seed;$("#conNombre").hidden=!S.seed;if(!S.seed){$("#nomIni").value=S.al||"";return}
+ $("#iAl").value=S.al;$("#iGr").value=S.gr;$("#sinNombre").hidden=!!S.seed;if(!S.seed)$("#enun").open=true;$("#conNombre").hidden=!S.seed;if(!S.seed){$("#nomIni").value=S.al||"";return}
  $("#psel").innerHTML=S.partes.map((p,i)=>`<button type="button" aria-pressed="${i===S.cur}" data-p="${i}">Parte ${i+1}${p.cerr?' <span class="pill ok">Cerrado</span>':p.f?` <span class="small mono">${fmtD(p.f).slice(0,5)}</span>`:""}</button>`).join("");
  $$("#psel button").forEach(b=>b.onclick=()=>{S.cur=+b.dataset.p;sv();renderParte()});
  const p=P(),ro=p.cerr;
