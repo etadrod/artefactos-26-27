@@ -21,5 +21,6 @@
  "vib:PlanoEDAM": true,
  "vib:Docente": false,
  "evb:AEV6.1-plan": true,
- "evb:AEV8.1-lab": true
+ "evb:AEV8.1-lab": true,
+ "ge6:AEV5.1-cuadrante": true
 }
