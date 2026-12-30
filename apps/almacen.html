@@ -148,7 +148,7 @@ dialog{border:1px solid var(--line);border-radius:var(--radius);background:var(-
  <div id="sitT"></div>
  </div><div>
  <h3>Qué tienes que hacer<i data-i="pasos"></i></h3>
- <ol><li>En <b>Plano</b>, dibuja las zonas del almacén dentro de la nave, los pasillos, los extintores, las BIE y las salidas de emergencia.</li>
+ <ol><li>En <b>Plano</b>, coloca el muelle de carga y la puerta peatonal donde mejor convengan y dibuja las zonas del almacén dentro de la nave, los pasillos, los extintores, las BIE y las salidas de emergencia.</li>
  <li>En <b>Ubicación del material</b>, asigna cada artículo a una zona, con su nivel y su código de ubicación.</li>
  <li>En <b>Stocks y caducidades</b>, calcula el stock de seguridad y el punto de pedido de cada consumible, decide si hay que pedir, clasifícalo con el método ABC y fija cómo se controlan sus caducidades.</li>
  <li>En <b>Procedimientos</b>, elige cómo se hace el inventario y explica cómo entra, cómo sale y cómo se controla el material.</li>
@@ -164,7 +164,7 @@ dialog{border:1px solid var(--line);border-radius:var(--radius);background:var(-
  <div class="plano-w"><div class="izq"><div class="lienzo" id="lienzo"></div><div class="ley" id="ley"></div><div class="sel" id="selP"></div></div>
  <div class="herr">
   <div><b>Herramienta<i data-i="herr"></i></b></div>
-  <div class="modo" id="modos"><button type="button" data-modo="sel">Seleccionar y mover</button><button type="button" data-modo="ext">Extintor</button><button type="button" data-modo="bie">BIE</button><button type="button" data-modo="sal">Salida de emergencia</button><button type="button" data-modo="del">Borrar</button></div>
+  <div class="modo" id="modos"><button type="button" data-modo="sel">Seleccionar y mover</button><button type="button" data-modo="ext">Extintor</button><button type="button" data-modo="bie">BIE</button><button type="button" data-modo="mu">Muelle de carga</button><button type="button" data-modo="pe">Puerta peatonal</button><button type="button" data-modo="sal">Salida de emergencia</button><button type="button" data-modo="del">Borrar</button></div>
   <div><b>Dibujar una zona<i data-i="zonas"></i></b><p class="muted cnt">Elige el tipo y arrastra sobre el plano. * = obligatoria.</p></div>
   <div class="pal" id="pal"></div>
   <label class="ch"><input type="checkbox" id="verCob"> <span>Alcance de los extintores (15 m)<i data-i="cob"></i></span></label>
@@ -247,13 +247,14 @@ const DAT={};function datos(v){if(DAT[v])return DAT[v];const V=VARS[v],r=rng(V.s
 const ROT=["FIFO","FEFO","LIFO"],REV=["Semanal","Mensual","Trimestral","Semestral","Anual"];
 
 /* ---------- estado ---------- */
-const nuevo=()=>({app:APP,v:1,alum:"",var:1+Math.floor(Math.random()*3),nz:0,np:0,z:[],p:[],a:Object.fromEntries(ART.map(r=>[r[0],nA()])),invG:"",invC:"",mEnt:"",mSal:"",mCad:"",fin:""});
+const nuevo=()=>({app:APP,v:1,alum:"",var:1+Math.floor(Math.random()*3),nz:0,np:0,z:[],p:[],mu:null,pe:null,a:Object.fromEntries(ART.map(r=>[r[0],nA()])),invG:"",invC:"",mEnt:"",mSal:"",mCad:"",fin:""});
 const nA=()=>({z:"",niv:"",cod:"",ss:"",pp:"",ped:"",abc:"",rot:"",rev:""});
 let S=nuevo(),tab="sup",doc=esDoc(),vista="",mio=null,hist=[],entregas=[],tk,modo="sel",tt="REC",selId="",cob=false,cobB=false,drag=null;
 function sanear(o){if(!o||o.app!==APP||!Array.isArray(o.z)||!Array.isArray(o.p))throw Error("El archivo no es de esta actividad.");
  const n=nuevo(),s={...n,...o};s.var=[1,2,3].includes(+o.var)?+o.var:n.var;
  s.z=o.z.filter(z=>z&&ZT.some(t=>t[0]===z.t)).map(z=>({id:String(z.id),t:z.t,x:+z.x||0,y:+z.y||0,w:Math.max(.5,+z.w||.5),h:Math.max(.5,+z.h||.5)}));
  s.p=o.p.filter(p=>p&&(esEq(p)||p.t==="sal")).map(p=>esEq(p)?{id:String(p.id),t:p.t,x:+p.x||0,y:+p.y||0}:{id:String(p.id),t:"sal",w:PARED[p.w]?p.w:"N",a:+p.a||0});
+ ["mu","pe"].forEach(k=>{const h=o[k],v=VARS[s.var],n=v[k].b-v[k].a;s[k]=h&&PARED[h.w]&&isFinite(+h.a)?{w:h.w,a:Math.max(0,Math.min(+h.a,largo(h.w,v)-n))}:null});
  const a={};ART.forEach(r=>{a[r[0]]={...nA(),...(o.a&&o.a[r[0]]||{})};Object.keys(a[r[0]]).forEach(k=>a[r[0]][k]=String(a[r[0]][k]??""))});s.a=a;
  ["alum","invG","invC","mEnt","mSal","mCad","fin"].forEach(k=>s[k]=String(s[k]??""));s.nz=+o.nz||s.z.length;s.np=+o.np||s.p.length;return s}
 function guardar(){if(!vista)store.set(KEY,S)}
@@ -261,7 +262,10 @@ function snap(){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()}
 function esDoc(){try{return sessionStorage.getItem("doc_ok")==="1"}catch(e){return false}}
 function ponDoc(v){doc=v;try{v?sessionStorage.setItem("doc_ok","1"):sessionStorage.removeItem("doc_ok")}catch(e){}window.VH?.show?.(v)}
 const ro=()=>!!vista;
-const V=()=>VARS[S.var];
+const largo=(w,v)=>w==="N"||w==="S"?v.W:v.H;
+/* nave con el muelle y la puerta donde los haya puesto el alumno; si no los ha movido, en su posición inicial */
+function nave(s){const v=VARS[s.var],h=k=>s[k]?{w:s[k].w,a:s[k].a,b:s[k].a+v[k].b-v[k].a}:v[k];return {...v,mu:h("mu"),pe:h("pe")}}
+const V=()=>nave(S);
 
 /* ---------- geometría ---------- */
 function etq(s){const c={};const m={};s.z.forEach(z=>{c[z.t]=(c[z.t]||0)+1;m[z.id]=z.t+c[z.t]});return m}
@@ -278,7 +282,7 @@ const COLP={ext:"#C4161C",bie:"#0B4FD6"},esEq=p=>p.t==="ext"||p.t==="bie";
 function sinCob(s,t="ext"){const R=t==="bie"?BIE_R:EXT_R,v=VARS[s.var],E=s.p.filter(p=>p.t===t),L=[];for(let x=.25;x<v.W;x+=.5)for(let y=.25;y<v.H;y+=.5){if(!E.some(e=>Math.hypot(e.x-x,e.y-y)<=R))L.push([x,y])}return {L,tot:(v.W*2)*(v.H*2)}}
 
 /* ---------- comprobación ---------- */
-function revisar(s=S){const v=VARS[s.var],D=datos(s.var),E=etq(s),L=[],add=(k,c,m,ir="")=>L.push({k,c,m,ir}),Z=s.z,byT=t=>Z.filter(z=>z.t===t),nm=z=>E[z.id]+" ("+zt(z.t)[1].toLowerCase()+")",x={},fc=[],f1=[],f2=[],f3=[],f4=[],f5=[],falta=(c,q,A,pre)=>{if(A.length)add("a",c,A.length===1?`${A[0][1]}: falta ${q}.`:`Falta ${q} en ${A.length} artículos (${A.slice(0,3).map(a=>a[1].split(" (")[0].toLowerCase()).join(", ")}${A.length>3?"…":""}).`,pre+A[0][0])};
+function revisar(s=S){const v=nave(s),D=datos(s.var),E=etq(s),L=[],add=(k,c,m,ir="")=>L.push({k,c,m,ir}),Z=s.z,byT=t=>Z.filter(z=>z.t===t),nm=z=>E[z.id]+" ("+zt(z.t)[1].toLowerCase()+")",x={},fc=[],f1=[],f2=[],f3=[],f4=[],f5=[],falta=(c,q,A,pre)=>{if(A.length)add("a",c,A.length===1?`${A[0][1]}: falta ${q}.`:`Falta ${q} en ${A.length} artículos (${A.slice(0,3).map(a=>a[1].split(" (")[0].toLowerCase()).join(", ")}${A.length>3?"…":""}).`,pre+A[0][0])};
  /* 0 distribución */
  const ob=ZT.filter(t=>t[3]),falt=ob.filter(t=>!byT(t[0]).length);falt.forEach(t=>add("e",0,`Falta la zona obligatoria «${t[1]}».`,"pla"));x.req=(ob.length-falt.length)/ob.length;
  let sol=0;for(let i=0;i<Z.length;i++)for(let j=i+1;j<Z.length;j++)if(solapa(Z[i],Z[j])){sol++;add("e",0,`${E[Z[i].id]} y ${E[Z[j].id]} se solapan.`,"z"+Z[i].id)}x.sol=sol;
@@ -302,6 +306,7 @@ function revisar(s=S){const v=VARS[s.var],D=datos(s.var),E=etq(s),L=[],add=(k,c,
  const BI=s.p.filter(p=>p.t==="bie"),cb=sinCob(s,"bie");x.cobB=BI.length?1-cb.L.length/cb.tot:0;if(!BI.length)add("e",2,"No has colocado ninguna BIE.","pla");else if(cb.L.length)add("e",2,`Hay puntos de la nave a más de 25 m de una BIE (${fmt(cb.L.length/cb.tot*100,0)} % de la superficie).`,"pla");
  const inf=byT("INF");x.extI=inf.length&&inf.some(z=>EX.some(e=>e.x>=z.x-2&&e.x<=z.x+z.w+2&&e.y>=z.y-2&&e.y<=z.y+z.h+2));if(inf.length&&!x.extI)add("e",2,"No hay un extintor dentro o al lado (a 2 m o menos) de la zona de inflamables.","z"+inf[0].id);
  const sal=[{...v.pe,fija:1},...SA.map(salSeg)],paredes=new Set(sal.map(q=>q.w));x.sal=sal.length>=2&&paredes.size>=2;if(!x.sal)add("e",2,"Hacen falta al menos dos salidas para personas en paredes distintas (cuenta la puerta peatonal).","pla");
+ [["El muelle de carga",v.mu],["La puerta peatonal",v.pe],...SA.map(p=>["Una salida de emergencia",salSeg(p)])].forEach((q,i,T)=>T.slice(i+1).forEach(r=>{if(q[1].w===r[1].w&&seg(q[1].a,q[1].b,r[1].a,r[1].b)>EPS)add("e",2,`${q[0]} y ${r[0].charAt(0).toLowerCase()+r[0].slice(1)} se superponen en la pared ${PARED[q[1].w]}.`,"pla")}));
  const bloq=sal.filter(q=>Z.some(z=>!["PAS","REC","EXP","OFI"].includes(z.t)&&tocaHueco(z,q,v)));bloq.forEach(q=>add("e",2,`${q.fija?"La puerta peatonal":"Una salida de emergencia de la pared "+PARED[q.w]} queda tapada por una zona de almacenaje.`,"pla"));x.bloq=!bloq.length;
  const pas=byT("PAS"),pOk=pas.filter(z=>Math.min(z.w,z.h)>=1-EPS);pas.filter(z=>!pOk.includes(z)).forEach(z=>add("e",2,`${E[z.id]} mide menos de 1 m de ancho.`,"z"+z.id));x.pas=pas.length?pOk.length/pas.length:0;
  const ext=["N","S","E","O"];x.infP=inf.length&&inf.every(z=>ext.some(w=>enPared(z,w,v)));if(inf.length&&!x.infP)add("e",2,"La zona de inflamables no está junto a una pared exterior.","z"+inf[0].id);
@@ -340,7 +345,7 @@ function comentario(E,s){const f=E.C.filter(c=>c.l===3).map(c=>FUE[RUB.findIndex
  t+=E.apto?"Con estos ajustes tu almacén estaría listo para responder a una emergencia real.":"Tienes la base: aplica estas mejoras y lo dominarás.";return t}
 
 /* ---------- plano (SVG) ---------- */
-function planSVG(s,o={}){const v=VARS[s.var],E=etq(s),M=1.8,W=v.W+2*M,H=v.H+2*M,R=revisar(s),bad=new Set(R.L.filter(z=>z.k==="e"&&z.ir[0]==="z").map(z=>z.ir.slice(1)));
+function planSVG(s,o={}){const v=nave(s),E=etq(s),M=1.8,W=v.W+2*M,H=v.H+2*M,R=revisar(s),bad=new Set(R.L.filter(z=>z.k==="e"&&z.ir[0]==="z").map(z=>z.ir.slice(1)));
  let g=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-M} ${-M} ${W} ${H}" ${o.px?`width="${W*o.px}" height="${H*o.px}"`:""} font-family="Arial, sans-serif"><rect x="${-M}" y="${-M}" width="${W}" height="${H}" fill="#fff"/>`;
  g+=`<rect x="0" y="0" width="${v.W}" height="${v.H}" fill="#F7F8FA"/>`;
  for(let i=0;i<=v.W;i++)g+=`<line x1="${i}" y1="0" x2="${i}" y2="${v.H}" stroke="${i%5?"#E3E7EE":"#C9D0DB"}" stroke-width="${i%5?.03:.05}"/>`;
@@ -369,7 +374,7 @@ const AYUDA={
  nave:["Datos de la nave","<p>La nave está vacía: no tiene tabiques. Tú decides dónde va cada zona. Las puertas no se pueden mover.</p>"],
  mat:["Material","<p>Los <b>consumibles</b> se gastan y hay que reponerlos: para ellos calcularás el stock de seguridad y el punto de pedido. Los <b>equipos inventariables</b> no se gastan: se controlan con el inventario.</p>"],
  plano:["El plano","<p>Cada cuadro de la cuadrícula es 1 m. Las zonas se ajustan cada 0,5 m.</p><p>Una zona con borde rojo y un signo <b>!</b> tiene algún error. Lo verás explicado en «Comprobación».</p>"],
- herr:["Herramientas","<dl><dt>Seleccionar y mover</dt><dd>Pulsa una zona para elegirla y arrástrala. El cuadrado naranja de la esquina cambia su tamaño. También puedes escribir las medidas en el recuadro de la derecha.</dd><dt>Extintor</dt><dd>Pulsa donde quieras colocarlo.</dd><dt>BIE</dt><dd>Boca de incendio equipada. Pulsa donde quieras colocarla.</dd><dt>Salida de emergencia</dt><dd>Pulsa cerca de una pared: se coloca una salida de 1 m en esa pared.</dd><dt>Borrar</dt><dd>Pulsa una zona, un extintor, una BIE o una salida para quitarlo.</dd></dl><p>Con una zona elegida, las flechas del teclado la mueven y la tecla Supr la quita.</p>"],
+ herr:["Herramientas","<dl><dt>Seleccionar y mover</dt><dd>Pulsa una zona para elegirla y arrástrala. El cuadrado naranja de la esquina cambia su tamaño. También puedes escribir las medidas en el recuadro de la derecha.</dd><dt>Extintor</dt><dd>Pulsa donde quieras colocarlo.</dd><dt>BIE</dt><dd>Boca de incendio equipada. Pulsa donde quieras colocarla.</dd><dt>Salida de emergencia</dt><dd>Pulsa cerca de una pared: se coloca una salida de 1 m en esa pared.</dd><dt>Muelle de carga y puerta peatonal</dt><dd>Hay uno de cada. Pulsa cerca de una pared para cambiarlos de sitio, o arrástralos con «Seleccionar y mover». No se pueden borrar.</dd><dt>Borrar</dt><dd>Pulsa una zona, un extintor, una BIE o una salida para quitarlo.</dd></dl><p>Con una zona elegida, las flechas del teclado la mueven y la tecla Supr la quita.</p>"],
  zonas:["Zonas del almacén","<dl><dt>Recepción</dt><dd>Donde se descarga y se comprueba lo que llega.</dd><dt>Expedición</dt><dd>Donde se prepara el material que sale hacia una emergencia.</dd><dt>Estanterías</dt><dd>Material en cajas o piezas sueltas, por niveles.</dd><dt>Bloque</dt><dd>Palés apilados en el suelo.</dd><dt>Alimentación, sanitario, maquinaria, inflamables</dt><dd>Material que necesita su propio espacio.</dd><dt>Cuarentena</dt><dd>Lo averiado, caducado o pendiente de revisar, apartado del resto.</dd><dt>Pasillo</dt><dd>Para circular y llegar a cada zona.</dd></dl><p>Las marcadas con * son obligatorias.</p>"],
  cob:["Alcance de los extintores","<p>Dibuja con rayas rojas la superficie que queda a 15 m o menos, en línea recta, de cada extintor. Lo que no tiene rayas rojas está sin cubrir.</p><p>Es independiente del alcance de las BIE: puedes ver los dos a la vez y cada uno se comprueba por separado.</p>"],
  cobB:["Alcance de las BIE","<p>Dibuja con rayas azules la superficie que queda a 25 m o menos, en línea recta, de cada BIE. Lo que no tiene rayas azules está sin cubrir. Se supone una manguera de 20 m, a la que se suman 5 m.</p><p>Es independiente del alcance de los extintores: puedes ver los dos a la vez y cada uno se comprueba por separado.</p>"],
@@ -389,7 +394,7 @@ const AYUDA={
 function ay(k){return `<button type="button" class="ay" data-ay="${k}" aria-label="Ayuda: ${esc(AYUDA[k][0])}">i</button>`}
 function vSup(){const v=V(),D=datos(S.var);$("#alum").value=S.alum;$("#alum").disabled=ro();
  $("#sitT").innerHTML=`<p>El Ayuntamiento ha cedido a la Agrupación de Voluntarios de Protección Civil una <b>nave diáfana de ${v.W} × ${v.H} m</b> en ${v.loc}. Hoy el material de emergencias está repartido en varios locales y nadie sabe con certeza qué hay ni en qué estado.</p><p>Como Técnico Superior en Coordinación de Emergencias y Protección Civil, te encargan <b>diseñar el almacén y su sistema de gestión</b>, de forma que el material pueda salir rápido y en buen estado cuando haya una emergencia.</p><p class="muted">Tu nave es la <span class="var">variante ${S.var}</span>.</p>`;
- $("#naveT").innerHTML=`<table class="datT"><tr><th>Medidas</th><td>${v.W} m × ${v.H} m (${v.W*v.H} m²), sin tabiques, altura suficiente para estanterías de 4 niveles</td></tr><tr><th>Muelle de carga</th><td>Pared ${PARED[v.mu.w]}, de ${v.mu.a} a ${v.mu.b} m (${v.mu.b-v.mu.a} m de ancho)</td></tr><tr><th>Puerta peatonal</th><td>Pared ${PARED[v.pe.w]}, de ${v.pe.a} a ${v.pe.b} m</td></tr><tr><th>Días de seguridad</th><td>${v.ds} días de consumo</td></tr></table><p class="muted cnt">Los tramos se miden desde la esquina noroeste: en las paredes norte y sur, de oeste a este; en las paredes este y oeste, de norte a sur.</p>`;
+ $("#naveT").innerHTML=`<table class="datT"><tr><th>Medidas</th><td>${v.W} m × ${v.H} m (${v.W*v.H} m²), sin tabiques, altura suficiente para estanterías de 4 niveles</td></tr><tr><th>Muelle de carga</th><td>Pared ${PARED[v.mu.w]}, de ${fmt(v.mu.a)} a ${fmt(v.mu.b)} m (${v.mu.b-v.mu.a} m de ancho)</td></tr><tr><th>Puerta peatonal</th><td>Pared ${PARED[v.pe.w]}, de ${fmt(v.pe.a)} a ${fmt(v.pe.b)} m</td></tr><tr><th>Días de seguridad</th><td>${v.ds} días de consumo</td></tr></table><p class="muted cnt">Puedes cambiar de sitio el muelle y la puerta en el apartado Plano. Los tramos se miden desde la esquina noroeste: en las paredes norte y sur, de oeste a este; en las paredes este y oeste, de norte a sur.</p>`;
  $("#matT").innerHTML=`<table class="datT"><tr><th>Artículo</th><th>Unidad</th><th>Tipo</th><th>¿Caduca?</th><th>¿Pesado o voluminoso?</th></tr>${ART.map(a=>`<tr><td>${esc(a[1])}</td><td>${a[2]}</td><td>${a[6]?"Consumible":"Equipo inventariable"}</td><td>${a[3]?"Sí":"No"}</td><td>${a[4]?"Sí":"No"}</td></tr>`).join("")}</table>`;
  $("#varSel").value=S.var}
 function vPla(){$("#lienzo").innerHTML=planSVG(S,{sel:selId,cob,cobB});$("#verCob").checked=cob;$("#verCobB").checked=cobB;
@@ -460,14 +465,14 @@ async function informe(){if(!S.z.length){toast("Primero dibuja el plano.");retur
  let f=S.fin;if(!ro()){const r=await dialogo("Guardar el informe","<p>Si das la actividad por finalizada, el informe llevará la fecha y la hora de entrega. Podrás seguir editando y guardar otro.</p>",[{n:"Finalizar y guardar"},{n:"Guardar como borrador",c:"ghost"}]);if(r<0)return;if(r===0){const d=new Date();f=d.toLocaleDateString("es-ES")+" a las "+d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})}else f=""}
  try{await cargaPdf()}catch(e){toast("No se ha podido preparar el PDF. Comprueba la conexión.");return}
  const ant=S.fin;S.fin=f;let ok=false;try{ok=await baja(nomF("pdf"),await hazPdf(S))}catch(e){console.error(e);toast("No se ha podido crear el PDF.")}if(!ok)S.fin=ant;else if(!ro()&&f)toast("Actividad finalizada. Entrega el PDF en el Campus.",7000);guardar();if(tab==="inf")vInf()}
-async function hazPdf(s){const D=new window.jspdf.jsPDF({orientation:"landscape",unit:"mm",format:"a4",compress:true}),W=297,H=210,mg=12,E=etq(s),Dt=datos(s.var),v=VARS[s.var];
+async function hazPdf(s){const D=new window.jspdf.jsPDF({orientation:"landscape",unit:"mm",format:"a4",compress:true}),W=297,H=210,mg=12,E=etq(s),Dt=datos(s.var),v=nave(s);
  D.setProperties({title:"Diseño de almacén GE6 AEV6.2",author:T(s.alum),subject:"ALMGE6:"+b64(JSON.stringify(s))+":FIN"});
  const cab=()=>{D.setFillColor(31,58,104);D.rect(0,0,W,18,"F");D.setTextColor(255);D.setFont("helvetica","bold");D.setFontSize(13);D.text(T("Diseño y gestión de almacén de material de emergencias"),mg,8);D.setFont("helvetica","normal");D.setFontSize(9.5);D.text(T(`GE6 · AEV6.2 · ${s.alum||"Sin nombre"} · Variante ${s.var} · ${s.fin?"Entregado el "+s.fin:"Borrador "+new Date().toLocaleDateString("es-ES")}`),mg,14);D.setTextColor(20)};
  cab();const c=await lienzo(s,22),mw=W-2*mg,mh=H-30,sc=Math.min(mw/c.width,mh/c.height);D.addImage(c.toDataURL("image/jpeg",.92),"JPEG",mg+(mw-c.width*sc)/2,22,c.width*sc,c.height*sc);
  const st={styles:{fontSize:8.5,cellPadding:1.6,overflow:"linebreak"},headStyles:{fillColor:[31,58,104]},margin:{left:mg,right:mg,top:22}};
  const tabla=(tit,head,body)=>{D.addPage();cab();D.setFont("helvetica","bold");D.setFontSize(12);D.text(T(tit),mg,27);D.autoTable({...st,startY:30,head:[head.map(T)],body:body.length?body.map(r=>r.map(T)):[["(sin responder)",...head.slice(1).map(()=>"")]]})};
  const z=id=>s.z.find(q=>q.id===id),sr=x=>x===""?"(sin responder)":x;
- tabla("Zonas del almacén",["Etiqueta","Tipo","Posición (m desde O y N)","Medidas (m)","Superficie (m²)"],s.z.map(q=>[E[q.id],zt(q.t)[1],`${fmt(q.x)} · ${fmt(q.y)}`,`${fmt(q.w)} × ${fmt(q.h)}`,fmt(q.w*q.h)]).concat([["Extintores",String(s.p.filter(p=>p.t==="ext").length),"","",""],["BIE",String(s.p.filter(p=>p.t==="bie").length),"","",""],["Salidas de emergencia",s.p.filter(p=>p.t==="sal").map(p=>`pared ${PARED[p.w]} (${fmt(p.a)}-${fmt(p.a+1)} m)`).join("; ")||"ninguna","","",""]]));
+ tabla("Zonas del almacén",["Etiqueta","Tipo","Posición (m desde O y N)","Medidas (m)","Superficie (m²)"],s.z.map(q=>[E[q.id],zt(q.t)[1],`${fmt(q.x)} · ${fmt(q.y)}`,`${fmt(q.w)} × ${fmt(q.h)}`,fmt(q.w*q.h)]).concat([["Muelle de carga",`pared ${PARED[v.mu.w]} (${fmt(v.mu.a)}-${fmt(v.mu.b)} m)`,"","",""],["Puerta peatonal",`pared ${PARED[v.pe.w]} (${fmt(v.pe.a)}-${fmt(v.pe.b)} m)`,"","",""],["Extintores",String(s.p.filter(p=>p.t==="ext").length),"","",""],["BIE",String(s.p.filter(p=>p.t==="bie").length),"","",""],["Salidas de emergencia",s.p.filter(p=>p.t==="sal").map(p=>`pared ${PARED[p.w]} (${fmt(p.a)}-${fmt(p.a+1)} m)`).join("; ")||"ninguna","","",""]]));
  tabla("Ubicación del material",["Artículo","Zona","Nivel","Código de ubicación"],ART.map(a=>{const r=s.a[a[0]],q=z(r.z);return [a[1],q?E[q.id]+" "+zt(q.t)[1]:"(sin responder)",(NIVS.find(n=>n[0]===r.niv)||["","(sin responder)"])[1],sr(r.cod.toUpperCase())]}));
  tabla("Stocks, clasificación ABC y caducidades",["Artículo","Consumo/día","Plazo (días)","Stock actual","Stock de seguridad","Punto de pedido","¿Pedir?","ABC","Salida","Revisión de caducidad"],ART.map(a=>{const r=s.a[a[0]],d=Dt[a[0]];return d?[a[1],String(d.d),String(d.p),String(d.st),sr(r.ss),sr(r.pp),sr(r.ped),sr(r.abc),sr(r.rot),a[3]?sr(r.rev):"No caduca"]:[a[1],"-","-","-","-","-","-","-",sr(r.rot),"No caduca"]}));
  const R=revisar(s);tabla("Inventario, procedimientos y comprobación",["Apartado","Contenido"],[["Inventario general",sr(s.invG)],["Inventario rotativo o cíclico",sr(s.invC)],["Entrada de material",s.mEnt.trim()||"(sin responder)"],["Salida de material",s.mSal.trim()||"(sin responder)"],["Control de caducidades y cuarentena",s.mCad.trim()||"(sin responder)"],...R.L.map(q=>[q.k==="e"?"Error":"Aviso",q.m])]);
@@ -485,20 +490,24 @@ function volver(){if(!vista)return;S=mio||nuevo();mio=null;vista="";hist=[];selI
 const sn=v=>Math.round(v*2)/2;
 function pt(ev){const svg=$("#lienzo svg"),p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return [q.x,q.y]}
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
-function hit(x,y){const P=[...S.p].reverse().find(p=>esEq(p)?Math.hypot(p.x-x,p.y-y)<.6:(()=>{const v=V(),sg=salSeg(p),[px,py]=ptoHueco(sg,v);return Math.hypot(px-x,py-y)<1})());if(P)return {p:P};const Z=[...S.z].reverse().find(z=>x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h);return Z?{z:Z}:null}
+function hit(x,y){const P=[...S.p].reverse().find(p=>esEq(p)?Math.hypot(p.x-x,p.y-y)<.6:(()=>{const v=V(),sg=salSeg(p),[px,py]=ptoHueco(sg,v);return Math.hypot(px-x,py-y)<1})());if(P)return {p:P};{const v=V(),k=["pe","mu"].find(k=>{const h=v[k],d=h.w==="N"?y:h.w==="S"?y-v.H:h.w==="O"?x:x-v.W,l=h.w==="N"||h.w==="S"?x:y;return Math.abs(d)<.7&&l>=h.a-.2&&l<=h.b+.2});if(k)return {h:k}}const Z=[...S.z].reverse().find(z=>x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h);return Z?{z:Z}:null}
+/* pared más cercana y tramo de n metros centrado en el puntero */
+function enMuro(x,y,n,v){const w=[["N",Math.abs(y)],["S",Math.abs(y-v.H)],["O",Math.abs(x)],["E",Math.abs(x-v.W)]].sort((a,b)=>a[1]-b[1])[0][0];return {w,a:cl(sn((w==="N"||w==="S"?x:y)-n/2),0,largo(w,v)-n)}}
 function nuevoId(k){S[k]++;return (k==="nz"?"z":"p")+S[k]}
 function abajo(ev){if(ro()||tab!=="pla")return;const svg=$("#lienzo svg");if(!svg||!svg.contains(ev.target))return;ev.preventDefault();const[x,y]=pt(ev),v=V();
  if(modo==="zona"){snap();const x0=cl(sn(x),0,v.W),y0=cl(sn(y),0,v.H),z={id:nuevoId("nz"),t:tt,x:x0,y:y0,w:.5,h:.5};S.z.push(z);selId=z.id;drag={k:"new",z,x0,y0};vPla();return}
  if(modo==="ext"||modo==="bie"){if(x<0||y<0||x>v.W||y>v.H)return;snap();const p={id:nuevoId("np"),t:modo,x:cl(sn(x),.5,v.W-.5),y:cl(sn(y),.5,v.H-.5)};S.p.push(p);guardar();vPla();return}
- if(modo==="sal"){snap();const d=[["N",Math.abs(y)],["S",Math.abs(y-v.H)],["O",Math.abs(x)],["E",Math.abs(x-v.W)]].sort((a,b)=>a[1]-b[1])[0][0],L=d==="N"||d==="S"?v.W:v.H,along=d==="N"||d==="S"?x:y;S.p.push({id:nuevoId("np"),t:"sal",w:d,a:cl(sn(along-.5),0,L-1)});guardar();vPla();return}
+ if(modo==="sal"){snap();S.p.push({id:nuevoId("np"),t:"sal",...enMuro(x,y,1,v)});guardar();vPla();return}
+ if(modo==="mu"||modo==="pe"){snap();S[modo]=enMuro(x,y,v[modo].b-v[modo].a,v);guardar();vPla();return}
  const h=ev.target.closest("[data-h]");if(modo==="sel"&&h){const z=S.z.find(q=>q.id===h.dataset.h);snap();drag={k:"res",z};return}
- const o=hit(x,y);if(modo==="del"){if(!o)return;snap();if(o.p)S.p=S.p.filter(p=>p!==o.p);else{S.z=S.z.filter(z=>z!==o.z);Object.values(S.a).forEach(r=>{if(r.z===o.z.id)r.z=""});if(selId===o.z.id)selId=""}guardar();vPla();return}
- if(!o){selId="";vPla();return}snap();if(o.z){selId=o.z.id;drag={k:"mov",z:o.z,dx:x-o.z.x,dy:y-o.z.y}}else drag={k:"pt",p:o.p};vPla()}
+ const o=hit(x,y);if(modo==="del"){if(!o)return;if(o.h){toast(`${o.h==="mu"?"El muelle de carga":"La puerta peatonal"} no se borra. Puedes cambiarlo de sitio.`.replace("cambiarlo",o.h==="mu"?"cambiarlo":"cambiarla"));return}snap();if(o.p)S.p=S.p.filter(p=>p!==o.p);else{S.z=S.z.filter(z=>z!==o.z);Object.values(S.a).forEach(r=>{if(r.z===o.z.id)r.z=""});if(selId===o.z.id)selId=""}guardar();vPla();return}
+ if(!o){selId="";vPla();return}snap();if(o.z){selId=o.z.id;drag={k:"mov",z:o.z,dx:x-o.z.x,dy:y-o.z.y}}else if(o.h)drag={k:"hue",h:o.h};else drag={k:"pt",p:o.p};vPla()}
 function mover(ev){if(!drag)return;ev.preventDefault();const[x,y]=pt(ev),v=V(),d=drag;
  if(d.k==="new"){const x1=cl(sn(x),0,v.W),y1=cl(sn(y),0,v.H);d.z.x=Math.min(d.x0,x1);d.z.y=Math.min(d.y0,y1);d.z.w=Math.max(.5,Math.abs(x1-d.x0));d.z.h=Math.max(.5,Math.abs(y1-d.y0))}
  else if(d.k==="mov"){d.z.x=cl(sn(x-d.dx),0,v.W-d.z.w);d.z.y=cl(sn(y-d.dy),0,v.H-d.z.h)}
  else if(d.k==="res"){d.z.w=Math.max(.5,cl(sn(x)-d.z.x,.5,v.W-d.z.x));d.z.h=Math.max(.5,cl(sn(y)-d.z.y,.5,v.H-d.z.y))}
- else if(d.k==="pt"){const p=d.p;if(esEq(p)){p.x=cl(sn(x),.5,v.W-.5);p.y=cl(sn(y),.5,v.H-.5)}else{const L=p.w==="N"||p.w==="S"?v.W:v.H;p.a=cl(sn((p.w==="N"||p.w==="S"?x:y)-.5),0,L-1)}}
+ else if(d.k==="pt"){const p=d.p;if(esEq(p)){p.x=cl(sn(x),.5,v.W-.5);p.y=cl(sn(y),.5,v.H-.5)}else Object.assign(p,enMuro(x,y,1,v))}
+ else if(d.k==="hue")S[d.h]=enMuro(x,y,v[d.h].b-v[d.h].a,v);
  $("#lienzo").innerHTML=planSVG(S,{sel:selId,cob,cobB})}
 function arriba(){if(!drag)return;const d=drag;drag=null;if(d.k==="new"&&d.z.w*d.z.h<.5+EPS&&d.z.w<=.5&&d.z.h<=.5){S.z=S.z.filter(z=>z!==d.z);S.nz--;hist.pop();selId="";toast("Arrastra sobre el plano para dibujar la zona.")}if(d.k==="new"){modo="sel"}guardar();vPla()}
 document.addEventListener("pointerdown",abajo);document.addEventListener("pointermove",mover);document.addEventListener("pointerup",arriba);document.addEventListener("pointercancel",arriba);
