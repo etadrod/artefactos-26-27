@@ -120,6 +120,8 @@ div.f{display:grid;gap:.25rem}.vari{margin:0;min-height:2.6rem;display:flex;alig
 .apto{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:center;border:1px solid var(--line);border-left:6px solid var(--muted);border-radius:var(--radius);padding:.7rem .9rem;margin-bottom:.9rem}.apto b{font:700 1.5rem var(--f-display)}.apto span{flex:1 1 18rem}.apto.ok{border-left-color:var(--ok)}.apto.ok b{color:var(--ok)}.apto.ko{border-left-color:var(--ko)}.apto.ko b{color:var(--ko)}
 #lista{display:grid;gap:.8rem}#lista>*{min-width:0}.eva{border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);scroll-margin-top:8rem}.eva summary{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:center;padding:.7rem .9rem;cursor:pointer}.eva summary::before{content:"▸"}.eva[open] summary::before{content:"▾"}.eva summary>b{flex:1 1 12rem}.nota10{font:700 1.25rem var(--f-display)}.evc{display:grid;gap:.9rem;padding:.2rem .9rem .9rem}.evc>*{min-width:0}.evc select{width:12.5rem}.evc textarea{min-height:11rem}
 .chk1{display:flex;gap:.5rem;align-items:flex-start;margin-top:.4rem}.chk1 input{margin-top:.25rem;flex:none}
+
+.mej{border:1px solid var(--line);border-radius:var(--radius);padding:.7rem .9rem;margin-bottom:.9rem}.mej ul{margin:.5rem 0 0;padding-left:1.2rem;display:grid;gap:.5rem}.mej li span{display:block}
 </style></head><body>
 <header class="top"><div class="top-in"><div><b>Cuadrante de Turnos</b><span>GE6 · AEV5.1 · Turnos de un servicio de emergencias 24/365</span></div>
 <div class="acc" role="group" aria-label="Accesibilidad"><a href="../coordinacion/ge6/index.html">← GE6</a><button type="button" id="zm" aria-label="Reducir texto">A−</button><button type="button" id="zp" aria-label="Aumentar texto">A+</button><button type="button" id="tema"></button><button type="button" id="doc">Docente</button></div></div>
@@ -591,7 +593,7 @@ const pal=t=>(String(t||"").match(/[\p{L}\d]+/gu)||[]).length;
 /* condiciones imprescindibles para el APTO (Enrique, 30/12/2026): turnos cubiertos y L todos los días; V, AP y CF completos en el año; horas en el margen */
 const CON={cob:"todos los turnos cubiertos cada día del año",loc:"un equipo localizado (L) todos los días",dias:"todos los días de V, AP y CF disfrutados dentro del año",hor:"las horas anuales de todos los equipos dentro del margen"};
 /* devuelve L (nivel 0-5 de cada criterio) y F (fallo y mejora de cada criterio, en segunda persona) */
-function evalua(s){const v=M.vari(s),L=[],F=[],P=[],y=(a,j=", ")=>a.length<2?a.join(""):a.slice(0,-1).join(j)+" y "+a[a.length-1],n=s.equipos.length,niv=x=>Math.max(0,Math.min(5,Math.round(x*5))),casi=x=>Math.min(4,niv(x)),pl=M.pl;
+function evalua(s){const v=M.vari(s),L=[],F=[],P=[];let RR=null;const y=(a,j=", ")=>a.length<2?a.join(""):a.slice(0,-1).join(j)+" y "+a[a.length-1],n=s.equipos.length,niv=x=>Math.max(0,Math.min(5,Math.round(x*5))),casi=x=>Math.min(4,niv(x)),pl=M.pl;
  // 1. turnos
  const en=M.encaja(s)||[],ks=v?Object.keys(v.t):[],ok=v&&s.tipos.length&&!en.some(z=>z.msg.startsWith("Ha elegido"));
  if(!ok){const m=s.tipos.map(t=>t.k),g=v&&v.t.G,mix=m.includes("G")&&m.some(k=>"MTN".includes(k));L.push(mix?2:0);F.push([m.length?`${mix?"combinaste los dos tipos de turno (M, T, N y G)":"elegiste "+(m.includes("G")?"guardias de 24 horas (G)":"turnos de mañana, tarde y noche (M, T y N)")} ${mix?"cuando el servicio descrito necesitaba solo":"y el servicio descrito necesitaba"} ${g?"guardias de 24 horas"+(mix?"":" (G)"):"turnos de mañana, tarde y noche"+(mix?"":" (M, T y N)")}${mix?", y trabajar en los dos tipos de turno perjudica al trabajador y a su conciliación familiar, por lo que puntúa negativamente":""}`:"no elegiste los turnos del servicio","leído en la situación cada cuánto hay relevo y si el personal puede descansar durante el servicio, y elegido "+(mix?"un solo tipo de turno":"los turnos")+" a partir de ahí"])}
@@ -605,7 +607,7 @@ function evalua(s){const v=M.vari(s),L=[],F=[],P=[],y=(a,j=", ")=>a.length<2?a.j
  if(!hay){L.push(0,0,0);P.push("cob","loc","dias","hor");F.push(["no proyectaste el cuadrante a un año","colocado la secuencia en el mes y proyectado el año completo"],null,null)}
  else{const V=v?{...s,crit:{...s.crit,...Object.fromEntries(["horas","margen","descanso","maxSeg","maxNoc","findes","vacSim"].map(z=>[z,String(v[z])]))},tipos:s.tipos.map(t=>ok&&v.t[t.k]?{...t,min:String(v.t[t.k][2])}:t)}:s;
   const pn=s.pry.plan.map(M.dec),R=Object.fromEntries(M.revisar(V,pn,s.pry.base.map(M.dec)).R.map(z=>[z.id,z])),mal=z=>R[z]&&!R[z].ok,c=z=>R[z]?R[z].it.length:0;
-  if(mal("h24")||mal("cob"))P.push("cob");if(mal("loc"))P.push("loc");if(pn.some(r=>[["V",M.REG.vac],["AP",M.REG.ap],["CF",M.REG.cf]].some(([k,m])=>r.filter(z=>z===k).length<m)))P.push("dias");if(mal("hor"))P.push("hor");
+  RR=R;if(mal("h24")||mal("cob"))P.push("cob");if(mal("loc"))P.push("loc");if(pn.some(r=>[["V",M.REG.vac],["AP",M.REG.ap],["CF",M.REG.cf]].some(([k,m])=>r.filter(z=>z===k).length<m)))P.push("dias");if(mal("hor"))P.push("hor");
   {const pct=c("cob")/(pn[0].length*Math.max(1,V.tipos.filter(t=>+t.min>0).length)),x=pct===0?5:pct<=.005?4:pct<=.02?3:pct<=.05?2:pct<=.15?1:0;const pl2=c("loc")/pn[0].length,xl=pl2===0?5:pl2<=.02?4:pl2<=.1?3:pl2<=.25?2:pl2<=.5?1:0,xx=xl===5?x:Math.min(4,Math.round(.6*x+.4*xl));L.push(mal("h24")?Math.min(2,xx):xx);
    const a=[],b=[];if(mal("h24")){const mm=/Hay (\d+) minutos/.exec(R.h24.txt);a.push(mm?`tus turnos dejaban ${mm[1]} minutos del día sin nadie de servicio`:"no indicaste los equipos necesarios en cada turno");b.push("ajustado los horarios para completar las 24 horas")}
    const ca=c("cob")?R.cob.it.filter(i=>i.aus).length:0,la=c("loc")?R.loc.it.filter(i=>i.aus).length:0;if(c("cob")){a.push(`${c("cob")===1?"quedó un turno":"quedaron "+c("cob")+" turnos"} sin cubrir en el año${ca?` (${ca===c("cob")?"":ca+" de ellos "}porque su equipo estaba de V, CF o AP y no los asignaste a otro)`:""}`);b.push("asignado a otro equipo, con antelación, cada turno de los equipos que estaban de V, CF o AP")}if(c("loc")){a.push(c("loc")===pn[0].length?"no pusiste ningún equipo localizado (L)":`${pl(c("loc"),"día se quedó","días se quedaron")} sin equipo localizado (L)`+(la?` (${la===c("loc")?"":la+" de ellos "}porque el equipo que tenía la L estaba de V, CF o AP y no pusiste a otro)`:""));b.push("puesto un equipo en L todos los días, también cuando el equipo localizado está de vacaciones, AP o CF")}F.push([y(a)||"la cobertura se puede mejorar",y(b)||"revisado los días con menos equipos"])}
@@ -622,7 +624,7 @@ function evalua(s){const v=M.vari(s),L=[],F=[],P=[],y=(a,j=", ")=>a.length<2?a.j
  // 6. justificación: respuestas con desarrollo (15 palabras), breves (5) o sin responder
  const w=s.just.map(pal),vac=w.filter(z=>z<5).length,bre=w.filter(z=>z>=5&&z<15).length;L.push(vac+bre?casi(w.reduce((a,z)=>a+(z>=15?1:z>=5?.5:0),0)/3):5);
  F.push([y([vac?`dejaste ${vac===3?"las tres preguntas":vac===2?"dos preguntas":"una pregunta"} de la justificación sin responder`:"",bre?`${bre===1?"una respuesta era demasiado breve":(bre===3?"las tres":"dos")+" respuestas eran demasiado breves"}`:""].filter(Boolean))||"tu justificación se puede desarrollar más","explicado con datos de tu cuadrante por qué elegiste esos turnos, cómo has planificado las V, los CF y los AP, y qué harías con lo que no se cumple"]);
- return{L,F,P,hay}}
+ return{L,F,P,hay,R:RR}}
 const notaDe=L=>Math.round(L.reduce((a,l,i)=>a+RUB[i][1]*l/5,0)*100)/100;
 /* nota final: si falta una condición, no pasa de 4,9; si están todas, no baja de 5. El docente puede quitar este ajuste */
 const notaF=(L,P,lib)=>{const t=notaDe(L);return lib?t:P.length?Math.min(t,4.9):Math.max(t,5)};
@@ -639,7 +641,15 @@ const comDe=e=>{if(e.com)return e.com;const ev=evalua(e.s);return comentario(niv
 
 /* ---- lo que ve el alumno ---- */
 function apto(){if(!valida())return"";if(S.pry.fir!==firma(S))return"";
- const v=evalua(S),ok=notaF(v.L,v.P)>=5;return`<div class="apto ${ok?"ok":"ko"}"><b>${ok?"APTO":"NO APTO"}</b></div>`}
+ const v=evalua(S),ok=notaF(v.L,v.P)>=5;return`<div class="apto ${ok?"ok":"ko"}"><b>${ok?"APTO":"NO APTO"}</b></div>${mejoras(v,ok)}`}
+/* apartados que restan nota, para que el alumno los revise. Sin puntos y sin decir qué tipo de turno era el correcto */
+function mejoras(v,ok){const O=[],R=v.R||{},no=ks=>ks.filter(k=>R[k]&&!R[k].ok).map(k=>["h24","cob","loc","ap","cf"].includes(k)?R[k].txt:`${R[k].n}. ${R[k].txt}`);
+ if(v.L[0]<5){const m=S.tipos.map(t=>t.k),mix=m.includes("G")&&m.some(k=>"MTN".includes(k)),el=(M.encaja(S)||[]).some(z=>z.msg.startsWith("Ha elegido"));
+  O.push([0,[mix?"Combinas los dos tipos de turno. Eso perjudica al trabajador y a su conciliación familiar.":el?"Los turnos elegidos no son los que necesita el servicio. Vuelve a leer en la situación cada cuánto hay relevo y si el personal puede descansar.":"Vuelve a leer la situación y compara los turnos, la hora de cada relevo y los equipos por turno."]])}
+ if(v.L[1]<5){const d=(M.difs(S)||[]).length;O.push([1,[d===1?"Un dato no coincide con el de tu variante.":`${d} datos no coinciden con los de tu variante.`]])}
+ [["h24","cob","loc"],["des","seg","noc","fin","hor"],["vac","uni","ap","cf"]].forEach((ks,i)=>{if(v.L[i+2]<5)O.push([i+2,no(ks)])});
+ if(v.L[5]<5){const w=S.just.map(pal),a=w.filter(z=>z<5).length,b=w.filter(z=>z>=5&&z<15).length;O.push([5,[a?`${M.pl(a,"pregunta","preguntas")} sin responder.`:"",b?`${M.pl(b,"respuesta demasiado breve","respuestas demasiado breves")}. Explícalo con datos de tu cuadrante.`:""].filter(Boolean)])}
+ return O.length?`<div class="mej"><b>${ok?"Para obtener más nota, revisa:":"Para mejorar el trabajo, revisa:"}</b><ul>${O.map(([i,t])=>`<li><b>${RUB[i][0]}</b>${t.map(z=>`<span>${esc(z)}</span>`).join("")}</li>`).join("")}</ul></div>`:""}
 
 /* ---- listado del docente ---- */
 const EKEY=KEY+"_ent",gEnt=()=>store.set(EKEY,entregas.filter(e=>e.s).map(e=>({f:e.f,s:e.s,ov:e.ov,lib:!!e.lib,com:e.com})));
