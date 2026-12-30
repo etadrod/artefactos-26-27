@@ -4,11 +4,11 @@
    "ge6:AEV1.1 · 1.1.1",
    "ge6:AEV4.1",
    "ge6:AEV5.1",
+   "ge6:AEV6.1",
    "ge6:AEV5.1-cuadrante",
    "ge6:AEV6.1-gantt",
    "ge6:AEV3.1",
-   "ge6:AEV6.2-almacen",
-   "ge6:AEV6.1"
+   "ge6:AEV6.2-almacen"
   ],
   "txt": {
    "ge6:AEV4.1": {
